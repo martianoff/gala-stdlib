@@ -262,11 +262,15 @@ func chunkCount(n int) int {
 func chunkEnd(i int, n int) int {
 //line collection_immutable/array.gala:152
 	{
+//line collection_immutable/array.gala:152
 		if i+branchingFactor.Get() < n {
+//line collection_immutable/array.gala:152
 			return i + branchingFactor.Get()
 		} else {
+//line collection_immutable/array.gala:152
 			return n
 		}
+//line collection_immutable/array.gala:152
 	}
 }
 
@@ -536,11 +540,15 @@ func (a Array[T]) Hash() uint32 {
 	var prefixed = addValuesHash(a.prefixElems(), Tuple[uint32, uint32]{V1: NewImmutable(uint32(0)), V2: NewImmutable(uint32(1))})
 //line collection_immutable/array.gala:317
 	var sum = func() uint32 {
+//line collection_immutable/array.gala:317
 		if a.root.IsDefined() {
+//line collection_immutable/array.gala:317
 			return prefixed.V1.Get() + trieHash(a.root.Get())*prefixed.V2.Get()
 		} else {
+//line collection_immutable/array.gala:317
 			return prefixed.V1.Get()
 		}
+//line collection_immutable/array.gala:317
 	}()
 //line collection_immutable/array.gala:318
 	return HashCombine(HashInt(int64(a.length.Get())), mixHash(sum))
@@ -932,11 +940,15 @@ func appendToNode[T any](node *arrayNode[T], index int, value T, depth int) *arr
 func newSubtree[T any](value T, depth int) *arrayNode[T] {
 //line collection_immutable/array.gala:570
 	{
+//line collection_immutable/array.gala:570
 		if depth == 1 {
+//line collection_immutable/array.gala:570
 			return &arrayNode[T]{values: go_interop.SliceOf(value), isLeaf: NewImmutable(true)}
 		} else {
+//line collection_immutable/array.gala:571
 			return &arrayNode[T]{children: go_interop.SliceOf(newSubtree[T](value, depth-1)), isLeaf: NewImmutable(false)}
 		}
+//line collection_immutable/array.gala:571
 	}
 }
 
@@ -1622,6 +1634,7 @@ func Array_PartitionMap[A any, B any, T any](a Array[T], f func(T) Either[A, B])
 	for i := 0; EvalOperand(i) < a.length.Get(); i++ {
 //line collection_immutable/array.gala:992
 		func() {
+//line collection_immutable/array.gala:992
 			_subj := f(a.Get(i))
 			{
 				_tmp_2 := _unapply_Left_2e41107b(_subj)
@@ -1631,6 +1644,7 @@ func Array_PartitionMap[A any, B any, T any](a Array[T], f func(T) Either[A, B])
 				_tmp_l := _tmp_4
 				if _tmp_3 {
 					l := _tmp_l
+//line collection_immutable/array.gala:993
 					leftBuilder.Add(l)
 				} else {
 					_tmp_5 := _unapply_Right_2e41107b(_subj)
@@ -1640,6 +1654,7 @@ func Array_PartitionMap[A any, B any, T any](a Array[T], f func(T) Either[A, B])
 					_tmp_r := _tmp_7
 					if _tmp_6 {
 						r := _tmp_r
+//line collection_immutable/array.gala:994
 						rightBuilder.Add(r)
 					} else {
 						panic("gala: a std.Either matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
@@ -1789,6 +1804,7 @@ func (a Array[T]) ToGoSlice() []T {
 	var withPrefix = go_interop.SliceAppendAll(go_interop.SliceWithCapacity[T](a.length.Get()), a.prefixElems())
 //line collection_immutable/array.gala:1078
 	{
+//line collection_immutable/array.gala:1078
 		_subj := a.root.MatchView()
 		{
 			_tmp_8 := _unapply_Some_2e41107b(_subj)
@@ -1798,16 +1814,19 @@ func (a Array[T]) ToGoSlice() []T {
 			_tmp_root := _tmp_10
 			if _tmp_9 {
 				root := _tmp_root
+//line collection_immutable/array.gala:1079
 				return appendLeaves(withPrefix, root)
 			} else {
 				_tmp_11 := _unapply_None_2e41107b(_subj)
 				if _tmp_11 {
+//line collection_immutable/array.gala:1080
 					return withPrefix
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line collection_immutable/array.gala:1081
 	}
 }
 
@@ -1905,23 +1924,35 @@ func (a Array[T]) MkString(sep string) string {
 func lessToCompare[T any](less func(T, T) bool, x T, y T) int {
 //line collection_immutable/array.gala:1142
 	{
+//line collection_immutable/array.gala:1142
 		if less(x, y) {
+//line collection_immutable/array.gala:1142
 			return (func() int {
+//line collection_immutable/array.gala:1142
 				if less(y, x) {
+//line collection_immutable/array.gala:1142
 					return 0
 				} else {
+//line collection_immutable/array.gala:1142
 					return -1
 				}
+//line collection_immutable/array.gala:1142
 			}())
 		} else {
+//line collection_immutable/array.gala:1142
 			{
+//line collection_immutable/array.gala:1142
 				if less(y, x) {
+//line collection_immutable/array.gala:1142
 					return 1
 				} else {
+//line collection_immutable/array.gala:1142
 					return 0
 				}
+//line collection_immutable/array.gala:1142
 			}
 		}
+//line collection_immutable/array.gala:1142
 	}
 }
 
@@ -2025,7 +2056,9 @@ func (s ArrayEmpty) Equal(other ArrayEmpty) bool {
 //line collection_immutable/array.gala:1192
 func (ae ArrayEmpty) Unapply(a any) Option[bool] {
 //line collection_immutable/array.gala:1192
-	return func(_subj any) Option[bool] {
+	{
+//line collection_immutable/array.gala:1192
+		_subj := a
 		{
 			_tmp_arr, _tmp_12 := As[Array[any]](_subj)
 			var _tmp_13 bool
@@ -2034,12 +2067,15 @@ func (ae ArrayEmpty) Unapply(a any) Option[bool] {
 				_tmp_13 = arr.length.Get() == 0
 			}
 			if _tmp_13 {
+//line collection_immutable/array.gala:1193
 				return Some[bool]{}.Apply(true)
 			} else {
+//line collection_immutable/array.gala:1194
 				return None[bool]{}.Apply()
 			}
 		}
-	}(a)
+//line collection_immutable/array.gala:1195
+	}
 }
 
 //line collection_immutable/array.gala:1196
@@ -2058,7 +2094,9 @@ func (s ArrayNonEmpty) Equal(other ArrayNonEmpty) bool {
 //line collection_immutable/array.gala:1199
 func (ane ArrayNonEmpty) Unapply(a any) Option[any] {
 //line collection_immutable/array.gala:1199
-	return func(_subj any) Option[any] {
+	{
+//line collection_immutable/array.gala:1199
+		_subj := a
 		{
 			_tmp_arr, _tmp_14 := As[Array[any]](_subj)
 			var _tmp_15 bool
@@ -2068,12 +2106,15 @@ func (ane ArrayNonEmpty) Unapply(a any) Option[any] {
 			}
 			if _tmp_15 {
 				arr := _tmp_arr
+//line collection_immutable/array.gala:1200
 				return Some[any]{}.Apply(arr)
 			} else {
+//line collection_immutable/array.gala:1201
 				return None[any]{}.Apply()
 			}
 		}
-	}(a)
+//line collection_immutable/array.gala:1202
+	}
 }
 func _unapply_Left_2e41107b[_T0 any, _T1 any](v Either[_T0, _T1]) Option[_T0] {
 	return Left[_T0, _T1]{}.Unapply(v)

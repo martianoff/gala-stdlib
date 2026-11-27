@@ -117,6 +117,7 @@ func InvalidOf[E any, A any](err E) Validated[E, A] {
 func (v Validated[E, A]) IsValid() bool {
 //line validation/validated.gala:24
 	{
+//line validation/validated.gala:24
 		_subj := v
 		{
 			_tmp_1 := _unapply_Valid_e1455672(_subj)
@@ -124,6 +125,7 @@ func (v Validated[E, A]) IsValid() bool {
 			_tmp_3 := _tmp_1.Value.Get()
 			_ = _tmp_3
 			if _tmp_2 {
+//line validation/validated.gala:25
 				return true
 			} else {
 				_tmp_4 := _unapply_Invalid_e1455672(_subj)
@@ -131,12 +133,14 @@ func (v Validated[E, A]) IsValid() bool {
 				_tmp_6 := _tmp_4.Value.Get()
 				_ = _tmp_6
 				if _tmp_5 {
+//line validation/validated.gala:26
 					return false
 				} else {
 					panic("gala: a Validated matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line validation/validated.gala:27
 	}
 }
 
@@ -154,6 +158,7 @@ func (v Validated[E, A]) IsInvalid() bool {
 func (v Validated[E, A]) GetOrElse(defaultValue A) A {
 //line validation/validated.gala:33
 	{
+//line validation/validated.gala:33
 		_subj := v
 		{
 			_tmp_7 := _unapply_Valid_e1455672(_subj)
@@ -163,6 +168,7 @@ func (v Validated[E, A]) GetOrElse(defaultValue A) A {
 			_tmp_a := _tmp_9
 			if _tmp_8 {
 				a := _tmp_a
+//line validation/validated.gala:34
 				return a
 			} else {
 				_tmp_10 := _unapply_Invalid_e1455672(_subj)
@@ -170,12 +176,14 @@ func (v Validated[E, A]) GetOrElse(defaultValue A) A {
 				_tmp_12 := _tmp_10.Value.Get()
 				_ = _tmp_12
 				if _tmp_11 {
+//line validation/validated.gala:35
 					return defaultValue
 				} else {
 					panic("gala: a Validated matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line validation/validated.gala:36
 	}
 }
 
@@ -185,6 +193,7 @@ func (v Validated[E, A]) GetOrElse(defaultValue A) A {
 func Validated_GetErrors[E any, A any](v Validated[E, A]) Array[E] {
 //line validation/validated.gala:39
 	{
+//line validation/validated.gala:39
 		_subj := v
 		{
 			_tmp_13 := _unapply_Valid_e1455672(_subj)
@@ -192,6 +201,7 @@ func Validated_GetErrors[E any, A any](v Validated[E, A]) Array[E] {
 			_tmp_15 := _tmp_13.Value.Get()
 			_ = _tmp_15
 			if _tmp_14 {
+//line validation/validated.gala:40
 				return ArrayOf[E]()
 			} else {
 				_tmp_16 := _unapply_Invalid_e1455672(_subj)
@@ -201,12 +211,14 @@ func Validated_GetErrors[E any, A any](v Validated[E, A]) Array[E] {
 				_tmp_errs := _tmp_18
 				if _tmp_17 {
 					errs := _tmp_errs
+//line validation/validated.gala:41
 					return errs
 				} else {
 					panic("gala: a Validated matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line validation/validated.gala:42
 	}
 }
 
@@ -216,6 +228,7 @@ func Validated_GetErrors[E any, A any](v Validated[E, A]) Array[E] {
 func Validated_Map[B any, E any, A any](v Validated[E, A], f func(A) B) Validated[E, B] {
 //line validation/validated.gala:45
 	{
+//line validation/validated.gala:45
 		_subj := v
 		{
 			_tmp_19 := _unapply_Valid_e1455672(_subj)
@@ -225,6 +238,7 @@ func Validated_Map[B any, E any, A any](v Validated[E, A], f func(A) B) Validate
 			_tmp_a := _tmp_21
 			if _tmp_20 {
 				a := _tmp_a
+//line validation/validated.gala:46
 				return Valid[E, B]{}.Apply(f(a))
 			} else {
 				_tmp_22 := _unapply_Invalid_e1455672(_subj)
@@ -234,12 +248,14 @@ func Validated_Map[B any, E any, A any](v Validated[E, A], f func(A) B) Validate
 				_tmp_errs := _tmp_24
 				if _tmp_23 {
 					errs := _tmp_errs
+//line validation/validated.gala:47
 					return Invalid[E, B]{}.Apply(errs)
 				} else {
 					panic("gala: a Validated matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line validation/validated.gala:48
 	}
 }
 
@@ -250,6 +266,7 @@ func Validated_Map[B any, E any, A any](v Validated[E, A], f func(A) B) Validate
 func Validated_FlatMap[B any, E any, A any](v Validated[E, A], f func(A) Validated[E, B]) Validated[E, B] {
 //line validation/validated.gala:52
 	{
+//line validation/validated.gala:52
 		_subj := v
 		{
 			_tmp_25 := _unapply_Valid_e1455672(_subj)
@@ -259,6 +276,7 @@ func Validated_FlatMap[B any, E any, A any](v Validated[E, A], f func(A) Validat
 			_tmp_a := _tmp_27
 			if _tmp_26 {
 				a := _tmp_a
+//line validation/validated.gala:53
 				return f(a)
 			} else {
 				_tmp_28 := _unapply_Invalid_e1455672(_subj)
@@ -268,12 +286,14 @@ func Validated_FlatMap[B any, E any, A any](v Validated[E, A], f func(A) Validat
 				_tmp_errs := _tmp_30
 				if _tmp_29 {
 					errs := _tmp_errs
+//line validation/validated.gala:54
 					return Invalid[E, B]{}.Apply(errs)
 				} else {
 					panic("gala: a Validated matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line validation/validated.gala:55
 	}
 }
 
@@ -562,6 +582,7 @@ func Validated_Zip10[B any, C any, D any, F any, G any, H any, I any, J any, K a
 func Validated_ToEither[E any, A any](v Validated[E, A]) Either[Array[E], A] {
 //line validation/validated.gala:181
 	{
+//line validation/validated.gala:181
 		_subj := v
 		{
 			_tmp_31 := _unapply_Valid_e1455672(_subj)
@@ -571,6 +592,7 @@ func Validated_ToEither[E any, A any](v Validated[E, A]) Either[Array[E], A] {
 			_tmp_a := _tmp_33
 			if _tmp_32 {
 				a := _tmp_a
+//line validation/validated.gala:182
 				return Right[Array[E], A]{}.Apply(a)
 			} else {
 				_tmp_34 := _unapply_Invalid_e1455672(_subj)
@@ -580,12 +602,14 @@ func Validated_ToEither[E any, A any](v Validated[E, A]) Either[Array[E], A] {
 				_tmp_errs := _tmp_36
 				if _tmp_35 {
 					errs := _tmp_errs
+//line validation/validated.gala:183
 					return Left[Array[E], A]{}.Apply(errs)
 				} else {
 					panic("gala: a Validated matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line validation/validated.gala:184
 	}
 }
 func _unapply_Valid_e1455672[_T0 any, _T1 any](v Validated[_T0, _T1]) Option[_T1] {

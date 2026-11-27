@@ -106,6 +106,7 @@ func (m HashMap[K, V]) Equal(other HashMap[K, V]) bool {
 	return m.size.Get() == other.size.Get() && m.ForAll(func(k K, v V) bool {
 //line collection_immutable/hashmap.gala:59
 		{
+//line collection_immutable/hashmap.gala:59
 			_subj := other.Get(k)
 			{
 				_tmp_1 := _unapply_Some_7e6d5682(_subj)
@@ -115,11 +116,14 @@ func (m HashMap[K, V]) Equal(other HashMap[K, V]) bool {
 				_tmp_w := _tmp_3
 				if _tmp_2 {
 					w := _tmp_w
+//line collection_immutable/hashmap.gala:60
 					return Equal(v, w)
 				} else {
+//line collection_immutable/hashmap.gala:61
 					return false
 				}
 			}
+//line collection_immutable/hashmap.gala:62
 		}
 	})
 }
@@ -223,11 +227,15 @@ func getFromNodeMap[K comparable, V any](node *hashMapNode[K, V], key K, hashCod
 		var i = KeyIndex(node.keys.Get(), key)
 //line collection_immutable/hashmap.gala:123
 		{
+//line collection_immutable/hashmap.gala:123
 			if i >= 0 {
+//line collection_immutable/hashmap.gala:123
 				return Some[V]{}.Apply(node.values.Get()[i])
 			} else {
+//line collection_immutable/hashmap.gala:123
 				return None[V]{}.Apply()
 			}
+//line collection_immutable/hashmap.gala:123
 		}
 	}
 //line collection_immutable/hashmap.gala:126
@@ -257,6 +265,7 @@ func (m HashMap[K, V]) GetOrElse(key K, defaultValue V) V {
 func (m HashMap[K, V]) Apply(key K) V {
 //line collection_immutable/hashmap.gala:142
 	{
+//line collection_immutable/hashmap.gala:142
 		_subj := m.Get(key)
 		{
 			_tmp_4 := _unapply_Some_7e6d5682(_subj)
@@ -266,16 +275,19 @@ func (m HashMap[K, V]) Apply(key K) V {
 			_tmp_v := _tmp_6
 			if _tmp_5 {
 				v := _tmp_v
+//line collection_immutable/hashmap.gala:143
 				return v
 			} else {
 				_tmp_7 := _unapply_None_7e6d5682(_subj)
 				if _tmp_7 {
+//line collection_immutable/hashmap.gala:144
 					panic(fmt.Sprintf("HashMap: key not found: %v", Printed(key)))
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line collection_immutable/hashmap.gala:145
 	}
 }
 
@@ -296,11 +308,15 @@ func (m HashMap[K, V]) Put(key K, value V) HashMap[K, V] {
 	var hashCode = HashKeyOf(key)
 //line collection_immutable/hashmap.gala:158
 	var sizeChange = func() int {
+//line collection_immutable/hashmap.gala:158
 		if containsKeyInNode[K, V](root, key, hashCode, 0) {
+//line collection_immutable/hashmap.gala:158
 			return 0
 		} else {
+//line collection_immutable/hashmap.gala:158
 			return 1
 		}
+//line collection_immutable/hashmap.gala:158
 	}()
 //line collection_immutable/hashmap.gala:159
 	var newRoot = putToNode[K, V](root, key, value, hashCode, 0)
@@ -765,6 +781,7 @@ func HashMap_FoldLeftKV[U any, K comparable, V any](m HashMap[K, V], initial U, 
 func (m HashMap[K, V]) Exists(p func(K, V) bool) bool {
 //line collection_immutable/hashmap.gala:482
 	{
+//line collection_immutable/hashmap.gala:482
 		_subj := m.root.MatchView()
 		{
 			_tmp_8 := _unapply_Some_7e6d5682(_subj)
@@ -774,16 +791,19 @@ func (m HashMap[K, V]) Exists(p func(K, V) bool) bool {
 			_tmp_root := _tmp_10
 			if _tmp_9 {
 				root := _tmp_root
+//line collection_immutable/hashmap.gala:483
 				return existsInNodeMap[K, V](root, p)
 			} else {
 				_tmp_11 := _unapply_None_7e6d5682(_subj)
 				if _tmp_11 {
+//line collection_immutable/hashmap.gala:484
 					return false
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line collection_immutable/hashmap.gala:485
 	}
 }
 
@@ -823,6 +843,7 @@ func existsInNodeMap[K comparable, V any](node *hashMapNode[K, V], p func(K, V) 
 func (m HashMap[K, V]) ForAll(p func(K, V) bool) bool {
 //line collection_immutable/hashmap.gala:507
 	{
+//line collection_immutable/hashmap.gala:507
 		_subj := m.root.MatchView()
 		{
 			_tmp_12 := _unapply_Some_7e6d5682(_subj)
@@ -832,16 +853,19 @@ func (m HashMap[K, V]) ForAll(p func(K, V) bool) bool {
 			_tmp_root := _tmp_14
 			if _tmp_13 {
 				root := _tmp_root
+//line collection_immutable/hashmap.gala:508
 				return forAllInNodeMap[K, V](root, p)
 			} else {
 				_tmp_15 := _unapply_None_7e6d5682(_subj)
 				if _tmp_15 {
+//line collection_immutable/hashmap.gala:509
 					return true
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line collection_immutable/hashmap.gala:510
 	}
 }
 
@@ -953,6 +977,7 @@ func (m HashMap[K, V]) Merge(other HashMap[K, V], f func(V, V) V) HashMap[K, V] 
 	return HashMap_FoldLeftKV[HashMap[K, V], K, V](other, m, func(acc HashMap[K, V], k K, v V) HashMap[K, V] {
 //line collection_immutable/hashmap.gala:572
 		{
+//line collection_immutable/hashmap.gala:572
 			_subj := acc.Get(k)
 			{
 				_tmp_16 := _unapply_Some_7e6d5682(_subj)
@@ -962,16 +987,19 @@ func (m HashMap[K, V]) Merge(other HashMap[K, V], f func(V, V) V) HashMap[K, V] 
 				_tmp_existing := _tmp_18
 				if _tmp_17 {
 					existing := _tmp_existing
+//line collection_immutable/hashmap.gala:573
 					return acc.Put(k, f(existing, v))
 				} else {
 					_tmp_19 := _unapply_None_7e6d5682(_subj)
 					if _tmp_19 {
+//line collection_immutable/hashmap.gala:574
 						return acc.Put(k, v)
 					} else {
 						panic("unreachable")
 					}
 				}
 			}
+//line collection_immutable/hashmap.gala:575
 		}
 	})
 }
@@ -1117,6 +1145,7 @@ func (m HashMap[K, V]) Find(p func(K, V) bool) Option[Tuple[K, V]] {
 func (m HashMap[K, V]) Head() Tuple[K, V] {
 //line collection_immutable/hashmap.gala:657
 	{
+//line collection_immutable/hashmap.gala:657
 		_subj := m.HeadOption()
 		{
 			_tmp_20 := _unapply_Some_7e6d5682(_subj)
@@ -1126,16 +1155,19 @@ func (m HashMap[K, V]) Head() Tuple[K, V] {
 			_tmp_v := _tmp_22
 			if _tmp_21 {
 				v := _tmp_v
+//line collection_immutable/hashmap.gala:658
 				return v
 			} else {
 				_tmp_23 := _unapply_None_7e6d5682(_subj)
 				if _tmp_23 {
+//line collection_immutable/hashmap.gala:659
 					panic("HashMap: head of empty map")
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line collection_immutable/hashmap.gala:660
 	}
 }
 

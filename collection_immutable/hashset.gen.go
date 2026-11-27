@@ -653,7 +653,7 @@ func soleEntry[T comparable](node *hashSetNode[T]) T {
 			return node.entries.Get()[0]
 		} else {
 //line collection_immutable/hashset.gala:433
-			_tmp_3 := node.children.Get()[0]
+			var _tmp_3 *hashSetNode[T] = node.children.Get()[0]
 			node = _tmp_3
 			continue
 		}
@@ -773,11 +773,15 @@ func (s HashSet[T]) Partition(p func(T) bool) Tuple[HashSet[T], HashSet[T]] {
 	return HashSet_FoldLeft(s, Tuple[HashSet[T], HashSet[T]]{V1: NewImmutable(EmptyHashSet[T]()), V2: NewImmutable(EmptyHashSet[T]())}, func(acc Tuple[HashSet[T], HashSet[T]], elem T) Tuple[HashSet[T], HashSet[T]] {
 //line collection_immutable/hashset.gala:496
 		{
+//line collection_immutable/hashset.gala:496
 			if p(elem) {
+//line collection_immutable/hashset.gala:496
 				return Tuple[HashSet[T], HashSet[T]]{V1: NewImmutable(acc.V1.Get().Add(elem)), V2: NewImmutable(acc.V2.Get())}
 			} else {
+//line collection_immutable/hashset.gala:496
 				return Tuple[HashSet[T], HashSet[T]]{V1: NewImmutable(acc.V1.Get()), V2: NewImmutable(acc.V2.Get().Add(elem))}
 			}
+//line collection_immutable/hashset.gala:496
 		}
 	})
 }
@@ -1071,7 +1075,9 @@ func (s HashSetEmpty) Equal(other HashSetEmpty) bool {
 //line collection_immutable/hashset.gala:656
 func (hse HashSetEmpty) Unapply(s any) Option[bool] {
 //line collection_immutable/hashset.gala:656
-	return func(_subj any) Option[bool] {
+	{
+//line collection_immutable/hashset.gala:656
+		_subj := s
 		{
 			_tmp_set, _tmp_4 := As[HashSet[any]](_subj)
 			var _tmp_5 bool
@@ -1080,12 +1086,15 @@ func (hse HashSetEmpty) Unapply(s any) Option[bool] {
 				_tmp_5 = set.size.Get() == 0
 			}
 			if _tmp_5 {
+//line collection_immutable/hashset.gala:657
 				return Some[bool]{}.Apply(true)
 			} else {
+//line collection_immutable/hashset.gala:658
 				return None[bool]{}.Apply()
 			}
 		}
-	}(s)
+//line collection_immutable/hashset.gala:659
+	}
 }
 
 //line collection_immutable/hashset.gala:660
@@ -1104,7 +1113,9 @@ func (s HashSetNonEmpty) Equal(other HashSetNonEmpty) bool {
 //line collection_immutable/hashset.gala:663
 func (hsne HashSetNonEmpty) Unapply(s any) Option[any] {
 //line collection_immutable/hashset.gala:663
-	return func(_subj any) Option[any] {
+	{
+//line collection_immutable/hashset.gala:663
+		_subj := s
 		{
 			_tmp_set, _tmp_6 := As[HashSet[any]](_subj)
 			var _tmp_7 bool
@@ -1114,10 +1125,13 @@ func (hsne HashSetNonEmpty) Unapply(s any) Option[any] {
 			}
 			if _tmp_7 {
 				set := _tmp_set
+//line collection_immutable/hashset.gala:664
 				return Some[any]{}.Apply(set)
 			} else {
+//line collection_immutable/hashset.gala:665
 				return None[any]{}.Apply()
 			}
 		}
-	}(s)
+//line collection_immutable/hashset.gala:666
+	}
 }

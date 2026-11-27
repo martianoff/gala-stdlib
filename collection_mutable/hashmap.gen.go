@@ -425,6 +425,7 @@ func (m *HashMap[K, V]) Apply(key K) V {
 	}
 //line collection_mutable/hashmap.gala:237
 	{
+//line collection_mutable/hashmap.gala:237
 		_subj := m.Get(key)
 		{
 			_tmp_1 := _unapply_Some_7e6d5682(_subj)
@@ -434,16 +435,19 @@ func (m *HashMap[K, V]) Apply(key K) V {
 			_tmp_v := _tmp_3
 			if _tmp_2 {
 				v := _tmp_v
+//line collection_mutable/hashmap.gala:238
 				return v
 			} else {
 				_tmp_4 := _unapply_None_7e6d5682(_subj)
 				if _tmp_4 {
+//line collection_mutable/hashmap.gala:239
 					panic(fmt.Sprintf("HashMap: key not found: %v", Printed(key)))
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line collection_mutable/hashmap.gala:240
 	}
 }
 
@@ -1050,6 +1054,7 @@ func (m *HashMap[K, V]) Merge(other *HashMap[K, V], f func(V, V) V) {
 	other.ForEachKV(func(k K, v V) {
 //line collection_mutable/hashmap.gala:555
 		func() {
+//line collection_mutable/hashmap.gala:555
 			_subj := m.Get(k)
 			{
 				_tmp_5 := _unapply_Some_7e6d5682(_subj)
@@ -1059,10 +1064,12 @@ func (m *HashMap[K, V]) Merge(other *HashMap[K, V], f func(V, V) V) {
 				_tmp_e := _tmp_7
 				if _tmp_6 {
 					e := _tmp_e
+//line collection_mutable/hashmap.gala:556
 					m.Put(k, f(e, v))
 				} else {
 					_tmp_8 := _unapply_None_7e6d5682(_subj)
 					if _tmp_8 {
+//line collection_mutable/hashmap.gala:557
 						m.Put(k, v)
 					} else {
 						panic("unreachable")
@@ -1118,6 +1125,7 @@ func (m *HashMap[K, V]) Head() Tuple[K, V] {
 	}
 //line collection_mutable/hashmap.gala:583
 	{
+//line collection_mutable/hashmap.gala:583
 		_subj := m.HeadOption()
 		{
 			_tmp_9 := _unapply_Some_7e6d5682(_subj)
@@ -1127,16 +1135,19 @@ func (m *HashMap[K, V]) Head() Tuple[K, V] {
 			_tmp_v := _tmp_11
 			if _tmp_10 {
 				v := _tmp_v
+//line collection_mutable/hashmap.gala:584
 				return v
 			} else {
 				_tmp_12 := _unapply_None_7e6d5682(_subj)
 				if _tmp_12 {
+//line collection_mutable/hashmap.gala:585
 					panic("HashMap: head of empty map")
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line collection_mutable/hashmap.gala:586
 	}
 }
 

@@ -198,6 +198,7 @@ func Iterate[T any](seed T, f func(T) T) Stream[T] {
 func Unfold[T any, S any](seed S, f func(S) Option[Tuple[T, S]]) Stream[T] {
 //line stream/stream.gala:111
 	{
+//line stream/stream.gala:111
 		_subj := f(seed)
 		{
 			_tmp_1 := _unapply_Some_3286674a(_subj)
@@ -207,14 +208,17 @@ func Unfold[T any, S any](seed S, f func(S) Option[Tuple[T, S]]) Stream[T] {
 			_tmp_pair := _tmp_3
 			if _tmp_2 {
 				pair := _tmp_pair
+//line stream/stream.gala:112
 				return cons[T](pair.V1.Get(), func() Stream[T] {
 //line stream/stream.gala:112
 					return Unfold[T, S](pair.V2.Get(), f)
 				})
 			} else {
+//line stream/stream.gala:113
 				return empty[T]()
 			}
 		}
+//line stream/stream.gala:114
 	}
 }
 
@@ -288,6 +292,7 @@ func Repeat[T any](elem T) Stream[T] {
 func (s Stream[T]) Head() Option[T] {
 //line stream/stream.gala:147
 	{
+//line stream/stream.gala:147
 		_subj := s.cachedHead.Get()
 		{
 			_tmp_4 := _unapply_Some_3286674a(_subj)
@@ -297,16 +302,19 @@ func (s Stream[T]) Head() Option[T] {
 			_tmp_h := _tmp_6
 			if _tmp_5 {
 				h := _tmp_h
+//line stream/stream.gala:148
 				return Some[T]{}.Apply(h)
 			} else {
 				_tmp_7 := _unapply_None_3286674a(_subj)
 				if _tmp_7 {
+//line stream/stream.gala:149
 					return s.headThunk.Get()()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:150
 	}
 }
 
@@ -348,6 +356,7 @@ func (s Stream[T]) NonEmpty() bool {
 func Stream_Map[U any, T any](s Stream[T], f func(T) U) Stream[U] {
 //line stream/stream.gala:167
 	{
+//line stream/stream.gala:167
 		_subj := s.Head()
 		{
 			_tmp_8 := _unapply_Some_3286674a(_subj)
@@ -357,6 +366,7 @@ func Stream_Map[U any, T any](s Stream[T], f func(T) U) Stream[U] {
 			_tmp_h := _tmp_10
 			if _tmp_9 {
 				h := _tmp_h
+//line stream/stream.gala:168
 				return cons[U](f(h), func() Stream[U] {
 //line stream/stream.gala:168
 					return Stream_Map[U, T](s.Tail(), f)
@@ -364,12 +374,14 @@ func Stream_Map[U any, T any](s Stream[T], f func(T) U) Stream[U] {
 			} else {
 				_tmp_11 := _unapply_None_3286674a(_subj)
 				if _tmp_11 {
+//line stream/stream.gala:169
 					return empty[U]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:170
 	}
 }
 
@@ -412,6 +424,7 @@ func flatMapFrom[T any, U any](inner Stream[U], s Stream[T], f func(T) Stream[U]
 	var remaining = rest
 //line stream/stream.gala:191
 	{
+//line stream/stream.gala:191
 		_subj := head
 		{
 			_tmp_12 := _unapply_Some_3286674a(_subj)
@@ -421,6 +434,7 @@ func flatMapFrom[T any, U any](inner Stream[U], s Stream[T], f func(T) Stream[U]
 			_tmp_u := _tmp_14
 			if _tmp_13 {
 				u := _tmp_u
+//line stream/stream.gala:192
 				return cons[U](u, func() Stream[U] {
 //line stream/stream.gala:192
 					return flatMapFrom(next.Tail(), remaining, f)
@@ -428,12 +442,14 @@ func flatMapFrom[T any, U any](inner Stream[U], s Stream[T], f func(T) Stream[U]
 			} else {
 				_tmp_15 := _unapply_None_3286674a(_subj)
 				if _tmp_15 {
+//line stream/stream.gala:193
 					return empty[U]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:194
 	}
 }
 
@@ -460,6 +476,7 @@ func Suspend[T any](thunk func() Stream[T]) Stream[T] {
 func (s Stream[T]) Filter(p func(T) bool) Stream[T] {
 //line stream/stream.gala:209
 	{
+//line stream/stream.gala:209
 		_subj := s.Head()
 		{
 			_tmp_16 := _unapply_Some_3286674a(_subj)
@@ -469,25 +486,32 @@ func (s Stream[T]) Filter(p func(T) bool) Stream[T] {
 			_tmp_h := _tmp_18
 			if _tmp_17 {
 				h := _tmp_h
+//line stream/stream.gala:210
 				{
+//line stream/stream.gala:210
 					if p(h) {
+//line stream/stream.gala:210
 						return cons[T](h, func() Stream[T] {
 //line stream/stream.gala:210
 							return s.Tail().Filter(p)
 						})
 					} else {
+//line stream/stream.gala:210
 						return s.Tail().Filter(p)
 					}
+//line stream/stream.gala:210
 				}
 			} else {
 				_tmp_19 := _unapply_None_3286674a(_subj)
 				if _tmp_19 {
+//line stream/stream.gala:211
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:212
 	}
 }
 
@@ -513,6 +537,7 @@ func (s Stream[T]) Take(n int) Stream[T] {
 	}
 //line stream/stream.gala:223
 	{
+//line stream/stream.gala:223
 		_subj := s.Head()
 		{
 			_tmp_20 := _unapply_Some_3286674a(_subj)
@@ -522,6 +547,7 @@ func (s Stream[T]) Take(n int) Stream[T] {
 			_tmp_h := _tmp_22
 			if _tmp_21 {
 				h := _tmp_h
+//line stream/stream.gala:224
 				return cons[T](h, func() Stream[T] {
 //line stream/stream.gala:224
 					return s.Tail().Take(n - 1)
@@ -529,12 +555,14 @@ func (s Stream[T]) Take(n int) Stream[T] {
 			} else {
 				_tmp_23 := _unapply_None_3286674a(_subj)
 				if _tmp_23 {
+//line stream/stream.gala:225
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:226
 	}
 }
 
@@ -544,6 +572,7 @@ func (s Stream[T]) Take(n int) Stream[T] {
 func (s Stream[T]) TakeWhile(p func(T) bool) Stream[T] {
 //line stream/stream.gala:231
 	{
+//line stream/stream.gala:231
 		_subj := s.Head()
 		{
 			_tmp_24 := _unapply_Some_3286674a(_subj)
@@ -553,25 +582,32 @@ func (s Stream[T]) TakeWhile(p func(T) bool) Stream[T] {
 			_tmp_h := _tmp_26
 			if _tmp_25 {
 				h := _tmp_h
+//line stream/stream.gala:232
 				{
+//line stream/stream.gala:232
 					if p(h) {
+//line stream/stream.gala:232
 						return cons[T](h, func() Stream[T] {
 //line stream/stream.gala:232
 							return s.Tail().TakeWhile(p)
 						})
 					} else {
+//line stream/stream.gala:232
 						return empty[T]()
 					}
+//line stream/stream.gala:232
 				}
 			} else {
 				_tmp_27 := _unapply_None_3286674a(_subj)
 				if _tmp_27 {
+//line stream/stream.gala:233
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:234
 	}
 }
 
@@ -586,6 +622,7 @@ func (s Stream[T]) Drop(n int) Stream[T] {
 	}
 //line stream/stream.gala:242
 	{
+//line stream/stream.gala:242
 		_subj := s.Head()
 		{
 			_tmp_28 := _unapply_Some_3286674a(_subj)
@@ -593,16 +630,19 @@ func (s Stream[T]) Drop(n int) Stream[T] {
 			_tmp_30 := _tmp_28.Value.Get()
 			_ = _tmp_30
 			if _tmp_29 {
+//line stream/stream.gala:243
 				return s.Tail().Drop(n - 1)
 			} else {
 				_tmp_31 := _unapply_None_3286674a(_subj)
 				if _tmp_31 {
+//line stream/stream.gala:244
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:245
 	}
 }
 
@@ -612,6 +652,7 @@ func (s Stream[T]) Drop(n int) Stream[T] {
 func (s Stream[T]) DropWhile(p func(T) bool) Stream[T] {
 //line stream/stream.gala:250
 	{
+//line stream/stream.gala:250
 		_subj := s.Head()
 		{
 			_tmp_32 := _unapply_Some_3286674a(_subj)
@@ -621,22 +662,29 @@ func (s Stream[T]) DropWhile(p func(T) bool) Stream[T] {
 			_tmp_h := _tmp_34
 			if _tmp_33 {
 				h := _tmp_h
+//line stream/stream.gala:251
 				{
+//line stream/stream.gala:251
 					if p(h) {
+//line stream/stream.gala:251
 						return s.Tail().DropWhile(p)
 					} else {
+//line stream/stream.gala:251
 						return s
 					}
+//line stream/stream.gala:251
 				}
 			} else {
 				_tmp_35 := _unapply_None_3286674a(_subj)
 				if _tmp_35 {
+//line stream/stream.gala:252
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:253
 	}
 }
 
@@ -646,6 +694,7 @@ func (s Stream[T]) DropWhile(p func(T) bool) Stream[T] {
 func Stream_Zip[U any, T any](s Stream[T], other Stream[U]) Stream[Tuple[T, U]] {
 //line stream/stream.gala:258
 	{
+//line stream/stream.gala:258
 		_subj := s.Head()
 		{
 			_tmp_36 := _unapply_Some_3286674a(_subj)
@@ -655,7 +704,9 @@ func Stream_Zip[U any, T any](s Stream[T], other Stream[U]) Stream[Tuple[T, U]] 
 			_tmp_a := _tmp_38
 			if _tmp_37 {
 				a := _tmp_a
+//line stream/stream.gala:259
 				{
+//line stream/stream.gala:259
 					_subj := other.Head()
 					{
 						_tmp_39 := _unapply_Some_3286674a(_subj)
@@ -665,6 +716,7 @@ func Stream_Zip[U any, T any](s Stream[T], other Stream[U]) Stream[Tuple[T, U]] 
 						_tmp_b := _tmp_41
 						if _tmp_40 {
 							b := _tmp_b
+//line stream/stream.gala:260
 							return cons[Tuple[T, U]](Tuple[T, U]{V1: NewImmutable(a), V2: NewImmutable(b)}, func() Stream[Tuple[T, U]] {
 //line stream/stream.gala:260
 								return Stream_Zip[U, T](s.Tail(), other.Tail())
@@ -672,22 +724,26 @@ func Stream_Zip[U any, T any](s Stream[T], other Stream[U]) Stream[Tuple[T, U]] 
 						} else {
 							_tmp_42 := _unapply_None_3286674a(_subj)
 							if _tmp_42 {
+//line stream/stream.gala:261
 								return empty[Tuple[T, U]]()
 							} else {
 								panic("unreachable")
 							}
 						}
 					}
+//line stream/stream.gala:262
 				}
 			} else {
 				_tmp_43 := _unapply_None_3286674a(_subj)
 				if _tmp_43 {
+//line stream/stream.gala:263
 					return empty[Tuple[T, U]]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:264
 	}
 }
 
@@ -703,6 +759,7 @@ func Stream_ZipWithIndex[T any](s Stream[T]) Stream[Tuple[T, int]] {
 func zipWithIndexFrom[T any](s Stream[T], idx int) Stream[Tuple[T, int]] {
 //line stream/stream.gala:271
 	{
+//line stream/stream.gala:271
 		_subj := s.Head()
 		{
 			_tmp_44 := _unapply_Some_3286674a(_subj)
@@ -712,6 +769,7 @@ func zipWithIndexFrom[T any](s Stream[T], idx int) Stream[Tuple[T, int]] {
 			_tmp_h := _tmp_46
 			if _tmp_45 {
 				h := _tmp_h
+//line stream/stream.gala:272
 				return cons[Tuple[T, int]](Tuple[T, int]{V1: NewImmutable(h), V2: NewImmutable(idx)}, func() Stream[Tuple[T, int]] {
 //line stream/stream.gala:272
 					return zipWithIndexFrom[T](s.Tail(), idx+1)
@@ -719,12 +777,14 @@ func zipWithIndexFrom[T any](s Stream[T], idx int) Stream[Tuple[T, int]] {
 			} else {
 				_tmp_47 := _unapply_None_3286674a(_subj)
 				if _tmp_47 {
+//line stream/stream.gala:273
 					return empty[Tuple[T, int]]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:274
 	}
 }
 
@@ -734,6 +794,7 @@ func zipWithIndexFrom[T any](s Stream[T], idx int) Stream[Tuple[T, int]] {
 func (s Stream[T]) Concat(other Stream[T]) Stream[T] {
 //line stream/stream.gala:279
 	{
+//line stream/stream.gala:279
 		_subj := s.Head()
 		{
 			_tmp_48 := _unapply_Some_3286674a(_subj)
@@ -743,6 +804,7 @@ func (s Stream[T]) Concat(other Stream[T]) Stream[T] {
 			_tmp_h := _tmp_50
 			if _tmp_49 {
 				h := _tmp_h
+//line stream/stream.gala:280
 				return cons[T](h, func() Stream[T] {
 //line stream/stream.gala:280
 					return s.Tail().Concat(other)
@@ -750,12 +812,14 @@ func (s Stream[T]) Concat(other Stream[T]) Stream[T] {
 			} else {
 				_tmp_51 := _unapply_None_3286674a(_subj)
 				if _tmp_51 {
+//line stream/stream.gala:281
 					return other
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:282
 	}
 }
 
@@ -784,6 +848,7 @@ func (s Stream[T]) Prepend(elem T) Stream[T] {
 func (s Stream[T]) Intersperse(sep T) Stream[T] {
 //line stream/stream.gala:293
 	{
+//line stream/stream.gala:293
 		_subj := s.Head()
 		{
 			_tmp_52 := _unapply_Some_3286674a(_subj)
@@ -814,12 +879,14 @@ func (s Stream[T]) Intersperse(sep T) Stream[T] {
 			} else {
 				_tmp_55 := _unapply_None_3286674a(_subj)
 				if _tmp_55 {
+//line stream/stream.gala:301
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:302
 	}
 }
 
@@ -835,6 +902,7 @@ func (s Stream[T]) Distinct() Stream[T] {
 func distinctHelper[T any](s Stream[T], seen HashSet[any]) Stream[T] {
 //line stream/stream.gala:309
 	{
+//line stream/stream.gala:309
 		_subj := s.Head()
 		{
 			_tmp_56 := _unapply_Some_3286674a(_subj)
@@ -859,12 +927,14 @@ func distinctHelper[T any](s Stream[T], seen HashSet[any]) Stream[T] {
 			} else {
 				_tmp_59 := _unapply_None_3286674a(_subj)
 				if _tmp_59 {
+//line stream/stream.gala:317
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:318
 	}
 }
 
@@ -881,6 +951,7 @@ func Stream_ToArray[T any](s Stream[T]) Array[T] {
 	for current.NonEmpty() {
 //line stream/stream.gala:327
 		func() {
+//line stream/stream.gala:327
 			_subj := current
 			{
 				_tmp_60 := _unapply_StreamCons_3286674a(_subj)
@@ -917,6 +988,7 @@ func Stream_ToList[T any](s Stream[T]) List[T] {
 	for current.NonEmpty() {
 //line stream/stream.gala:344
 		func() {
+//line stream/stream.gala:344
 			_subj := current
 			{
 				_tmp_63 := _unapply_StreamCons_3286674a(_subj)
@@ -951,6 +1023,7 @@ func (s Stream[T]) ForEach(f func(T)) {
 	for current.NonEmpty() {
 //line stream/stream.gala:360
 		func() {
+//line stream/stream.gala:360
 			_subj := current
 			{
 				_tmp_66 := _unapply_StreamCons_3286674a(_subj)
@@ -985,6 +1058,7 @@ func Stream_Fold[U any, T any](s Stream[T], zero U, f func(U, T) U) U {
 	for current.NonEmpty() {
 //line stream/stream.gala:376
 		func() {
+//line stream/stream.gala:376
 			_subj := current
 			{
 				_tmp_69 := _unapply_StreamCons_3286674a(_subj)
@@ -1016,6 +1090,7 @@ func Stream_Fold[U any, T any](s Stream[T], zero U, f func(U, T) U) U {
 func (s Stream[T]) Reduce(f func(T, T) T) Option[T] {
 //line stream/stream.gala:391
 	{
+//line stream/stream.gala:391
 		_subj := s.Head()
 		{
 			_tmp_72 := _unapply_Some_3286674a(_subj)
@@ -1025,16 +1100,19 @@ func (s Stream[T]) Reduce(f func(T, T) T) Option[T] {
 			_tmp_h := _tmp_74
 			if _tmp_73 {
 				h := _tmp_h
+//line stream/stream.gala:392
 				return Some[T]{}.Apply(Stream_Fold[T, T](s.Tail(), h, f))
 			} else {
 				_tmp_75 := _unapply_None_3286674a(_subj)
 				if _tmp_75 {
+//line stream/stream.gala:393
 					return None[T]{}.Apply()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:394
 	}
 }
 
@@ -1048,6 +1126,7 @@ func (s Stream[T]) Find(p func(T) bool) Option[T] {
 	for current.NonEmpty() {
 //line stream/stream.gala:401
 		{
+//line stream/stream.gala:401
 			_subj := current
 			{
 				_tmp_76 := _unapply_StreamCons_3286674a(_subj)
@@ -1093,6 +1172,7 @@ func (s Stream[T]) ForAll(p func(T) bool) bool {
 	for current.NonEmpty() {
 //line stream/stream.gala:422
 		{
+//line stream/stream.gala:422
 			_subj := current
 			{
 				_tmp_79 := _unapply_StreamCons_3286674a(_subj)
@@ -1170,6 +1250,7 @@ func (s Stream[T]) MkString(sep string) string {
 	for current.NonEmpty() {
 //line stream/stream.gala:460
 		func() {
+//line stream/stream.gala:460
 			_subj := current
 			{
 				_tmp_82 := _unapply_StreamCons_3286674a(_subj)
@@ -1209,11 +1290,15 @@ func (s Stream[T]) String() string {
 	var preview = Stream_ToArray[T](s.Take(10))
 //line stream/stream.gala:479
 	var suffix = func() string {
+//line stream/stream.gala:479
 		if s.Drop(10).NonEmpty() {
+//line stream/stream.gala:479
 			return ", ..."
 		} else {
+//line stream/stream.gala:479
 			return ""
 		}
+//line stream/stream.gala:479
 	}()
 //line stream/stream.gala:480
 	return fmt.Sprintf("Stream(%s%s)", preview.MkString(", "), suffix)
@@ -1246,6 +1331,7 @@ func (s Stream[T]) Slice(start int, end int) Stream[T] {
 func Stream_Collect[U any, T any](s Stream[T], pf func(T) Option[U]) Stream[U] {
 //line stream/stream.gala:496
 	{
+//line stream/stream.gala:496
 		_subj := s.Head()
 		{
 			_tmp_85 := _unapply_Some_3286674a(_subj)
@@ -1255,7 +1341,9 @@ func Stream_Collect[U any, T any](s Stream[T], pf func(T) Option[U]) Stream[U] {
 			_tmp_h := _tmp_87
 			if _tmp_86 {
 				h := _tmp_h
+//line stream/stream.gala:497
 				{
+//line stream/stream.gala:497
 					_subj := pf(h)
 					{
 						_tmp_88 := _unapply_Some_3286674a(_subj)
@@ -1265,6 +1353,7 @@ func Stream_Collect[U any, T any](s Stream[T], pf func(T) Option[U]) Stream[U] {
 						_tmp_v := _tmp_90
 						if _tmp_89 {
 							v := _tmp_v
+//line stream/stream.gala:498
 							return cons[U](v, func() Stream[U] {
 //line stream/stream.gala:498
 								return Stream_Collect[U, T](s.Tail(), pf)
@@ -1272,22 +1361,26 @@ func Stream_Collect[U any, T any](s Stream[T], pf func(T) Option[U]) Stream[U] {
 						} else {
 							_tmp_91 := _unapply_None_3286674a(_subj)
 							if _tmp_91 {
+//line stream/stream.gala:499
 								return Stream_Collect[U, T](s.Tail(), pf)
 							} else {
 								panic("unreachable")
 							}
 						}
 					}
+//line stream/stream.gala:500
 				}
 			} else {
 				_tmp_92 := _unapply_None_3286674a(_subj)
 				if _tmp_92 {
+//line stream/stream.gala:501
 					return empty[U]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:502
 	}
 }
 
@@ -1306,6 +1399,7 @@ func Stream_Scan[U any, T any](s Stream[T], zero U, f func(U, T) U) Stream[U] {
 func scanHelper[T any, U any](s Stream[T], acc U, f func(U, T) U) Stream[U] {
 //line stream/stream.gala:511
 	{
+//line stream/stream.gala:511
 		_subj := s.Head()
 		{
 			_tmp_93 := _unapply_Some_3286674a(_subj)
@@ -1325,12 +1419,14 @@ func scanHelper[T any, U any](s Stream[T], acc U, f func(U, T) U) Stream[U] {
 			} else {
 				_tmp_96 := _unapply_None_3286674a(_subj)
 				if _tmp_96 {
+//line stream/stream.gala:516
 					return empty[U]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:517
 	}
 }
 
@@ -1370,6 +1466,7 @@ func (s Stream[T]) Contains(elem T) bool {
 	for current.NonEmpty() {
 //line stream/stream.gala:535
 		{
+//line stream/stream.gala:535
 			_subj := current
 			{
 				_tmp_97 := _unapply_StreamCons_3286674a(_subj)
@@ -1409,6 +1506,7 @@ func (s Stream[T]) IndexOf(elem T) int {
 	for current.NonEmpty() {
 //line stream/stream.gala:554
 		{
+//line stream/stream.gala:554
 			_subj := current
 			{
 				_tmp_100 := _unapply_StreamCons_3286674a(_subj)
@@ -1450,6 +1548,7 @@ func (s Stream[T]) IndexWhere(p func(T) bool) int {
 	for current.NonEmpty() {
 //line stream/stream.gala:574
 		{
+//line stream/stream.gala:574
 			_subj := current
 			{
 				_tmp_103 := _unapply_StreamCons_3286674a(_subj)
@@ -1503,6 +1602,7 @@ func (_ StreamCons[T]) IsStreamCons() bool {
 func (c StreamCons[T]) Unapply(s Stream[T]) Option[Tuple[T, Stream[T]]] {
 //line stream/stream.gala:594
 	{
+//line stream/stream.gala:594
 		_subj := s.Head()
 		{
 			_tmp_106 := _unapply_Some_3286674a(_subj)
@@ -1512,16 +1612,19 @@ func (c StreamCons[T]) Unapply(s Stream[T]) Option[Tuple[T, Stream[T]]] {
 			_tmp_h := _tmp_108
 			if _tmp_107 {
 				h := _tmp_h
+//line stream/stream.gala:595
 				return Some[Tuple[T, Stream[T]]]{}.Apply(Tuple[T, Stream[T]]{V1: NewImmutable(h), V2: NewImmutable(s.Tail())})
 			} else {
 				_tmp_109 := _unapply_None_3286674a(_subj)
 				if _tmp_109 {
+//line stream/stream.gala:596
 					return None[Tuple[T, Stream[T]]]{}.Apply()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:597
 	}
 }
 
@@ -1550,6 +1653,7 @@ func (_ StreamNil[T]) IsStreamNil() bool {
 func (n StreamNil[T]) Unapply(s Stream[T]) Option[bool] {
 //line stream/stream.gala:604
 	{
+//line stream/stream.gala:604
 		_subj := s.Head()
 		{
 			_tmp_110 := _unapply_Some_3286674a(_subj)
@@ -1557,16 +1661,19 @@ func (n StreamNil[T]) Unapply(s Stream[T]) Option[bool] {
 			_tmp_112 := _tmp_110.Value.Get()
 			_ = _tmp_112
 			if _tmp_111 {
+//line stream/stream.gala:605
 				return None[bool]{}.Apply()
 			} else {
 				_tmp_113 := _unapply_None_3286674a(_subj)
 				if _tmp_113 {
+//line stream/stream.gala:606
 					return Some[bool]{}.Apply(true)
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line stream/stream.gala:607
 	}
 }
 func _unapply_Some_3286674a[_T0 any](v Option[_T0]) Option[_T0] {

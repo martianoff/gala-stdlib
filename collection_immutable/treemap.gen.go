@@ -171,11 +171,15 @@ func (m TreeMap[K, V]) Equal(other TreeMap[K, V]) bool {
 	return TreeMap_FoldLeftKV(other, 0, func(i int, k K, v V) int {
 //line collection_immutable/treemap.gala:103
 		{
+//line collection_immutable/treemap.gala:103
 			if i >= 0 && Equal(NewImmutable(entries).Get()[i].V1.Get(), k) && Equal(NewImmutable(entries).Get()[i].V2.Get(), v) {
+//line collection_immutable/treemap.gala:103
 				return i + 1
 			} else {
+//line collection_immutable/treemap.gala:103
 				return -1
 			}
+//line collection_immutable/treemap.gala:103
 		}
 	}) == m.size.Get()
 }
@@ -189,78 +193,95 @@ func treeMapCompare[K comparable](a K, b K) int {
 //line collection_immutable/treemap.gala:111
 	var vb any = b
 //line collection_immutable/treemap.gala:113
-	var result = func(_subj any) int {
+	var result = func() int {
+//line collection_immutable/treemap.gala:113
+		_subj := va
 		{
 			_tmp_ai, _tmp_1 := As[int](_subj)
 			if _tmp_1 {
 				ai := _tmp_ai
+//line collection_immutable/treemap.gala:114
 				return treeMapCompareIntsAny(ai, vb)
 			} else {
 				_tmp_as, _tmp_2 := As[string](_subj)
 				if _tmp_2 {
 					as := _tmp_as
+//line collection_immutable/treemap.gala:115
 					return treeMapCompareStringsAny(as, vb)
 				} else {
 					_tmp_ai64, _tmp_3 := As[int64](_subj)
 					if _tmp_3 {
 						ai64 := _tmp_ai64
+//line collection_immutable/treemap.gala:116
 						return treeMapCompareInt64sAny(ai64, vb)
 					} else {
 						_tmp_ai32, _tmp_4 := As[int32](_subj)
 						if _tmp_4 {
 							ai32 := _tmp_ai32
+//line collection_immutable/treemap.gala:117
 							return treeMapCompareInt32sAny(ai32, vb)
 						} else {
 							_tmp_af64, _tmp_5 := As[float64](_subj)
 							if _tmp_5 {
 								af64 := _tmp_af64
+//line collection_immutable/treemap.gala:118
 								return treeMapCompareFloat64sAny(af64, vb)
 							} else {
 								_tmp_af32, _tmp_6 := As[float32](_subj)
 								if _tmp_6 {
 									af32 := _tmp_af32
+//line collection_immutable/treemap.gala:119
 									return treeMapCompareFloat32sAny(af32, vb)
 								} else {
 									_tmp_au, _tmp_7 := As[uint](_subj)
 									if _tmp_7 {
 										au := _tmp_au
+//line collection_immutable/treemap.gala:120
 										return treeMapCompareUintsAny(au, vb)
 									} else {
 										_tmp_au64, _tmp_8 := As[uint64](_subj)
 										if _tmp_8 {
 											au64 := _tmp_au64
+//line collection_immutable/treemap.gala:121
 											return treeMapCompareUint64sAny(au64, vb)
 										} else {
 											_tmp_au32, _tmp_9 := As[uint32](_subj)
 											if _tmp_9 {
 												au32 := _tmp_au32
+//line collection_immutable/treemap.gala:122
 												return treeMapCompareUint32sAny(au32, vb)
 											} else {
 												_tmp_ai16, _tmp_10 := As[int16](_subj)
 												if _tmp_10 {
 													ai16 := _tmp_ai16
+//line collection_immutable/treemap.gala:123
 													return treeMapCompareInt16sAny(ai16, vb)
 												} else {
 													_tmp_ai8, _tmp_11 := As[int8](_subj)
 													if _tmp_11 {
 														ai8 := _tmp_ai8
+//line collection_immutable/treemap.gala:124
 														return treeMapCompareInt8sAny(ai8, vb)
 													} else {
 														_tmp_au16, _tmp_12 := As[uint16](_subj)
 														if _tmp_12 {
 															au16 := _tmp_au16
+//line collection_immutable/treemap.gala:125
 															return treeMapCompareUint16sAny(au16, vb)
 														} else {
 															_tmp_au8, _tmp_13 := As[uint8](_subj)
 															if _tmp_13 {
 																au8 := _tmp_au8
+//line collection_immutable/treemap.gala:126
 																return treeMapCompareUint8sAny(au8, vb)
 															} else {
 																_tmp_ao, _tmp_14 := As[Ordered[K]](_subj)
 																if _tmp_14 {
 																	ao := _tmp_ao
+//line collection_immutable/treemap.gala:127
 																	return ao.Compare(b)
 																} else {
+//line collection_immutable/treemap.gala:128
 																	return treeMapPanicNotOrdered(va)
 																}
 															}
@@ -277,7 +298,8 @@ func treeMapCompare[K comparable](a K, b K) int {
 				}
 			}
 		}
-	}(va)
+//line collection_immutable/treemap.gala:129
+	}()
 //line collection_immutable/treemap.gala:130
 	return result
 }
@@ -287,7 +309,9 @@ func treeMapCompare[K comparable](a K, b K) int {
 // Type-specific comparison helpers
 func treeMapCompareIntsAny(a int, vb any) int {
 //line collection_immutable/treemap.gala:135
-	var b = func(_subj any) int {
+	var b = func() int {
+//line collection_immutable/treemap.gala:135
+		_subj := vb
 		var _tmp_19 int
 		_tmp_16 := 0
 		switch _tmp_17 := any(_subj).(type) {
@@ -303,12 +327,15 @@ func treeMapCompareIntsAny(a int, vb any) int {
 			_tmp_bi, _tmp_15 := _tmp_19, _tmp_16 == 1
 			if _tmp_15 {
 				bi := _tmp_bi
+//line collection_immutable/treemap.gala:135
 				return bi
 			} else {
+//line collection_immutable/treemap.gala:135
 				return 0
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:135
+	}()
 //line collection_immutable/treemap.gala:136
 	if a < b {
 //line collection_immutable/treemap.gala:136
@@ -326,7 +353,9 @@ func treeMapCompareIntsAny(a int, vb any) int {
 //line collection_immutable/treemap.gala:141
 func treeMapCompareStringsAny(a string, vb any) int {
 //line collection_immutable/treemap.gala:142
-	var b = func(_subj any) string {
+	var b = func() string {
+//line collection_immutable/treemap.gala:142
+		_subj := vb
 		var _tmp_24 string
 		_tmp_21 := 0
 		switch _tmp_22 := any(_subj).(type) {
@@ -342,12 +371,15 @@ func treeMapCompareStringsAny(a string, vb any) int {
 			_tmp_bs, _tmp_20 := _tmp_24, _tmp_21 == 1
 			if _tmp_20 {
 				bs := _tmp_bs
+//line collection_immutable/treemap.gala:142
 				return bs
 			} else {
+//line collection_immutable/treemap.gala:142
 				return ""
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:142
+	}()
 //line collection_immutable/treemap.gala:143
 	if a < b {
 //line collection_immutable/treemap.gala:143
@@ -365,7 +397,9 @@ func treeMapCompareStringsAny(a string, vb any) int {
 //line collection_immutable/treemap.gala:148
 func treeMapCompareInt64sAny(a int64, vb any) int {
 //line collection_immutable/treemap.gala:149
-	var b = func(_subj any) int64 {
+	var b = func() int64 {
+//line collection_immutable/treemap.gala:149
+		_subj := vb
 		var _tmp_29 int64
 		_tmp_26 := 0
 		switch _tmp_27 := any(_subj).(type) {
@@ -381,12 +415,15 @@ func treeMapCompareInt64sAny(a int64, vb any) int {
 			_tmp_bi, _tmp_25 := _tmp_29, _tmp_26 == 1
 			if _tmp_25 {
 				bi := _tmp_bi
+//line collection_immutable/treemap.gala:149
 				return bi
 			} else {
+//line collection_immutable/treemap.gala:149
 				return int64(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:149
+	}()
 //line collection_immutable/treemap.gala:150
 	if a < b {
 //line collection_immutable/treemap.gala:150
@@ -404,7 +441,9 @@ func treeMapCompareInt64sAny(a int64, vb any) int {
 //line collection_immutable/treemap.gala:155
 func treeMapCompareInt32sAny(a int32, vb any) int {
 //line collection_immutable/treemap.gala:156
-	var b = func(_subj any) int32 {
+	var b = func() int32 {
+//line collection_immutable/treemap.gala:156
+		_subj := vb
 		var _tmp_34 int32
 		_tmp_31 := 0
 		switch _tmp_32 := any(_subj).(type) {
@@ -420,12 +459,15 @@ func treeMapCompareInt32sAny(a int32, vb any) int {
 			_tmp_bi, _tmp_30 := _tmp_34, _tmp_31 == 1
 			if _tmp_30 {
 				bi := _tmp_bi
+//line collection_immutable/treemap.gala:156
 				return bi
 			} else {
+//line collection_immutable/treemap.gala:156
 				return int32(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:156
+	}()
 //line collection_immutable/treemap.gala:157
 	if a < b {
 //line collection_immutable/treemap.gala:157
@@ -443,7 +485,9 @@ func treeMapCompareInt32sAny(a int32, vb any) int {
 //line collection_immutable/treemap.gala:162
 func treeMapCompareInt16sAny(a int16, vb any) int {
 //line collection_immutable/treemap.gala:163
-	var b = func(_subj any) int16 {
+	var b = func() int16 {
+//line collection_immutable/treemap.gala:163
+		_subj := vb
 		var _tmp_39 int16
 		_tmp_36 := 0
 		switch _tmp_37 := any(_subj).(type) {
@@ -459,12 +503,15 @@ func treeMapCompareInt16sAny(a int16, vb any) int {
 			_tmp_bi, _tmp_35 := _tmp_39, _tmp_36 == 1
 			if _tmp_35 {
 				bi := _tmp_bi
+//line collection_immutable/treemap.gala:163
 				return bi
 			} else {
+//line collection_immutable/treemap.gala:163
 				return int16(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:163
+	}()
 //line collection_immutable/treemap.gala:164
 	if a < b {
 //line collection_immutable/treemap.gala:164
@@ -482,7 +529,9 @@ func treeMapCompareInt16sAny(a int16, vb any) int {
 //line collection_immutable/treemap.gala:169
 func treeMapCompareInt8sAny(a int8, vb any) int {
 //line collection_immutable/treemap.gala:170
-	var b = func(_subj any) int8 {
+	var b = func() int8 {
+//line collection_immutable/treemap.gala:170
+		_subj := vb
 		var _tmp_44 int8
 		_tmp_41 := 0
 		switch _tmp_42 := any(_subj).(type) {
@@ -498,12 +547,15 @@ func treeMapCompareInt8sAny(a int8, vb any) int {
 			_tmp_bi, _tmp_40 := _tmp_44, _tmp_41 == 1
 			if _tmp_40 {
 				bi := _tmp_bi
+//line collection_immutable/treemap.gala:170
 				return bi
 			} else {
+//line collection_immutable/treemap.gala:170
 				return int8(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:170
+	}()
 //line collection_immutable/treemap.gala:171
 	if a < b {
 //line collection_immutable/treemap.gala:171
@@ -521,7 +573,9 @@ func treeMapCompareInt8sAny(a int8, vb any) int {
 //line collection_immutable/treemap.gala:176
 func treeMapCompareFloat64sAny(a float64, vb any) int {
 //line collection_immutable/treemap.gala:177
-	var b = func(_subj any) float64 {
+	var b = func() float64 {
+//line collection_immutable/treemap.gala:177
+		_subj := vb
 		var _tmp_49 float64
 		_tmp_46 := 0
 		switch _tmp_47 := any(_subj).(type) {
@@ -537,12 +591,15 @@ func treeMapCompareFloat64sAny(a float64, vb any) int {
 			_tmp_bf, _tmp_45 := _tmp_49, _tmp_46 == 1
 			if _tmp_45 {
 				bf := _tmp_bf
+//line collection_immutable/treemap.gala:177
 				return bf
 			} else {
+//line collection_immutable/treemap.gala:177
 				return float64(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:177
+	}()
 //line collection_immutable/treemap.gala:178
 	if a < b {
 //line collection_immutable/treemap.gala:178
@@ -560,7 +617,9 @@ func treeMapCompareFloat64sAny(a float64, vb any) int {
 //line collection_immutable/treemap.gala:183
 func treeMapCompareFloat32sAny(a float32, vb any) int {
 //line collection_immutable/treemap.gala:184
-	var b = func(_subj any) float32 {
+	var b = func() float32 {
+//line collection_immutable/treemap.gala:184
+		_subj := vb
 		var _tmp_54 float32
 		_tmp_51 := 0
 		switch _tmp_52 := any(_subj).(type) {
@@ -576,12 +635,15 @@ func treeMapCompareFloat32sAny(a float32, vb any) int {
 			_tmp_bf, _tmp_50 := _tmp_54, _tmp_51 == 1
 			if _tmp_50 {
 				bf := _tmp_bf
+//line collection_immutable/treemap.gala:184
 				return bf
 			} else {
+//line collection_immutable/treemap.gala:184
 				return float32(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:184
+	}()
 //line collection_immutable/treemap.gala:185
 	if a < b {
 //line collection_immutable/treemap.gala:185
@@ -599,7 +661,9 @@ func treeMapCompareFloat32sAny(a float32, vb any) int {
 //line collection_immutable/treemap.gala:190
 func treeMapCompareUintsAny(a uint, vb any) int {
 //line collection_immutable/treemap.gala:191
-	var b = func(_subj any) uint {
+	var b = func() uint {
+//line collection_immutable/treemap.gala:191
+		_subj := vb
 		var _tmp_59 uint
 		_tmp_56 := 0
 		switch _tmp_57 := any(_subj).(type) {
@@ -615,12 +679,15 @@ func treeMapCompareUintsAny(a uint, vb any) int {
 			_tmp_bu, _tmp_55 := _tmp_59, _tmp_56 == 1
 			if _tmp_55 {
 				bu := _tmp_bu
+//line collection_immutable/treemap.gala:191
 				return bu
 			} else {
+//line collection_immutable/treemap.gala:191
 				return uint(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:191
+	}()
 //line collection_immutable/treemap.gala:192
 	if a < b {
 //line collection_immutable/treemap.gala:192
@@ -638,7 +705,9 @@ func treeMapCompareUintsAny(a uint, vb any) int {
 //line collection_immutable/treemap.gala:197
 func treeMapCompareUint64sAny(a uint64, vb any) int {
 //line collection_immutable/treemap.gala:198
-	var b = func(_subj any) uint64 {
+	var b = func() uint64 {
+//line collection_immutable/treemap.gala:198
+		_subj := vb
 		var _tmp_64 uint64
 		_tmp_61 := 0
 		switch _tmp_62 := any(_subj).(type) {
@@ -654,12 +723,15 @@ func treeMapCompareUint64sAny(a uint64, vb any) int {
 			_tmp_bu, _tmp_60 := _tmp_64, _tmp_61 == 1
 			if _tmp_60 {
 				bu := _tmp_bu
+//line collection_immutable/treemap.gala:198
 				return bu
 			} else {
+//line collection_immutable/treemap.gala:198
 				return uint64(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:198
+	}()
 //line collection_immutable/treemap.gala:199
 	if a < b {
 //line collection_immutable/treemap.gala:199
@@ -677,7 +749,9 @@ func treeMapCompareUint64sAny(a uint64, vb any) int {
 //line collection_immutable/treemap.gala:204
 func treeMapCompareUint32sAny(a uint32, vb any) int {
 //line collection_immutable/treemap.gala:205
-	var b = func(_subj any) uint32 {
+	var b = func() uint32 {
+//line collection_immutable/treemap.gala:205
+		_subj := vb
 		var _tmp_69 uint32
 		_tmp_66 := 0
 		switch _tmp_67 := any(_subj).(type) {
@@ -693,12 +767,15 @@ func treeMapCompareUint32sAny(a uint32, vb any) int {
 			_tmp_bu, _tmp_65 := _tmp_69, _tmp_66 == 1
 			if _tmp_65 {
 				bu := _tmp_bu
+//line collection_immutable/treemap.gala:205
 				return bu
 			} else {
+//line collection_immutable/treemap.gala:205
 				return uint32(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:205
+	}()
 //line collection_immutable/treemap.gala:206
 	if a < b {
 //line collection_immutable/treemap.gala:206
@@ -716,7 +793,9 @@ func treeMapCompareUint32sAny(a uint32, vb any) int {
 //line collection_immutable/treemap.gala:211
 func treeMapCompareUint16sAny(a uint16, vb any) int {
 //line collection_immutable/treemap.gala:212
-	var b = func(_subj any) uint16 {
+	var b = func() uint16 {
+//line collection_immutable/treemap.gala:212
+		_subj := vb
 		var _tmp_74 uint16
 		_tmp_71 := 0
 		switch _tmp_72 := any(_subj).(type) {
@@ -732,12 +811,15 @@ func treeMapCompareUint16sAny(a uint16, vb any) int {
 			_tmp_bu, _tmp_70 := _tmp_74, _tmp_71 == 1
 			if _tmp_70 {
 				bu := _tmp_bu
+//line collection_immutable/treemap.gala:212
 				return bu
 			} else {
+//line collection_immutable/treemap.gala:212
 				return uint16(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:212
+	}()
 //line collection_immutable/treemap.gala:213
 	if a < b {
 //line collection_immutable/treemap.gala:213
@@ -755,7 +837,9 @@ func treeMapCompareUint16sAny(a uint16, vb any) int {
 //line collection_immutable/treemap.gala:218
 func treeMapCompareUint8sAny(a uint8, vb any) int {
 //line collection_immutable/treemap.gala:219
-	var b = func(_subj any) uint8 {
+	var b = func() uint8 {
+//line collection_immutable/treemap.gala:219
+		_subj := vb
 		var _tmp_79 uint8
 		_tmp_76 := 0
 		switch _tmp_77 := any(_subj).(type) {
@@ -771,12 +855,15 @@ func treeMapCompareUint8sAny(a uint8, vb any) int {
 			_tmp_bu, _tmp_75 := _tmp_79, _tmp_76 == 1
 			if _tmp_75 {
 				bu := _tmp_bu
+//line collection_immutable/treemap.gala:219
 				return bu
 			} else {
+//line collection_immutable/treemap.gala:219
 				return uint8(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treemap.gala:219
+	}()
 //line collection_immutable/treemap.gala:220
 	if a < b {
 //line collection_immutable/treemap.gala:220
@@ -889,6 +976,7 @@ func (m TreeMap[K, V]) GetOrElse(key K, defaultValue V) V {
 func (m TreeMap[K, V]) Apply(key K) V {
 //line collection_immutable/treemap.gala:284
 	{
+//line collection_immutable/treemap.gala:284
 		_subj := m.Get(key)
 		{
 			_tmp_80 := _unapply_Some_ee831ca6(_subj)
@@ -898,16 +986,19 @@ func (m TreeMap[K, V]) Apply(key K) V {
 			_tmp_v := _tmp_82
 			if _tmp_81 {
 				v := _tmp_v
+//line collection_immutable/treemap.gala:285
 				return v
 			} else {
 				_tmp_83 := _unapply_None_ee831ca6(_subj)
 				if _tmp_83 {
+//line collection_immutable/treemap.gala:286
 					panic(fmt.Sprintf("TreeMap: key not found: %v", Printed(key)))
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line collection_immutable/treemap.gala:287
 	}
 }
 
@@ -1139,11 +1230,15 @@ func treeMapRemoveMin[K comparable, V any](node *treeMapNode[K, V]) Tuple[Option
 func treeMapSplice[K comparable, V any](node *treeMapNode[K, V], child OptionPtr[treeMapNode[K, V]]) Tuple[OptionPtr[treeMapNode[K, V]], bool] {
 //line collection_immutable/treemap.gala:428
 	{
+//line collection_immutable/treemap.gala:428
 		if isRedTreeMapNode(child) {
+//line collection_immutable/treemap.gala:428
 			return Tuple[OptionPtr[treeMapNode[K, V]], bool]{V1: NewImmutable(treeMapBlacken(child)), V2: NewImmutable(false)}
 		} else {
+//line collection_immutable/treemap.gala:428
 			return Tuple[OptionPtr[treeMapNode[K, V]], bool]{V1: NewImmutable(child), V2: NewImmutable(node.color.Get() == treeMapBlack.Get())}
 		}
+//line collection_immutable/treemap.gala:428
 	}
 }
 
@@ -1256,6 +1351,7 @@ func treeMapMk[K comparable, V any](entry *treeMapNode[K, V], color int, left Op
 func treeMapBlacken[K comparable, V any](tree OptionPtr[treeMapNode[K, V]]) OptionPtr[treeMapNode[K, V]] {
 //line collection_immutable/treemap.gala:511
 	{
+//line collection_immutable/treemap.gala:511
 		_subj := tree.MatchView()
 		{
 			_tmp_91 := _unapply_Some_ee831ca6(_subj)
@@ -1270,11 +1366,14 @@ func treeMapBlacken[K comparable, V any](tree OptionPtr[treeMapNode[K, V]]) Opti
 			}
 			if _tmp_94 {
 				node := _tmp_node
+//line collection_immutable/treemap.gala:512
 				return treeMapMk(node, treeMapBlack.Get(), node.left, node.right)
 			} else {
+//line collection_immutable/treemap.gala:513
 				return tree
 			}
 		}
+//line collection_immutable/treemap.gala:514
 	}
 }
 
@@ -1860,6 +1959,7 @@ func (m TreeMap[K, V]) Merge(other TreeMap[K, V], f func(V, V) V) TreeMap[K, V] 
 	return TreeMap_FoldLeftKV[TreeMap[K, V], K, V](other, m, func(acc TreeMap[K, V], k K, v V) TreeMap[K, V] {
 //line collection_immutable/treemap.gala:874
 		{
+//line collection_immutable/treemap.gala:874
 			_subj := acc.Get(k)
 			{
 				_tmp_95 := _unapply_Some_ee831ca6(_subj)
@@ -1869,16 +1969,19 @@ func (m TreeMap[K, V]) Merge(other TreeMap[K, V], f func(V, V) V) TreeMap[K, V] 
 				_tmp_existing := _tmp_97
 				if _tmp_96 {
 					existing := _tmp_existing
+//line collection_immutable/treemap.gala:875
 					return acc.Put(k, f(existing, v))
 				} else {
 					_tmp_98 := _unapply_None_ee831ca6(_subj)
 					if _tmp_98 {
+//line collection_immutable/treemap.gala:876
 						return acc.Put(k, v)
 					} else {
 						panic("unreachable")
 					}
 				}
 			}
+//line collection_immutable/treemap.gala:877
 		}
 	})
 }

@@ -163,22 +163,27 @@ func NewNaming() Naming {
 func ApplyNaming(fieldName string, naming Naming) string {
 //line json/naming.gala:23
 	{
+//line json/naming.gala:23
 		_subj := naming
 		{
 			_tmp_1 := CamelCase{}.Unapply(_subj)
 			if _tmp_1 {
+//line json/naming.gala:24
 				return toCamelCase(fieldName)
 			} else {
 				_tmp_2 := SnakeCase{}.Unapply(_subj)
 				if _tmp_2 {
+//line json/naming.gala:25
 					return toSnakeCase(fieldName)
 				} else {
 					_tmp_3 := KebabCase{}.Unapply(_subj)
 					if _tmp_3 {
+//line json/naming.gala:26
 						return toKebabCase(fieldName)
 					} else {
 						_tmp_4 := AsIs{}.Unapply(_subj)
 						if _tmp_4 {
+//line json/naming.gala:27
 							return fieldName
 						} else {
 							panic("unreachable")
@@ -187,6 +192,7 @@ func ApplyNaming(fieldName string, naming Naming) string {
 				}
 			}
 		}
+//line json/naming.gala:28
 	}
 }
 

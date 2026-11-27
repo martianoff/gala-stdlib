@@ -146,11 +146,15 @@ func HashString(s string) uint32 {
 func HashFloat(f float64) uint32 {
 //line std/hashable.gala:91
 	{
+//line std/hashable.gala:91
 		if f == 0 {
+//line std/hashable.gala:91
 			return HashUint(0)
 		} else {
+//line std/hashable.gala:91
 			return HashUint(math.Float64bits(f))
 		}
+//line std/hashable.gala:91
 	}
 }
 
@@ -235,6 +239,7 @@ func HashKeyOf[T any](v T) uint32 {
 func hashOf[T any](v T, key bool) uint32 {
 //line std/hashable.gala:141
 	{
+//line std/hashable.gala:141
 		_subj := hashPrimitive(v)
 		{
 			_tmp_1 := _unapply_Some_788eb096(_subj)
@@ -244,9 +249,12 @@ func hashOf[T any](v T, key bool) uint32 {
 			_tmp_h := _tmp_3
 			if _tmp_2 {
 				h := _tmp_h
+//line std/hashable.gala:142
 				return h
 			} else {
+//line std/hashable.gala:143
 				{
+//line std/hashable.gala:143
 					_subj := v
 					var _tmp_8 Hashable
 					_tmp_5 := 0
@@ -263,16 +271,21 @@ func hashOf[T any](v T, key bool) uint32 {
 						_tmp_h, _tmp_4 := _tmp_8, _tmp_5 == 1
 						if _tmp_4 {
 							h := _tmp_h
+//line std/hashable.gala:144
 							return h.Hash()
 						} else if true && key {
+//line std/hashable.gala:145
 							return hashKeyByIdentity(v)
 						} else {
+//line std/hashable.gala:146
 							return panicNotHashable(v)
 						}
 					}
+//line std/hashable.gala:147
 				}
 			}
 		}
+//line std/hashable.gala:148
 	}
 }
 
@@ -285,6 +298,7 @@ func hashOf[T any](v T, key bool) uint32 {
 func hashPrimitive[T any](v T) Option[uint32] {
 //line std/hashable.gala:154
 	{
+//line std/hashable.gala:154
 		_subj := v
 		var _tmp_26 int
 		var _tmp_27 string
@@ -366,73 +380,88 @@ func hashPrimitive[T any](v T) Option[uint32] {
 			_tmp_i, _tmp_9 := _tmp_26, _tmp_23 == 1
 			if _tmp_9 {
 				i := _tmp_i
+//line std/hashable.gala:155
 				return Some[uint32]{}.Apply(HashInt(int64(i)))
 			} else {
 				_tmp_s, _tmp_10 := _tmp_27, _tmp_23 == 2
 				if _tmp_10 {
 					s := _tmp_s
+//line std/hashable.gala:156
 					return Some[uint32]{}.Apply(HashString(s))
 				} else {
 					_tmp_i, _tmp_11 := _tmp_28, _tmp_23 == 3
 					if _tmp_11 {
 						i := _tmp_i
+//line std/hashable.gala:157
 						return Some[uint32]{}.Apply(HashInt(i))
 					} else {
 						_tmp_i, _tmp_12 := _tmp_29, _tmp_23 == 4
 						if _tmp_12 {
 							i := _tmp_i
+//line std/hashable.gala:158
 							return Some[uint32]{}.Apply(HashInt(int64(i)))
 						} else {
 							_tmp_u, _tmp_13 := _tmp_30, _tmp_23 == 5
 							if _tmp_13 {
 								u := _tmp_u
+//line std/hashable.gala:159
 								return Some[uint32]{}.Apply(HashUint(uint64(u)))
 							} else {
 								_tmp_u, _tmp_14 := _tmp_31, _tmp_23 == 6
 								if _tmp_14 {
 									u := _tmp_u
+//line std/hashable.gala:160
 									return Some[uint32]{}.Apply(HashUint(u))
 								} else {
 									_tmp_u, _tmp_15 := _tmp_32, _tmp_23 == 7
 									if _tmp_15 {
 										u := _tmp_u
+//line std/hashable.gala:161
 										return Some[uint32]{}.Apply(HashUint(uint64(u)))
 									} else {
 										_tmp_b, _tmp_16 := _tmp_33, _tmp_23 == 8
 										if _tmp_16 {
 											b := _tmp_b
+//line std/hashable.gala:162
 											return Some[uint32]{}.Apply(HashBool(b))
 										} else {
 											_tmp_i, _tmp_17 := _tmp_34, _tmp_23 == 9
 											if _tmp_17 {
 												i := _tmp_i
+//line std/hashable.gala:163
 												return Some[uint32]{}.Apply(HashInt(int64(i)))
 											} else {
 												_tmp_i, _tmp_18 := _tmp_35, _tmp_23 == 10
 												if _tmp_18 {
 													i := _tmp_i
+//line std/hashable.gala:164
 													return Some[uint32]{}.Apply(HashInt(int64(i)))
 												} else {
 													_tmp_u, _tmp_19 := _tmp_36, _tmp_23 == 11
 													if _tmp_19 {
 														u := _tmp_u
+//line std/hashable.gala:165
 														return Some[uint32]{}.Apply(HashUint(uint64(u)))
 													} else {
 														_tmp_u, _tmp_20 := _tmp_37, _tmp_23 == 12
 														if _tmp_20 {
 															u := _tmp_u
+//line std/hashable.gala:166
 															return Some[uint32]{}.Apply(HashUint(uint64(u)))
 														} else {
 															_tmp_f, _tmp_21 := _tmp_38, _tmp_23 == 13
 															if _tmp_21 {
 																f := _tmp_f
+//line std/hashable.gala:167
 																return Some[uint32]{}.Apply(HashFloat(f))
 															} else {
 																_tmp_f, _tmp_22 := _tmp_39, _tmp_23 == 14
 																if _tmp_22 {
 																	f := _tmp_f
+//line std/hashable.gala:168
 																	return Some[uint32]{}.Apply(HashFloat(float64(f)))
 																} else {
+//line std/hashable.gala:169
 																	return None[uint32]{}.Apply()
 																}
 															}
@@ -449,6 +478,7 @@ func hashPrimitive[T any](v T) Option[uint32] {
 				}
 			}
 		}
+//line std/hashable.gala:170
 	}
 }
 

@@ -6,10 +6,11 @@ import "fmt"
 import "go.gala.fyi/stdlib/std"
 import (
 	"os"
+	"slices"
 	"time"
 )
 
-//line test/framework.gala:7
+//line test/framework.gala:8
 
 // T is the test context, similar to Go's *testing.T.
 // It tracks test state and provides assertion and logging methods.
@@ -26,129 +27,201 @@ func (s T) Equal(other T) bool {
 	return s.name.Get() == other.name.Get() && s.failed.Get() == other.failed.Get() && s.skipped.Get() == other.skipped.Get()
 }
 
-//line test/framework.gala:15
+//line test/framework.gala:16
 
 // newT creates a new test context with the given name.
 func newT(name string) T {
-//line test/framework.gala:18
+//line test/framework.gala:19
 	return T{name: std.NewImmutable(name), failed: std.NewImmutable(false), skipped: std.NewImmutable(false)}
 }
 
-//line test/framework.gala:20
+//line test/framework.gala:21
 
 // Name returns the name of the test.
 func (t T) Name() string {
-//line test/framework.gala:22
+//line test/framework.gala:23
 	return t.name.Get()
 }
 
-//line test/framework.gala:23
+//line test/framework.gala:24
 
 // Failed returns whether the test has failed.
 func (t T) Failed() bool {
-//line test/framework.gala:25
+//line test/framework.gala:26
 	return t.failed.Get()
 }
 
-//line test/framework.gala:26
+//line test/framework.gala:27
 
 // Skipped returns whether the test was skipped.
 func (t T) Skipped() bool {
-//line test/framework.gala:28
+//line test/framework.gala:29
 	return t.skipped.Get()
 }
 
-//line test/framework.gala:29
+//line test/framework.gala:30
 
 // Fail marks the test as failed.
 func (t T) Fail() T {
-//line test/framework.gala:32
+//line test/framework.gala:33
 	return T{name: std.NewImmutable(t.name.Get()), failed: std.NewImmutable(true), skipped: std.NewImmutable(t.skipped.Get())}
 }
 
-//line test/framework.gala:34
+//line test/framework.gala:35
 
 // Skip marks the test as skipped.
 func (t T) Skip() T {
-//line test/framework.gala:37
+//line test/framework.gala:38
 	return T{name: std.NewImmutable(t.name.Get()), failed: std.NewImmutable(t.failed.Get()), skipped: std.NewImmutable(true)}
 }
 
-//line test/framework.gala:39
+//line test/framework.gala:40
 
 // Log prints a message to the test output.
 func (t T) Log(msg string) {
-//line test/framework.gala:42
+//line test/framework.gala:43
 	fmt.Println(fmt.Sprintf("    %s", msg))
 }
 
-//line test/framework.gala:44
+//line test/framework.gala:45
 
 // Error logs an error message and marks the test as failed.
 func (t T) Error(msg string) T {
-//line test/framework.gala:47
-	fmt.Println(fmt.Sprintf("    ERROR: %s", msg))
 //line test/framework.gala:48
+	fmt.Println(fmt.Sprintf("    ERROR: %s", msg))
+//line test/framework.gala:49
 	return T{name: std.NewImmutable(t.name.Get()), failed: std.NewImmutable(true), skipped: std.NewImmutable(t.skipped.Get())}
 }
 
-//line test/framework.gala:50
+//line test/framework.gala:51
 
 // Fatal logs an error message, marks the test as failed, and stops execution.
 func (t T) Fatal(msg string) {
-//line test/framework.gala:53
-	fmt.Println(fmt.Sprintf("    FATAL: %s", msg))
 //line test/framework.gala:54
+	fmt.Println(fmt.Sprintf("    FATAL: %s", msg))
+//line test/framework.gala:55
 	panic(fmt.Sprintf("Test %s fatal error: %s", t.name.Get(), msg))
 }
 
-//line test/framework.gala:56
+//line test/framework.gala:57
 
 // Run runs a subtest with the given name and function.
 // This enables table-driven testing patterns.
 // Panics in subtests are recovered and reported as failures.
 func (t T) Run(name string, f func(T) T) T {
-//line test/framework.gala:61
-	var subT = newT(t.name.Get() + "/" + name)
 //line test/framework.gala:62
-	fmt.Println(fmt.Sprintf("=== RUN   %s", subT.name.Get()))
-//line test/framework.gala:64
-	var start = time.Now()
-//line test/framework.gala:65
-	var result = runTest(subT, f)
-//line test/framework.gala:66
-	var elapsed = time.Since(start)
-//line test/framework.gala:68
-	if result.failed.Get() {
-//line test/framework.gala:69
-		fmt.Println(fmt.Sprintf("--- FAIL: %s (%.3fs)", subT.name.Get(), elapsed.Seconds()))
-//line test/framework.gala:70
-		return T{name: std.NewImmutable(t.name.Get()), failed: std.NewImmutable(true), skipped: std.NewImmutable(t.skipped.Get())}
-	} else if result.skipped.Get() {
-//line test/framework.gala:72
-		fmt.Println(fmt.Sprintf("--- SKIP: %s (%.3fs)", subT.name.Get(), elapsed.Seconds()))
-//line test/framework.gala:73
-		return t
-	} else {
-//line test/framework.gala:75
-		fmt.Println(fmt.Sprintf("--- PASS: %s (%.3fs)", subT.name.Get(), elapsed.Seconds()))
-//line test/framework.gala:76
-		return t
+	{
+//line test/framework.gala:62
+		if runFramed(newT(t.name.Get()+"/"+name), f).failed.Get() {
+//line test/framework.gala:62
+			return t.Fail()
+		} else {
+//line test/framework.gala:62
+			return t
+		}
+//line test/framework.gala:62
 	}
 }
 
-//line test/framework.gala:79
+//line test/framework.gala:63
+
+// runFramed runs f as the test t between its "=== RUN" line and its result
+// line, and returns its result.
+func runFramed(t T, f func(T) T) T {
+//line test/framework.gala:67
+	frame(fmt.Sprintf("=== RUN   %s", t.name.Get()))
+//line test/framework.gala:68
+	var start = time.Now()
+//line test/framework.gala:69
+	var result = runTest(t, f)
+//line test/framework.gala:70
+	var status = func() string {
+//line test/framework.gala:70
+		if result.failed.Get() {
+//line test/framework.gala:70
+			return "FAIL"
+		} else {
+//line test/framework.gala:70
+			{
+//line test/framework.gala:70
+				if result.skipped.Get() {
+//line test/framework.gala:70
+					return "SKIP"
+				} else {
+//line test/framework.gala:70
+					return "PASS"
+				}
+//line test/framework.gala:70
+			}
+		}
+//line test/framework.gala:70
+	}()
+//line test/framework.gala:71
+	frame(fmt.Sprintf("--- %s: %s (%.3fs)", status, t.name.Get(), time.Since(start).Seconds()))
+//line test/framework.gala:72
+	return result
+}
+
+//line test/framework.gala:74
+
+// frame prints a framing line (=== RUN, --- PASS/FAIL/SKIP, the final
+// PASS/FAIL), led by framing.
+func frame(line string) {
+//line test/framework.gala:78
+	fmt.Println(framing.Get() + line)
+}
+
+//line test/framework.gala:80
+
+// framing is ^V when the binary's output goes to test2json, and "" otherwise.
+// test2json takes a ^V as the start of a framing line even mid-line, where a
+// test's unterminated output puts it; Go's testing package marks its framing
+// the same way. `go test -json` passes -test.v=test2json, as it does to any
+// test binary; `gala test` runs a package-main root's test binary with
+// GALA_TEST_FRAMING=test2json instead, which leaves the tests' own os.Args as
+// they were. The variable is read, and cleared, first, whichever asks.
+var framing = std.NewImmutable(func() string {
+//line test/framework.gala:88
+	if framingEnv() || slices.Contains(os.Args, "-test.v=test2json") {
+//line test/framework.gala:88
+		return "\x16"
+	} else {
+//line test/framework.gala:88
+		return ""
+	}
+//line test/framework.gala:88
+}())
+
+//line test/framework.gala:89
+
+// framingEnv reports whether GALA_TEST_FRAMING asks for test2json framing,
+// and clears it, so a process a test starts does not inherit it. The init of
+// a package that initializes before this one still sees it.
+func framingEnv() bool {
+//line test/framework.gala:94
+	var on = os.Getenv(framingEnvVar.Get()) == "test2json"
+//line test/framework.gala:95
+	os.Unsetenv(framingEnvVar.Get())
+//line test/framework.gala:96
+	return on
+}
+
+//line test/framework.gala:99
+var framingEnvVar = std.NewImmutable("GALA_TEST_FRAMING")
+
+//line test/framework.gala:100
 
 // runTest runs a test function with panic recovery.
 // If the function panics, the panic is caught and reported as a test failure.
 func runTest(t T, f func(T) T) T {
-//line test/framework.gala:83
+//line test/framework.gala:104
 	var result = std.Try[T]{}.Apply(func() T {
-//line test/framework.gala:83
+//line test/framework.gala:104
 		return f(t)
 	})
-//line test/framework.gala:84
+//line test/framework.gala:105
 	{
+//line test/framework.gala:105
 		_subj := result
 		{
 			_tmp_1 := _unapply_std_Success_3cfc90cc(_subj)
@@ -158,6 +231,7 @@ func runTest(t T, f func(T) T) T {
 			_tmp_v := _tmp_3
 			if _tmp_2 {
 				v := _tmp_v
+//line test/framework.gala:106
 				return v
 			} else {
 				_tmp_4 := _unapply_std_Failure_3cfc90cc(_subj)
@@ -167,16 +241,18 @@ func runTest(t T, f func(T) T) T {
 				_tmp_e := _tmp_6
 				if _tmp_5 {
 					e := _tmp_e
+//line test/framework.gala:107
 					return t.Error(fmt.Sprintf("PANIC: %v", e))
 				} else {
 					panic("gala: a std.Try matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line test/framework.gala:108
 	}
 }
 
-//line test/framework.gala:93
+//line test/framework.gala:114
 
 // TestFunc represents a test function that takes a T.
 type TestFunc struct {
@@ -200,81 +276,60 @@ func (s TestFunc) Unapply(v any) (std.Immutable[string], std.Immutable[func(T) T
 	return *new(std.Immutable[string]), *new(std.Immutable[func(T) T]), false
 }
 
-//line test/framework.gala:99
+//line test/framework.gala:120
 
 // Run executes the test function and returns the result.
 func (tf TestFunc) Run() T {
-//line test/framework.gala:102
-	var t = newT(tf.Name.Get())
-//line test/framework.gala:103
-	fmt.Println(fmt.Sprintf("=== RUN   %s", t.name.Get()))
-//line test/framework.gala:105
-	var start = time.Now()
-//line test/framework.gala:106
-	var result = runTest(t, tf.F.Get())
-//line test/framework.gala:107
-	var elapsed = time.Since(start)
-//line test/framework.gala:110
-	if result.failed.Get() {
-//line test/framework.gala:111
-		fmt.Println(fmt.Sprintf("--- FAIL: %s (%.3fs)", t.name.Get(), elapsed.Seconds()))
-	} else if result.skipped.Get() {
-//line test/framework.gala:113
-		fmt.Println(fmt.Sprintf("--- SKIP: %s (%.3fs)", t.name.Get(), elapsed.Seconds()))
-	} else {
-//line test/framework.gala:115
-		fmt.Println(fmt.Sprintf("--- PASS: %s (%.3fs)", t.name.Get(), elapsed.Seconds()))
-	}
-//line test/framework.gala:117
-	return result
+//line test/framework.gala:122
+	return runFramed(newT(tf.Name.Get()), tf.F.Get())
 }
 
-//line test/framework.gala:119
+//line test/framework.gala:123
 
 // RunTests runs all provided test functions and exits with appropriate code.
 // This is the main entry point for running tests.
 func RunTests(tests ...TestFunc) {
-//line test/framework.gala:123
-	var passed = 0
-//line test/framework.gala:124
-	var failed = 0
-//line test/framework.gala:125
-	var skipped = 0
 //line test/framework.gala:127
-	fmt.Println("=== STARTING TESTS ===")
+	var passed = 0
 //line test/framework.gala:128
-	for i := 0; i < len(tests); i++ {
+	var failed = 0
 //line test/framework.gala:129
-		var test = tests[i]
-//line test/framework.gala:130
-		var result = test.Run()
+	var skipped = 0
 //line test/framework.gala:131
-		if result.failed.Get() {
+	fmt.Println("=== STARTING TESTS ===")
 //line test/framework.gala:132
+	for i := 0; i < len(tests); i++ {
+//line test/framework.gala:133
+		var test = tests[i]
+//line test/framework.gala:134
+		var result = test.Run()
+//line test/framework.gala:135
+		if result.failed.Get() {
+//line test/framework.gala:136
 			failed++
 		} else if result.skipped.Get() {
-//line test/framework.gala:134
+//line test/framework.gala:138
 			skipped++
 		} else {
-//line test/framework.gala:136
+//line test/framework.gala:140
 			passed++
 		}
 	}
-//line test/framework.gala:140
-	fmt.Println()
-//line test/framework.gala:141
-	fmt.Println("=== RESULTS ===")
-//line test/framework.gala:142
-	fmt.Println(fmt.Sprintf("Passed: %d, Failed: %d, Skipped: %d", passed, failed, skipped))
 //line test/framework.gala:144
-	if failed > 0 {
+	fmt.Println()
 //line test/framework.gala:145
-		fmt.Println("FAIL")
+	fmt.Println("=== RESULTS ===")
 //line test/framework.gala:146
+	fmt.Println(fmt.Sprintf("Passed: %d, Failed: %d, Skipped: %d", passed, failed, skipped))
+//line test/framework.gala:148
+	if failed > 0 {
+//line test/framework.gala:149
+		frame("FAIL")
+//line test/framework.gala:150
 		os.Exit(1)
 	}
-//line test/framework.gala:148
-	fmt.Println("PASS")
+//line test/framework.gala:152
+	frame("PASS")
 }
 func _unapply_std_Success_3cfc90cc[_T0 any](v std.Try[_T0]) std.Option[_T0] {
 	return std.Success[_T0]{}.Unapply(v)

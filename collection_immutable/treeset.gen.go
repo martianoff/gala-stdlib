@@ -152,11 +152,15 @@ func (s TreeSet[T]) Equal(other TreeSet[T]) bool {
 	return TreeSet_FoldLeft(other, 0, func(i int, elem T) int {
 //line collection_immutable/treeset.gala:90
 		{
+//line collection_immutable/treeset.gala:90
 			if i >= 0 && Equal(elems[i], elem) {
+//line collection_immutable/treeset.gala:90
 				return i + 1
 			} else {
+//line collection_immutable/treeset.gala:90
 				return -1
 			}
+//line collection_immutable/treeset.gala:90
 		}
 	}) == s.size.Get()
 }
@@ -179,78 +183,95 @@ func compareAny[T comparable](a T, b T) int {
 //line collection_immutable/treeset.gala:102
 	var vb any = b
 //line collection_immutable/treeset.gala:104
-	var result = func(_subj any) int {
+	var result = func() int {
+//line collection_immutable/treeset.gala:104
+		_subj := va
 		{
 			_tmp_ai, _tmp_1 := As[int](_subj)
 			if _tmp_1 {
 				ai := _tmp_ai
+//line collection_immutable/treeset.gala:105
 				return compareIntsAny(ai, vb)
 			} else {
 				_tmp_as, _tmp_2 := As[string](_subj)
 				if _tmp_2 {
 					as := _tmp_as
+//line collection_immutable/treeset.gala:106
 					return compareStringsAny(as, vb)
 				} else {
 					_tmp_ai64, _tmp_3 := As[int64](_subj)
 					if _tmp_3 {
 						ai64 := _tmp_ai64
+//line collection_immutable/treeset.gala:107
 						return compareInt64sAny(ai64, vb)
 					} else {
 						_tmp_ai32, _tmp_4 := As[int32](_subj)
 						if _tmp_4 {
 							ai32 := _tmp_ai32
+//line collection_immutable/treeset.gala:108
 							return compareInt32sAny(ai32, vb)
 						} else {
 							_tmp_af64, _tmp_5 := As[float64](_subj)
 							if _tmp_5 {
 								af64 := _tmp_af64
+//line collection_immutable/treeset.gala:109
 								return compareFloat64sAny(af64, vb)
 							} else {
 								_tmp_af32, _tmp_6 := As[float32](_subj)
 								if _tmp_6 {
 									af32 := _tmp_af32
+//line collection_immutable/treeset.gala:110
 									return compareFloat32sAny(af32, vb)
 								} else {
 									_tmp_au, _tmp_7 := As[uint](_subj)
 									if _tmp_7 {
 										au := _tmp_au
+//line collection_immutable/treeset.gala:111
 										return compareUintsAny(au, vb)
 									} else {
 										_tmp_au64, _tmp_8 := As[uint64](_subj)
 										if _tmp_8 {
 											au64 := _tmp_au64
+//line collection_immutable/treeset.gala:112
 											return compareUint64sAny(au64, vb)
 										} else {
 											_tmp_au32, _tmp_9 := As[uint32](_subj)
 											if _tmp_9 {
 												au32 := _tmp_au32
+//line collection_immutable/treeset.gala:113
 												return compareUint32sAny(au32, vb)
 											} else {
 												_tmp_ai16, _tmp_10 := As[int16](_subj)
 												if _tmp_10 {
 													ai16 := _tmp_ai16
+//line collection_immutable/treeset.gala:114
 													return compareInt16sAny(ai16, vb)
 												} else {
 													_tmp_ai8, _tmp_11 := As[int8](_subj)
 													if _tmp_11 {
 														ai8 := _tmp_ai8
+//line collection_immutable/treeset.gala:115
 														return compareInt8sAny(ai8, vb)
 													} else {
 														_tmp_au16, _tmp_12 := As[uint16](_subj)
 														if _tmp_12 {
 															au16 := _tmp_au16
+//line collection_immutable/treeset.gala:116
 															return compareUint16sAny(au16, vb)
 														} else {
 															_tmp_au8, _tmp_13 := As[uint8](_subj)
 															if _tmp_13 {
 																au8 := _tmp_au8
+//line collection_immutable/treeset.gala:117
 																return compareUint8sAny(au8, vb)
 															} else {
 																_tmp_ao, _tmp_14 := As[Ordered[T]](_subj)
 																if _tmp_14 {
 																	ao := _tmp_ao
+//line collection_immutable/treeset.gala:118
 																	return ao.Compare(b)
 																} else {
+//line collection_immutable/treeset.gala:119
 																	return panicNotOrdered(va)
 																}
 															}
@@ -267,7 +288,8 @@ func compareAny[T comparable](a T, b T) int {
 				}
 			}
 		}
-	}(va)
+//line collection_immutable/treeset.gala:120
+	}()
 //line collection_immutable/treeset.gala:121
 	return result
 }
@@ -277,7 +299,9 @@ func compareAny[T comparable](a T, b T) int {
 // Type-specific comparison helpers that take any as second argument
 func compareIntsAny(a int, vb any) int {
 //line collection_immutable/treeset.gala:126
-	var b = func(_subj any) int {
+	var b = func() int {
+//line collection_immutable/treeset.gala:126
+		_subj := vb
 		var _tmp_19 int
 		_tmp_16 := 0
 		switch _tmp_17 := any(_subj).(type) {
@@ -293,12 +317,15 @@ func compareIntsAny(a int, vb any) int {
 			_tmp_bi, _tmp_15 := _tmp_19, _tmp_16 == 1
 			if _tmp_15 {
 				bi := _tmp_bi
+//line collection_immutable/treeset.gala:126
 				return bi
 			} else {
+//line collection_immutable/treeset.gala:126
 				return 0
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:126
+	}()
 //line collection_immutable/treeset.gala:127
 	return compareInts(a, b)
 }
@@ -306,7 +333,9 @@ func compareIntsAny(a int, vb any) int {
 //line collection_immutable/treeset.gala:130
 func compareStringsAny(a string, vb any) int {
 //line collection_immutable/treeset.gala:131
-	var b = func(_subj any) string {
+	var b = func() string {
+//line collection_immutable/treeset.gala:131
+		_subj := vb
 		var _tmp_24 string
 		_tmp_21 := 0
 		switch _tmp_22 := any(_subj).(type) {
@@ -322,12 +351,15 @@ func compareStringsAny(a string, vb any) int {
 			_tmp_bs, _tmp_20 := _tmp_24, _tmp_21 == 1
 			if _tmp_20 {
 				bs := _tmp_bs
+//line collection_immutable/treeset.gala:131
 				return bs
 			} else {
+//line collection_immutable/treeset.gala:131
 				return ""
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:131
+	}()
 //line collection_immutable/treeset.gala:132
 	return compareStrings(a, b)
 }
@@ -335,7 +367,9 @@ func compareStringsAny(a string, vb any) int {
 //line collection_immutable/treeset.gala:135
 func compareInt64sAny(a int64, vb any) int {
 //line collection_immutable/treeset.gala:136
-	var b = func(_subj any) int64 {
+	var b = func() int64 {
+//line collection_immutable/treeset.gala:136
+		_subj := vb
 		var _tmp_29 int64
 		_tmp_26 := 0
 		switch _tmp_27 := any(_subj).(type) {
@@ -351,12 +385,15 @@ func compareInt64sAny(a int64, vb any) int {
 			_tmp_bi, _tmp_25 := _tmp_29, _tmp_26 == 1
 			if _tmp_25 {
 				bi := _tmp_bi
+//line collection_immutable/treeset.gala:136
 				return bi
 			} else {
+//line collection_immutable/treeset.gala:136
 				return int64(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:136
+	}()
 //line collection_immutable/treeset.gala:137
 	return compareInt64s(a, b)
 }
@@ -364,7 +401,9 @@ func compareInt64sAny(a int64, vb any) int {
 //line collection_immutable/treeset.gala:140
 func compareInt32sAny(a int32, vb any) int {
 //line collection_immutable/treeset.gala:141
-	var b = func(_subj any) int32 {
+	var b = func() int32 {
+//line collection_immutable/treeset.gala:141
+		_subj := vb
 		var _tmp_34 int32
 		_tmp_31 := 0
 		switch _tmp_32 := any(_subj).(type) {
@@ -380,12 +419,15 @@ func compareInt32sAny(a int32, vb any) int {
 			_tmp_bi, _tmp_30 := _tmp_34, _tmp_31 == 1
 			if _tmp_30 {
 				bi := _tmp_bi
+//line collection_immutable/treeset.gala:141
 				return bi
 			} else {
+//line collection_immutable/treeset.gala:141
 				return int32(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:141
+	}()
 //line collection_immutable/treeset.gala:142
 	return compareInt32s(a, b)
 }
@@ -393,7 +435,9 @@ func compareInt32sAny(a int32, vb any) int {
 //line collection_immutable/treeset.gala:145
 func compareInt16sAny(a int16, vb any) int {
 //line collection_immutable/treeset.gala:146
-	var b = func(_subj any) int16 {
+	var b = func() int16 {
+//line collection_immutable/treeset.gala:146
+		_subj := vb
 		var _tmp_39 int16
 		_tmp_36 := 0
 		switch _tmp_37 := any(_subj).(type) {
@@ -409,12 +453,15 @@ func compareInt16sAny(a int16, vb any) int {
 			_tmp_bi, _tmp_35 := _tmp_39, _tmp_36 == 1
 			if _tmp_35 {
 				bi := _tmp_bi
+//line collection_immutable/treeset.gala:146
 				return bi
 			} else {
+//line collection_immutable/treeset.gala:146
 				return int16(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:146
+	}()
 //line collection_immutable/treeset.gala:147
 	return compareInt16s(a, b)
 }
@@ -422,7 +469,9 @@ func compareInt16sAny(a int16, vb any) int {
 //line collection_immutable/treeset.gala:150
 func compareInt8sAny(a int8, vb any) int {
 //line collection_immutable/treeset.gala:151
-	var b = func(_subj any) int8 {
+	var b = func() int8 {
+//line collection_immutable/treeset.gala:151
+		_subj := vb
 		var _tmp_44 int8
 		_tmp_41 := 0
 		switch _tmp_42 := any(_subj).(type) {
@@ -438,12 +487,15 @@ func compareInt8sAny(a int8, vb any) int {
 			_tmp_bi, _tmp_40 := _tmp_44, _tmp_41 == 1
 			if _tmp_40 {
 				bi := _tmp_bi
+//line collection_immutable/treeset.gala:151
 				return bi
 			} else {
+//line collection_immutable/treeset.gala:151
 				return int8(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:151
+	}()
 //line collection_immutable/treeset.gala:152
 	return compareInt8s(a, b)
 }
@@ -451,7 +503,9 @@ func compareInt8sAny(a int8, vb any) int {
 //line collection_immutable/treeset.gala:155
 func compareFloat64sAny(a float64, vb any) int {
 //line collection_immutable/treeset.gala:156
-	var b = func(_subj any) float64 {
+	var b = func() float64 {
+//line collection_immutable/treeset.gala:156
+		_subj := vb
 		var _tmp_49 float64
 		_tmp_46 := 0
 		switch _tmp_47 := any(_subj).(type) {
@@ -467,12 +521,15 @@ func compareFloat64sAny(a float64, vb any) int {
 			_tmp_bf, _tmp_45 := _tmp_49, _tmp_46 == 1
 			if _tmp_45 {
 				bf := _tmp_bf
+//line collection_immutable/treeset.gala:156
 				return bf
 			} else {
+//line collection_immutable/treeset.gala:156
 				return float64(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:156
+	}()
 //line collection_immutable/treeset.gala:157
 	return compareFloat64s(a, b)
 }
@@ -480,7 +537,9 @@ func compareFloat64sAny(a float64, vb any) int {
 //line collection_immutable/treeset.gala:160
 func compareFloat32sAny(a float32, vb any) int {
 //line collection_immutable/treeset.gala:161
-	var b = func(_subj any) float32 {
+	var b = func() float32 {
+//line collection_immutable/treeset.gala:161
+		_subj := vb
 		var _tmp_54 float32
 		_tmp_51 := 0
 		switch _tmp_52 := any(_subj).(type) {
@@ -496,12 +555,15 @@ func compareFloat32sAny(a float32, vb any) int {
 			_tmp_bf, _tmp_50 := _tmp_54, _tmp_51 == 1
 			if _tmp_50 {
 				bf := _tmp_bf
+//line collection_immutable/treeset.gala:161
 				return bf
 			} else {
+//line collection_immutable/treeset.gala:161
 				return float32(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:161
+	}()
 //line collection_immutable/treeset.gala:162
 	return compareFloat32s(a, b)
 }
@@ -509,7 +571,9 @@ func compareFloat32sAny(a float32, vb any) int {
 //line collection_immutable/treeset.gala:165
 func compareUintsAny(a uint, vb any) int {
 //line collection_immutable/treeset.gala:166
-	var b = func(_subj any) uint {
+	var b = func() uint {
+//line collection_immutable/treeset.gala:166
+		_subj := vb
 		var _tmp_59 uint
 		_tmp_56 := 0
 		switch _tmp_57 := any(_subj).(type) {
@@ -525,12 +589,15 @@ func compareUintsAny(a uint, vb any) int {
 			_tmp_bu, _tmp_55 := _tmp_59, _tmp_56 == 1
 			if _tmp_55 {
 				bu := _tmp_bu
+//line collection_immutable/treeset.gala:166
 				return bu
 			} else {
+//line collection_immutable/treeset.gala:166
 				return uint(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:166
+	}()
 //line collection_immutable/treeset.gala:167
 	return compareUints(a, b)
 }
@@ -538,7 +605,9 @@ func compareUintsAny(a uint, vb any) int {
 //line collection_immutable/treeset.gala:170
 func compareUint64sAny(a uint64, vb any) int {
 //line collection_immutable/treeset.gala:171
-	var b = func(_subj any) uint64 {
+	var b = func() uint64 {
+//line collection_immutable/treeset.gala:171
+		_subj := vb
 		var _tmp_64 uint64
 		_tmp_61 := 0
 		switch _tmp_62 := any(_subj).(type) {
@@ -554,12 +623,15 @@ func compareUint64sAny(a uint64, vb any) int {
 			_tmp_bu, _tmp_60 := _tmp_64, _tmp_61 == 1
 			if _tmp_60 {
 				bu := _tmp_bu
+//line collection_immutable/treeset.gala:171
 				return bu
 			} else {
+//line collection_immutable/treeset.gala:171
 				return uint64(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:171
+	}()
 //line collection_immutable/treeset.gala:172
 	return compareUint64s(a, b)
 }
@@ -567,7 +639,9 @@ func compareUint64sAny(a uint64, vb any) int {
 //line collection_immutable/treeset.gala:175
 func compareUint32sAny(a uint32, vb any) int {
 //line collection_immutable/treeset.gala:176
-	var b = func(_subj any) uint32 {
+	var b = func() uint32 {
+//line collection_immutable/treeset.gala:176
+		_subj := vb
 		var _tmp_69 uint32
 		_tmp_66 := 0
 		switch _tmp_67 := any(_subj).(type) {
@@ -583,12 +657,15 @@ func compareUint32sAny(a uint32, vb any) int {
 			_tmp_bu, _tmp_65 := _tmp_69, _tmp_66 == 1
 			if _tmp_65 {
 				bu := _tmp_bu
+//line collection_immutable/treeset.gala:176
 				return bu
 			} else {
+//line collection_immutable/treeset.gala:176
 				return uint32(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:176
+	}()
 //line collection_immutable/treeset.gala:177
 	return compareUint32s(a, b)
 }
@@ -596,7 +673,9 @@ func compareUint32sAny(a uint32, vb any) int {
 //line collection_immutable/treeset.gala:180
 func compareUint16sAny(a uint16, vb any) int {
 //line collection_immutable/treeset.gala:181
-	var b = func(_subj any) uint16 {
+	var b = func() uint16 {
+//line collection_immutable/treeset.gala:181
+		_subj := vb
 		var _tmp_74 uint16
 		_tmp_71 := 0
 		switch _tmp_72 := any(_subj).(type) {
@@ -612,12 +691,15 @@ func compareUint16sAny(a uint16, vb any) int {
 			_tmp_bu, _tmp_70 := _tmp_74, _tmp_71 == 1
 			if _tmp_70 {
 				bu := _tmp_bu
+//line collection_immutable/treeset.gala:181
 				return bu
 			} else {
+//line collection_immutable/treeset.gala:181
 				return uint16(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:181
+	}()
 //line collection_immutable/treeset.gala:182
 	return compareUint16s(a, b)
 }
@@ -625,7 +707,9 @@ func compareUint16sAny(a uint16, vb any) int {
 //line collection_immutable/treeset.gala:185
 func compareUint8sAny(a uint8, vb any) int {
 //line collection_immutable/treeset.gala:186
-	var b = func(_subj any) uint8 {
+	var b = func() uint8 {
+//line collection_immutable/treeset.gala:186
+		_subj := vb
 		var _tmp_79 uint8
 		_tmp_76 := 0
 		switch _tmp_77 := any(_subj).(type) {
@@ -641,12 +725,15 @@ func compareUint8sAny(a uint8, vb any) int {
 			_tmp_bu, _tmp_75 := _tmp_79, _tmp_76 == 1
 			if _tmp_75 {
 				bu := _tmp_bu
+//line collection_immutable/treeset.gala:186
 				return bu
 			} else {
+//line collection_immutable/treeset.gala:186
 				return uint8(0)
 			}
 		}
-	}(vb)
+//line collection_immutable/treeset.gala:186
+	}()
 //line collection_immutable/treeset.gala:187
 	return compareUint8s(a, b)
 }
@@ -1145,11 +1232,15 @@ func removeMinTree[T comparable](node *treeNode[T]) Tuple[OptionPtr[treeNode[T]]
 func spliceTree[T comparable](node *treeNode[T], child OptionPtr[treeNode[T]]) Tuple[OptionPtr[treeNode[T]], bool] {
 //line collection_immutable/treeset.gala:433
 	{
+//line collection_immutable/treeset.gala:433
 		if isRedNode(child) {
+//line collection_immutable/treeset.gala:433
 			return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(blackenTree(child)), V2: NewImmutable(false)}
 		} else {
+//line collection_immutable/treeset.gala:433
 			return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(child), V2: NewImmutable(node.color.Get() == treeBlack.Get())}
 		}
+//line collection_immutable/treeset.gala:433
 	}
 }
 
@@ -1261,6 +1352,7 @@ func mkTree[T comparable](value T, color int, left OptionPtr[treeNode[T]], right
 func blackenTree[T comparable](tree OptionPtr[treeNode[T]]) OptionPtr[treeNode[T]] {
 //line collection_immutable/treeset.gala:510
 	{
+//line collection_immutable/treeset.gala:510
 		_subj := tree.MatchView()
 		{
 			_tmp_87 := _unapply_Some_f7181c44(_subj)
@@ -1275,11 +1367,14 @@ func blackenTree[T comparable](tree OptionPtr[treeNode[T]]) OptionPtr[treeNode[T
 			}
 			if _tmp_90 {
 				node := _tmp_node
+//line collection_immutable/treeset.gala:511
 				return mkTree(node.value.Get(), treeBlack.Get(), node.left, node.right)
 			} else {
+//line collection_immutable/treeset.gala:512
 				return tree
 			}
 		}
+//line collection_immutable/treeset.gala:513
 	}
 }
 
@@ -1543,11 +1638,15 @@ func (s TreeSet[T]) Partition(p func(T) bool) Tuple[TreeSet[T], TreeSet[T]] {
 	return TreeSet_FoldLeft(s, Tuple[TreeSet[T], TreeSet[T]]{V1: NewImmutable(EmptyTreeSet[T]()), V2: NewImmutable(EmptyTreeSet[T]())}, func(acc Tuple[TreeSet[T], TreeSet[T]], elem T) Tuple[TreeSet[T], TreeSet[T]] {
 //line collection_immutable/treeset.gala:663
 		{
+//line collection_immutable/treeset.gala:663
 			if p(elem) {
+//line collection_immutable/treeset.gala:663
 				return Tuple[TreeSet[T], TreeSet[T]]{V1: NewImmutable(acc.V1.Get().Add(elem)), V2: NewImmutable(acc.V2.Get())}
 			} else {
+//line collection_immutable/treeset.gala:663
 				return Tuple[TreeSet[T], TreeSet[T]]{V1: NewImmutable(acc.V1.Get()), V2: NewImmutable(acc.V2.Get().Add(elem))}
 			}
+//line collection_immutable/treeset.gala:663
 		}
 	})
 }
@@ -1999,7 +2098,9 @@ func (s TreeSetEmpty) Equal(other TreeSetEmpty) bool {
 //line collection_immutable/treeset.gala:912
 func (tse TreeSetEmpty) Unapply(s any) Option[bool] {
 //line collection_immutable/treeset.gala:912
-	return func(_subj any) Option[bool] {
+	{
+//line collection_immutable/treeset.gala:912
+		_subj := s
 		{
 			_tmp_set, _tmp_91 := As[TreeSet[any]](_subj)
 			var _tmp_92 bool
@@ -2008,12 +2109,15 @@ func (tse TreeSetEmpty) Unapply(s any) Option[bool] {
 				_tmp_92 = set.size.Get() == 0
 			}
 			if _tmp_92 {
+//line collection_immutable/treeset.gala:913
 				return Some[bool]{}.Apply(true)
 			} else {
+//line collection_immutable/treeset.gala:914
 				return None[bool]{}.Apply()
 			}
 		}
-	}(s)
+//line collection_immutable/treeset.gala:915
+	}
 }
 
 //line collection_immutable/treeset.gala:916
@@ -2032,7 +2136,9 @@ func (s TreeSetNonEmpty) Equal(other TreeSetNonEmpty) bool {
 //line collection_immutable/treeset.gala:919
 func (tsne TreeSetNonEmpty) Unapply(s any) Option[any] {
 //line collection_immutable/treeset.gala:919
-	return func(_subj any) Option[any] {
+	{
+//line collection_immutable/treeset.gala:919
+		_subj := s
 		{
 			_tmp_set, _tmp_93 := As[TreeSet[any]](_subj)
 			var _tmp_94 bool
@@ -2042,12 +2148,15 @@ func (tsne TreeSetNonEmpty) Unapply(s any) Option[any] {
 			}
 			if _tmp_94 {
 				set := _tmp_set
+//line collection_immutable/treeset.gala:920
 				return Some[any]{}.Apply(set)
 			} else {
+//line collection_immutable/treeset.gala:921
 				return None[any]{}.Apply()
 			}
 		}
-	}(s)
+//line collection_immutable/treeset.gala:922
+	}
 }
 func _unapply_Some_f7181c44[_T0 any](v Option[_T0]) Option[_T0] {
 	return Some[_T0]{}.Unapply(v)

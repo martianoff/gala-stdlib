@@ -17,6 +17,7 @@ import (
 	"math"
 	"strconv"
 	"strings"
+	"unicode/utf16"
 	"unicode/utf8"
 
 	"go.gala.fyi/stdlib/std"
@@ -304,6 +305,12 @@ func isPlainSafe(s string) bool {
 		return false
 	}
 	if s[0] == ' ' {
+		return false
+	}
+	// At column 0, as a root scalar or a top-level key, "..." would read
+	// as a document marker ("---" starts with '-', quoted below). The
+	// encoder does not track the column, so it is quoted everywhere.
+	if s[0] == '.' && isDocumentMarker(s) {
 		return false
 	}
 	// A trailing ':' would read back as "key:" — a mapping, not a string.
@@ -770,16 +777,24 @@ var _ std.FieldDecoder = (*YamlDecoderImpl)(nil)
 // YAML parser — builds the AST from raw text.
 //
 // Subset (per DESIGN.md §4.5): block-style mappings, block-style sequences,
-// plain / single-quoted / double-quoted scalars, literal block scalars (`|`),
-// comments, blank lines. Out of scope: anchors, aliases, flow style, custom
-// tags, folded blocks (`>`), explicit document markers (`---`).
+// plain / single-quoted / double-quoted scalars, literal (`|`) and folded
+// (`>`) block scalars with chomping and indentation indicators, flow
+// sequences and mappings on one line, comments, blank lines. Indentation is
+// spaces only. Out of scope: anchors, aliases, flow collections that span
+// lines or use a collection as a key, custom tags, multi-line plain and
+// quoted scalars, document markers (`---`, `...`).
 // ============================================================================
 
 type pLine struct {
 	indent  int
 	raw     string
 	lineNum int
+	nested  int // sequence items opened on this line before raw ("- - x" re-read as "- x" has 1)
 }
+
+// maxItemsPerLine caps the sequence items a single line may open ("- - - x"
+// opens three). Each one is a level of recursion in the parser.
+const maxItemsPerLine = 1000
 
 func parseYAML(input string) *yNode {
 	lines := splitSignificantLines(input)
@@ -788,14 +803,10 @@ func parseYAML(input string) *yNode {
 		// struct is expected.
 		return &yNode{kind: yMap, nullish: true}
 	}
-	// A one-line document that is neither a sequence item nor a "key: value"
-	// pair is a bare scalar ("42", "abc", null) or an empty flow container
-	// ("[]", "{}") — the forms the encoder writes for a non-struct root.
-	if len(lines) == 1 && !isSequenceLine(lines[0].raw) {
-		if _, _, isPair := tryParseKeyValue(lines[0].raw); !isPair {
-			return parseInlineScalar(withoutComment(lines[0].raw))
-		}
-	}
+	// A document whose first line is neither a sequence item nor a
+	// "key: value" pair is a bare scalar ("42", "abc", null) or a flow
+	// collection on one line, such as the empty "[]" and "{}" the encoder
+	// writes for a non-struct root; parseBlock reads it as one value.
 	node, pos := parseBlock(lines, 0, lines[0].indent)
 	if pos != len(lines) {
 		panic(fmt.Sprintf("yaml: unexpected content at line %d", lines[pos].lineNum))
@@ -804,8 +815,15 @@ func parseYAML(input string) *yNode {
 }
 
 func splitSignificantLines(input string) []pLine {
-	rawLines := strings.Split(input, "\n")
-	var out []pLine
+	// A final line break ends the last line; it does not start another one,
+	// which a literal block kept with "|+" would count as a blank line.
+	// Without it the last line has no break, which a block ending there
+	// must not gain.
+	// A carriage return that ends the input ends its last line too.
+	lastHasBreak := strings.HasSuffix(input, "\n") || strings.HasSuffix(input, "\r")
+	rawLines := strings.Split(strings.TrimSuffix(input, "\n"), "\n")
+	// One pLine per line at most, so out never grows.
+	out := make([]pLine, 0, len(rawLines))
 	for i := 0; i < len(rawLines); i++ {
 		raw := strings.TrimRight(rawLines[i], " \t\r")
 		if isBlankOrComment(raw) {
@@ -813,10 +831,26 @@ func splitSignificantLines(input string) []pLine {
 		}
 		indent := countLeadingSpaces(raw)
 		content := raw[indent:]
-		if endsWithLiteralBlock(content) {
-			joined, consumed := takeLiteralBlock(rawLines, i+1, indent)
-			collapsed := stripLiteralBlockMarker(content) + " " + doubleQuoted(joined)
-			out = append(out, pLine{indent: indent, raw: collapsed, lineNum: i + 1})
+		switch content[0] {
+		case '\t':
+			tabIndentation(i + 1)
+		case '-', '.':
+			if indent == 0 && isDocumentMarker(content) {
+				panic(fmt.Sprintf("yaml: document marker %q at line %d is not supported", content[:3], i+1))
+			}
+		}
+		if !mayHoldBlockHeader(content) {
+			out = append(out, pLine{indent: indent, raw: content, lineNum: i + 1})
+			continue
+		}
+		if before, parent, h, ok := blockScalarHeader(content, indent, i+1); ok {
+			if before == "" {
+				// A header on a line of its own belongs to the key or dash
+				// on the line before it, and so does its body.
+				parent = ownerIndent(out, indent)
+			}
+			joined, consumed := takeBlockScalar(rawLines, i+1, parent, h, lastHasBreak)
+			out = append(out, pLine{indent: indent, raw: before + doubleQuoted(joined), lineNum: i + 1})
 			i += consumed
 			continue
 		}
@@ -846,55 +880,326 @@ func countLeadingSpaces(s string) int {
 	return n
 }
 
-func endsWithLiteralBlock(content string) bool {
-	t := strings.TrimRight(content, " \t")
-	if t == "|" || t == "|-" {
+// isDocumentMarker reports whether content, a line at column 0, is a YAML
+// document marker: "---" or "..." alone or followed by white space.
+func isDocumentMarker(content string) bool {
+	if !strings.HasPrefix(content, "---") && !strings.HasPrefix(content, "...") {
+		return false
+	}
+	return len(content) == 3 || content[3] == ' ' || content[3] == '\t'
+}
+
+// blockHeader is a block scalar's header: its style ('|' literal or '>'
+// folded), its chomping indicator ('-' strip, '+' keep, or 0 for clip) and
+// its indentation indicator (0 when the body's first text line sets the
+// indentation).
+type blockHeader struct {
+	style  byte
+	chomp  byte
+	indent int
+}
+
+// parseBlockHeader reads a block scalar header from s, a value without its
+// comment: '|' or '>', then at most one chomping indicator and one
+// indentation indicator from 1 to 9, in either order. ok is false for any
+// other s. Text that starts with '|' or '>' but is no header is left to
+// parseInlineScalar, which rejects it.
+func parseBlockHeader(s string) (blockHeader, bool) {
+	if s == "" || !isHeaderStart(s[0]) {
+		return blockHeader{}, false
+	}
+	h := blockHeader{style: s[0]}
+	for i := 1; i < len(s); i++ {
+		switch c := s[i]; {
+		case (c == '-' || c == '+') && h.chomp == 0:
+			h.chomp = c
+		case c >= '1' && c <= '9' && h.indent == 0:
+			h.indent = int(c - '0')
+		default:
+			return blockHeader{}, false
+		}
+	}
+	return h, true
+}
+
+// mayHoldBlockHeader is the cheap test, run on every line, for whether
+// content can hold a block scalar header. A header is at most three bytes
+// ("|2-") and ends the line unless a comment follows it, so a line without
+// a '#' needs a '|' or '>' among its last three bytes. A line with a '#'
+// must also hold a '|' or '>'. content is never empty.
+func mayHoldBlockHeader(content string) bool {
+	n := len(content)
+	return isHeaderStart(content[n-1]) ||
+		n > 1 && isHeaderStart(content[n-2]) ||
+		n > 2 && isHeaderStart(content[n-3]) ||
+		strings.IndexByte(content, '#') >= 0 && strings.ContainsAny(content, "|>")
+}
+
+// isHeaderStart reports whether c starts a block scalar header.
+func isHeaderStart(c byte) bool { return c == '|' || c == '>' }
+
+// blockScalarHeader reports whether content, a line without its
+// indentation, opens a block scalar: a header alone on the line ("|", ">"),
+// a sequence item "- |" (or "- - |"), or a pair "key: |" (also as an item,
+// "- key: |"), each optionally followed by a comment. It returns the text
+// that stands before the block's body once the body is collapsed into a
+// double-quoted scalar, the column the body must be indented past, and the
+// header. A header alone on its line returns no text and its own column,
+// which the caller replaces with its owner's.
+//
+// The pair is split by tryParseKeyValue, so a "#" or ": |" inside a quoted
+// or flow value, or inside a quoted key, is never taken for a comment or a
+// block indicator. Only a line that mayHoldBlockHeader can open a block, so
+// the caller asks that first and only such a line pays for the split.
+func blockScalarHeader(content string, indent, lineNum int) (string, int, blockHeader, bool) {
+	n, lastDash := itemPrefix(content)
+	rest := content[n:]
+	if h, ok := parseBlockHeader(withoutComment(rest)); ok {
+		// A header alone on its line leaves no text before the body, so the
+		// collapsed line starts with the quote and reads as a quoted
+		// scalar, never a key.
+		if n == 0 {
+			return "", indent, h, true
+		}
+		return content[:n], indent + lastDash, h, true
+	}
+	if key, value, isPair := tryParseKeyValue(rest); isPair {
+		if h, ok := parseBlockHeader(value); ok {
+			if !spaceAfterQuotedKey(rest) {
+				panic(fmt.Sprintf("yaml: block scalar header %q at line %d needs white space after the colon of its quoted key", value, lineNum))
+			}
+			// The key is written back double-quoted, which reads back as
+			// the same key whatever it holds.
+			return content[:n] + doubleQuoted(key) + ": ", indent + n, h, true
+		}
+	}
+	return "", 0, blockHeader{}, false
+}
+
+// ownerIndent returns the column a block scalar header alone on its line,
+// at column indent, must have its body indented past: that of the key or
+// dash on the last line of out, whose value the block is. When that line
+// does not end with an empty value the block has no owner and keeps its own
+// column, and the first line of a document is owned by the document, -1.
+func ownerIndent(out []pLine, indent int) int {
+	if len(out) == 0 {
+		return -1
+	}
+	p := out[len(out)-1]
+	n, lastDash := itemPrefix(p.raw)
+	rest := p.raw[n:]
+	// A bare dash: "-" alone or last in "- -", or a dash followed only by
+	// a comment.
+	switch r := withoutComment(rest); {
+	case r == "-":
+		return p.indent + n
+	case n > 0 && r == "":
+		return p.indent + lastDash
+	}
+	if _, value, isPair := tryParseKeyValue(rest); isPair && value == "" {
+		return p.indent + n
+	}
+	return indent
+}
+
+// spaceAfterQuotedKey reports whether, in a pair whose key is quoted, white
+// space separates the colon from the value, as a block indicator needs: in
+// "k":| the "|" cannot open a block. A plain key's colon is always followed by
+// white space, so any other pair passes.
+func spaceAfterQuotedKey(pair string) bool {
+	if pair[0] != '"' && pair[0] != '\'' {
 		return true
 	}
-	return strings.HasSuffix(t, ": |") || strings.HasSuffix(t, ": |-")
+	j := closingQuote(pair) + 1
+	for j < len(pair) && (pair[j] == ' ' || pair[j] == '\t') {
+		j++
+	}
+	// tryParseKeyValue found the pair, so pair[j] is the colon.
+	return j+1 < len(pair) && (pair[j+1] == ' ' || pair[j+1] == '\t')
 }
 
-func stripLiteralBlockMarker(content string) string {
-	t := strings.TrimRight(content, " \t")
-	if strings.HasSuffix(t, " |-") {
-		return t[:len(t)-3]
+// itemPrefix measures the "- " markers a line starts with, one per sequence
+// item opened on that line ("- - key: |" has two). It returns the length of
+// all of them and the offset of the last dash. Only a dash with text after
+// it counts, so a bare "-" (alone, or last as in "- -") is not counted, and
+// a line with no such dash gives 0, 0.
+func itemPrefix(s string) (n, lastDash int) {
+	for len(s) > n+1 && isSequenceLine(s[n:]) {
+		lastDash = n
+		n += 1 + countLeadingWhite(s[n+1:])
 	}
-	if strings.HasSuffix(t, " |") {
-		return t[:len(t)-2]
-	}
-	if t == "|" || t == "|-" {
-		return ""
-	}
-	return t
+	return n, lastDash
 }
 
-func takeLiteralBlock(raw []string, start, parentIndent int) (string, int) {
+// countLeadingWhite counts the spaces and tabs s starts with: the white
+// space that separates a sequence item's dash from its content.
+func countLeadingWhite(s string) int {
+	n := 0
+	for n < len(s) && (s[n] == ' ' || s[n] == '\t') {
+		n++
+	}
+	return n
+}
+
+// takeBlockScalar reads the body of a block scalar from raw[start:] and
+// returns its text, folded and chomped as its header h asks, and the number
+// of lines it consumed. YAML 1.2 (section 8.1.1) indents with spaces only: a
+// line of only spaces is blank, and any other line is a text line, its
+// indentation the spaces before its first other character, a tab included.
+// The body is the text lines indented past parentIndent, at the indentation
+// h gives (counted from parentIndent, which is -1 at the document's top) or
+// else that of the first one, with blank lines among them; a blank line that
+// reaches past that indentation holds the spaces beyond it. Blank lines
+// before the first text line are kept. YAML 1.2 (section 8.1.1.2) chomps the
+// line breaks at the end: clip keeps one, strip ("-") none and keep ("+")
+// all of them. lastHasBreak says whether the document's last line ends in a
+// line break.
+func takeBlockScalar(raw []string, start, parentIndent int, h blockHeader, lastHasBreak bool) (string, int) {
 	var body []string
 	consumed := 0
 	bodyIndent := -1
-	for i := start; i < len(raw); i++ {
-		line := strings.TrimRight(raw[i], "\r")
-		if line == "" {
-			if bodyIndent >= 0 {
+	if h.indent > 0 {
+		bodyIndent = parentIndent + h.indent
+	}
+	blanks := 0 // blank lines since the last text line
+	// blankLines appends the blank lines raw[from:to] to the body: empty,
+	// or the spaces past the body's indentation.
+	blankLines := func(from, to int) {
+		for j := from; j < to; j++ {
+			line := strings.TrimRight(raw[j], "\r")
+			if len(line) > bodyIndent {
+				body = append(body, line[bodyIndent:])
+			} else {
 				body = append(body, "")
 			}
+		}
+	}
+	for i := start; i < len(raw); i++ {
+		line := strings.TrimRight(raw[i], "\r")
+		indent := countLeadingSpaces(line)
+		if indent == len(line) {
+			blanks++
 			consumed++
 			continue
 		}
-		indent := countLeadingSpaces(line)
-		if indent <= parentIndent {
+		// A document marker at column 0 ends a block at the document's top
+		// too, whose text may otherwise start there.
+		if indent <= parentIndent || indent == 0 && isDocumentMarker(line) {
+			blockEndsAt(line, indent, i+1)
 			break
 		}
 		if bodyIndent < 0 {
 			bodyIndent = indent
+			// YAML 1.2 (8.1.1.1): a blank line before the first text line
+			// may not be indented further than the text.
+			for j := i - blanks; j < i; j++ {
+				if len(strings.TrimRight(raw[j], "\r")) > bodyIndent {
+					panic(fmt.Sprintf("yaml: blank line at line %d is indented more than the block scalar's text", j+1))
+				}
+			}
 		}
 		if indent < bodyIndent {
+			blockEndsAt(line, indent, i+1)
 			break
 		}
+		blankLines(i-blanks, i)
+		blanks = 0
 		body = append(body, line[bodyIndent:])
 		consumed++
 	}
-	return strings.Join(body, "\n"), consumed
+	// The blank lines after the text: those up to the last one that holds
+	// spaces past the body's indentation are body lines, and the rest are
+	// the trailing blank lines that chomping governs.
+	end := start + consumed
+	if bodyIndent >= 0 {
+		for last := end - 1; last >= end-blanks; last-- {
+			if len(strings.TrimRight(raw[last], "\r")) > bodyIndent {
+				blankLines(end-blanks, last+1)
+				blanks = end - 1 - last
+				break
+			}
+		}
+	}
+	var text string
+	if h.style == '>' {
+		text = foldLines(body)
+	} else {
+		text = strings.Join(body, "\n")
+	}
+	// The line breaks after the text: the last text line's own, then one
+	// per blank line after it, less one when the block's last line ends the
+	// document without a break (YAML 1.2, rule 165).
+	breaks := blanks
+	if len(body) > 0 {
+		breaks++
+	}
+	if breaks > 0 && start+consumed == len(raw) && !lastHasBreak {
+		breaks--
+	}
+	switch {
+	case h.chomp == '-':
+		return text, consumed
+	case h.chomp == '+':
+		return text + strings.Repeat("\n", breaks), consumed
+	case len(body) == 0 || breaks == 0:
+		return text, consumed
+	default:
+		return text + "\n", consumed
+	}
+}
+
+// blockEndsAt checks line, numbered lineNum and indented by indent spaces,
+// where a block scalar ends because it is indented less than the body. A
+// line that is white space only there holds a tab within the indentation,
+// which YAML forbids; outside a block it would be skipped as blank, so the
+// tab is reported here.
+func blockEndsAt(line string, indent, lineNum int) {
+	if strings.TrimLeft(line[indent:], " \t") == "" {
+		tabIndentation(lineNum)
+	}
+}
+
+// tabIndentation fails on a tab used for indentation at line lineNum.
+func tabIndentation(lineNum int) {
+	panic(fmt.Sprintf("yaml: tab used for indentation at line %d; indent with spaces", lineNum))
+}
+
+// foldLines joins the lines of a folded block scalar's body, blank lines
+// given as "", as YAML 1.2 (sections 6.5 and 8.1.3) folds them. The line
+// break between two text lines becomes a space, or, when blank lines stand
+// between them, is dropped and leaves one line break per blank line. Around
+// a more-indented line, one that starts with white space, every line break
+// is kept. Blank lines before the first text line are line breaks.
+func foldLines(body []string) string {
+	// The folded text is never longer than the lines with one byte after
+	// each.
+	size := 0
+	for _, line := range body {
+		size += len(line) + 1
+	}
+	var b strings.Builder
+	b.Grow(size)
+	started, prevSpaced := false, false
+	blanks := 0
+	for _, line := range body {
+		if line == "" {
+			blanks++
+			continue
+		}
+		spaced := line[0] == ' ' || line[0] == '\t'
+		switch {
+		case started && (prevSpaced || spaced):
+			blanks++ // the break after the previous text line is kept too
+		case started && blanks == 0:
+			b.WriteByte(' ')
+		}
+		for ; blanks > 0; blanks-- {
+			b.WriteByte('\n')
+		}
+		b.WriteString(line)
+		started, prevSpaced, blanks = true, spaced, 0
+	}
+	return b.String()
 }
 
 func parseBlock(lines []pLine, start, expectedIndent int) (*yNode, int) {
@@ -909,18 +1214,44 @@ func parseBlock(lines []pLine, start, expectedIndent int) (*yNode, int) {
 	if isSequenceLine(first.raw) {
 		return parseSequence(lines, start, expectedIndent)
 	}
-	return parseMapping(lines, start, expectedIndent)
+	key, value, isPair := tryParseKeyValue(first.raw)
+	if !isPair {
+		// A scalar on the line below its key or dash ("key:" / "  x"),
+		// such as a block scalar whose header stands on a line of its own.
+		// A scalar is the whole block, so when the block goes on below it
+		// the line was meant as a pair, and the error names it.
+		more := start+1 < len(lines) && lines[start+1].indent >= expectedIndent
+		if c := first.raw[0]; c == '[' || c == '{' {
+			// A flow collection is a whole value, read first so one that is
+			// not closed on its line reports that; then the next line is
+			// what does not belong.
+			node := parseInlineScalar(withoutComment(first.raw))
+			if more {
+				panic(fmt.Sprintf("yaml: unexpected content at line %d after a flow collection", lines[start+1].lineNum))
+			}
+			return node, start + 1
+		}
+		if more {
+			splitKeyValue(first.raw, first.lineNum)
+		}
+		return parseInlineScalar(withoutComment(first.raw)), start + 1
+	}
+	return parseCompactMapping(lines, start, expectedIndent, key, value)
 }
 
+// isSequenceLine reports whether content starts a sequence item: a dash
+// alone or followed by white space.
 func isSequenceLine(content string) bool {
 	if content == "-" {
 		return true
 	}
-	return len(content) >= 2 && content[0] == '-' && content[1] == ' '
+	return len(content) >= 2 && content[0] == '-' && (content[1] == ' ' || content[1] == '\t')
 }
 
-func parseMapping(lines []pLine, start, indent int) (*yNode, int) {
-	m := &yNode{kind: yMap}
+// addMappingPairs adds to m the "key: value" pairs whose keys start at
+// column indent, from lines[start] on, and returns the index of the first
+// line that is not part of them.
+func addMappingPairs(m *yNode, lines []pLine, start, indent int) int {
 	i := start
 	for i < len(lines) {
 		line := lines[i]
@@ -934,24 +1265,39 @@ func parseMapping(lines []pLine, start, indent int) (*yNode, int) {
 		if isSequenceLine(line.raw) {
 			break
 		}
-		key, valueOnLine, hasValue := splitKeyValue(line.raw, line.lineNum)
+		key, valueOnLine := splitKeyValue(line.raw, line.lineNum)
+		child, np := parseMappingValue(lines, i, indent, valueOnLine)
 		m.mapKeys = append(m.mapKeys, key)
-		if hasValue {
-			m.mapVals = append(m.mapVals, parseInlineScalar(valueOnLine))
-			i++
-			continue
-		}
-		// No inline value — child block on subsequent indented lines.
-		if i+1 >= len(lines) || lines[i+1].indent <= indent {
-			m.mapVals = append(m.mapVals, newScalarNode("", true))
-			i++
-			continue
-		}
-		child, np := parseBlock(lines, i+1, lines[i+1].indent)
 		m.mapVals = append(m.mapVals, child)
 		i = np
 	}
-	return m, i
+	return i
+}
+
+// parseMappingValue parses the value of the mapping key on lines[i], whose
+// key starts at column keyIndent, and returns it with the index of the line
+// after it. The value is the text after the colon, when there is any, or
+// else the block on the lines below: lines indented deeper than the key, or
+// a block sequence at the key's own indentation. YAML allows a sequence that
+// is a mapping value to sit there, since the "- " counts as indentation, and
+// kubectl and many CI files write it that way:
+//
+//	containers:
+//	- name: app
+func parseMappingValue(lines []pLine, i, keyIndent int, value string) (*yNode, int) {
+	if value != "" {
+		return parseInlineScalar(value), i + 1
+	}
+	if i+1 < len(lines) {
+		next := lines[i+1]
+		if next.indent > keyIndent {
+			return parseBlock(lines, i+1, next.indent)
+		}
+		if next.indent == keyIndent && isSequenceLine(next.raw) {
+			return parseSequence(lines, i+1, keyIndent)
+		}
+	}
+	return newScalarNode("", true), i + 1
 }
 
 func parseSequence(lines []pLine, start, indent int) (*yNode, int) {
@@ -968,7 +1314,42 @@ func parseSequence(lines []pLine, start, indent int) (*yNode, int) {
 		if !isSequenceLine(line.raw) {
 			break
 		}
-		itemPart := withoutComment(trimYamlSpace(line.raw[1:]))
+		// The item's content starts after the dash and the spaces that follow
+		// it: a nested sequence's items, or a mapping's keys, line up there.
+		contentIndent := indent + 1 + countLeadingWhite(line.raw[1:])
+		// A tab may separate the dash from a scalar, but not from a nested
+		// sequence or mapping, whose indentation it would be (YAML 1.2,
+		// section 8.2.1).
+		sep := line.raw[1 : contentIndent-indent]
+		if rest := line.raw[contentIndent-indent:]; isSequenceLine(rest) {
+			tabBeforeItemCollection(sep, line.lineNum)
+			// A nested sequence that starts on the dash's line ("- - x").
+			// This line is rewritten in place as that sequence's first item
+			// and parsed again; the parser reads each line once otherwise.
+			// This check comes before any scan of the rest of the line, so a
+			// line of many nested dashes still parses in linear time, and
+			// their number is capped: each one is a level of recursion, and
+			// running out of stack would end the process, not fail the decode.
+			if line.nested+2 > maxItemsPerLine { // the items this line holds after opening one more
+				panic(fmt.Sprintf("yaml: more than %d nested sequence items on line %d", maxItemsPerLine, line.lineNum))
+			}
+			lines[i] = pLine{indent: contentIndent, raw: rest, lineNum: line.lineNum, nested: line.nested + 1}
+			child, np := parseSequence(lines, i, contentIndent)
+			l.seq = append(l.seq, child)
+			i = np
+			continue
+		}
+		itemPart := trimYamlSpace(line.raw[1:])
+		// A "- key: value" item drops its comment while the pair is split,
+		// where a quoted value is known; any other item drops it here.
+		if key, value, ok := tryParseKeyValue(itemPart); ok {
+			tabBeforeItemCollection(sep, line.lineNum)
+			child, np := parseCompactMapping(lines, i, contentIndent, key, value)
+			l.seq = append(l.seq, child)
+			i = np
+			continue
+		}
+		itemPart = withoutComment(itemPart)
 		if itemPart == "" {
 			// Bare "-" — value lives on subsequent indented lines.
 			if i+1 >= len(lines) || lines[i+1].indent <= indent {
@@ -981,84 +1362,51 @@ func parseSequence(lines []pLine, start, indent int) (*yNode, int) {
 			i = np
 			continue
 		}
-		if isCompactMappingItem(itemPart) {
-			child, np := parseCompactMapping(lines, i, indent, itemPart)
-			l.seq = append(l.seq, child)
-			i = np
-			continue
-		}
 		l.seq = append(l.seq, parseInlineScalar(itemPart))
 		i++
 	}
 	return l, i
 }
 
-func isCompactMappingItem(s string) bool {
-	_, _, ok := tryParseKeyValue(s)
-	return ok
+// tabBeforeItemCollection fails when sep, the white space between a
+// sequence item's dash and the nested sequence or mapping that starts on
+// the dash's line, holds a tab.
+func tabBeforeItemCollection(sep string, lineNum int) {
+	if strings.IndexByte(sep, '\t') >= 0 {
+		tabIndentation(lineNum)
+	}
 }
 
-func parseCompactMapping(lines []pLine, start, parentIndent int, firstItem string) (*yNode, int) {
-	m := &yNode{kind: yMap}
-	k, vRaw, _ := tryParseKeyValue(firstItem)
-	m.mapKeys = append(m.mapKeys, k)
-	itemKeyIndent := parentIndent + 2
-	if vRaw == "" {
-		// "- key:" with no inline value — value lives on indented lines below.
-		if start+1 < len(lines) && lines[start+1].indent > itemKeyIndent {
-			child, np := parseBlock(lines, start+1, lines[start+1].indent)
-			m.mapVals = append(m.mapVals, child)
-			return m, np
-		}
-		m.mapVals = append(m.mapVals, newScalarNode("", true))
-		return m, start + 1
-	}
-	m.mapVals = append(m.mapVals, parseInlineScalar(vRaw))
-	// Continuation lines aligned with the first key belong to the same item.
-	i := start + 1
-	for i < len(lines) {
-		line := lines[i]
-		if line.indent < itemKeyIndent {
-			break
-		}
-		if line.indent > itemKeyIndent {
-			panic(fmt.Sprintf("yaml: unexpected indent at line %d", line.lineNum))
-		}
-		if isSequenceLine(line.raw) {
-			break
-		}
-		k2, v2, has2 := splitKeyValue(line.raw, line.lineNum)
-		m.mapKeys = append(m.mapKeys, k2)
-		if has2 {
-			m.mapVals = append(m.mapVals, parseInlineScalar(v2))
-			i++
-			continue
-		}
-		if i+1 >= len(lines) || lines[i+1].indent <= itemKeyIndent {
-			m.mapVals = append(m.mapVals, newScalarNode("", true))
-			i++
-			continue
-		}
-		child, np := parseBlock(lines, i+1, lines[i+1].indent)
-		m.mapVals = append(m.mapVals, child)
-		i = np
-	}
-	return m, i
+// parseCompactMapping parses the mapping whose first pair, key and value,
+// is on lines[start] with its key at column keyIndent: the first line of a
+// block, or a sequence item's line ("- key: value"). The keys on the lines
+// below, aligned with the first one, belong to the same mapping, whatever
+// form the first key's value took.
+func parseCompactMapping(lines []pLine, start, keyIndent int, key, value string) (*yNode, int) {
+	first, i := parseMappingValue(lines, start, keyIndent, value)
+	m := &yNode{kind: yMap, mapKeys: []string{key}, mapVals: []*yNode{first}}
+	return m, addMappingPairs(m, lines, i, keyIndent)
 }
 
-func splitKeyValue(line string, lineNum int) (string, string, bool) {
+func splitKeyValue(line string, lineNum int) (string, string) {
 	k, v, ok := tryParseKeyValue(line)
 	if !ok {
 		panic(fmt.Sprintf("yaml: expected 'key:' at line %d, got %q", lineNum, line))
 	}
-	return k, v, v != ""
+	return k, v
 }
 
 func tryParseKeyValue(line string) (string, string, bool) {
-	if len(line) > 0 && (line[0] == '"' || line[0] == '\'') {
-		return parseQuotedKey(line)
+	if len(line) > 0 {
+		switch line[0] {
+		case '"', '\'':
+			return parseQuotedKey(line)
+		case '[', '{':
+			// A flow collection, not a key: this subset has no complex keys.
+			return "", "", false
+		}
 	}
-	ci := findUnquotedColon(line)
+	ci := findKeyColon(line)
 	if ci < 0 {
 		return "", "", false
 	}
@@ -1075,93 +1423,105 @@ func tryParseKeyValue(line string) (string, string, bool) {
 // space or another Unicode space at either end is part of the text.
 func trimYamlSpace(s string) string { return strings.Trim(s, " \t") }
 
-// withoutComment drops a trailing comment (" # ...", outside quotes) from a
-// scalar's text.
+// withoutComment drops a trailing comment (" # ...", outside a quoted
+// scalar) from a scalar's text. A flow collection's text keeps its comment
+// (see findComment): a value that starts with '[' or '{' reaches
+// parseFlowCollection, which drops it. blockScalarHeader and ownerIndent
+// also see such text, and are unaffected because neither takes text that
+// starts with '[' or '{' for a header or an empty value.
 func withoutComment(s string) string {
-	if hi := findUnquotedHash(s); hi >= 0 {
+	if hi := findComment(s, 0); hi >= 0 {
 		return trimYamlSpace(s[:hi])
 	}
 	return s
 }
 
-// findUnquotedColon returns the index of the first ':' followed by whitespace
-// (or end-of-line) that is not inside a quoted region; -1 if none.
-func findUnquotedColon(s string) int {
-	inSingle, inDouble := false, false
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c == '\\' && inDouble && i+1 < len(s) {
-			i++
-			continue
+// findKeyColon returns the index of the first ':' followed by white space
+// (or the end of the line) in a line whose key is a plain scalar; -1 if
+// there is none before a comment. A plain scalar has no quoted regions: a
+// quote inside it, as in it's, is text.
+func findKeyColon(s string) int {
+	return scanPlain(s, 0, true)
+}
+
+// findComment returns the index of the '#' that starts a comment in the
+// value text s, at index from or later; -1 if there is none. A '#' starts
+// a comment at the start of s or after white space. When the value opens
+// with a quote it is a quoted scalar, and a comment can only follow its
+// closing quote; a quote anywhere else is text. A value that opens a flow
+// collection keeps its comment: parseFlowCollection finds where the
+// collection ends and reads the comment after it.
+func findComment(s string, from int) int {
+	t := 0
+	for t < len(s) && (s[t] == ' ' || s[t] == '\t') {
+		t++
+	}
+	if t < len(s) {
+		switch s[t] {
+		case '"', '\'':
+			end := closingQuote(s[t:])
+			if end < 0 {
+				return -1 // unterminated: the scalar parser reports it
+			}
+			from = max(from, t+end+1)
+		case '[', '{':
+			return -1
 		}
+	}
+	return scanPlain(s, from, false)
+}
+
+// scanPlain returns, from index from on, the index of the '#' that starts a
+// comment, or with wantColon the index of the first ':' followed by white
+// space (or the end) before any comment; -1 if there is none. s is plain
+// text, where a quote is text.
+func scanPlain(s string, from int, wantColon bool) int {
+	for i := from; i < len(s); i++ {
+		c := s[i]
 		switch {
-		case c == '\'' && !inDouble:
-			inSingle = !inSingle
-		case c == '"' && !inSingle:
-			inDouble = !inDouble
-		case c == ':' && !inSingle && !inDouble:
-			if i+1 == len(s) {
-				return i
+		case c == '#' && (i == 0 || s[i-1] == ' ' || s[i-1] == '\t'):
+			if wantColon {
+				return -1 // the rest is a comment
 			}
-			if next := s[i+1]; next == ' ' || next == '\t' {
-				return i
-			}
+			return i
+		case wantColon && c == ':' && (i+1 == len(s) || s[i+1] == ' ' || s[i+1] == '\t'):
+			return i
 		}
 	}
 	return -1
 }
 
-func findUnquotedHash(s string) int {
-	inSingle, inDouble := false, false
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		if c == '\\' && inDouble && i+1 < len(s) {
-			i++
-			continue
-		}
-		switch {
-		case c == '\'' && !inDouble:
-			inSingle = !inSingle
-		case c == '"' && !inSingle:
-			inDouble = !inDouble
-		case c == '#' && !inSingle && !inDouble:
-			if i == 0 || s[i-1] == ' ' || s[i-1] == '\t' {
-				return i
-			}
-		}
-	}
-	return -1
-}
-
+// parseQuotedKey splits a line whose key is a quoted scalar into the key
+// and the value text after the colon; false when the line is not
+// `"key": ...` or `'key': ...`.
 func parseQuotedKey(line string) (string, string, bool) {
-	quote := line[0]
-	for i := 1; i < len(line); i++ {
-		c := line[i]
-		if quote == '"' && c == '\\' {
-			i++ // an escaped character never closes the key
-			continue
-		}
-		if c != quote {
-			continue
-		}
-		j := i + 1
-		for j < len(line) && (line[j] == ' ' || line[j] == '\t') {
-			j++
-		}
-		if j >= len(line) || line[j] != ':' {
-			return "", "", false
-		}
-		rest := ""
-		if j+1 < len(line) {
-			rest = trimYamlSpace(line[j+1:])
-		}
-		key := line[1:i]
-		if quote == '"' {
-			key = unescapeDoubleQuoted(key)
-		}
-		return key, rest, true
+	i := closingQuote(line)
+	if i < 0 {
+		return "", "", false
 	}
-	return "", "", false
+	j := i + 1
+	for j < len(line) && (line[j] == ' ' || line[j] == '\t') {
+		j++
+	}
+	if j >= len(line) || line[j] != ':' {
+		return "", "", false
+	}
+	rest := line[j+1:]
+	// Drop a trailing comment, as for a plain key's value. A '#' right
+	// after the colon, as in "k":#x, is text: a comment needs white space
+	// before it.
+	from := 0
+	if rest != "" && rest[0] != ' ' && rest[0] != '\t' {
+		from = 1
+	}
+	if hi := findComment(rest, from); hi >= 0 {
+		rest = rest[:hi]
+	}
+	rest = trimYamlSpace(rest)
+	if line[0] == '"' {
+		return unescapeDoubleQuoted(line[1:i]), rest, true
+	}
+	return unescapeSingleQuoted(line[1:i]), rest, true
 }
 
 func parseInlineScalar(raw string) *yNode {
@@ -1169,44 +1529,359 @@ func parseInlineScalar(raw string) *yNode {
 	if s == "" || s == "~" || s == "null" || s == "Null" || s == "NULL" {
 		return newScalarNode("", true)
 	}
-	// Flow-style empty containers, which the encoder writes for an empty
-	// Array/List/HashMap/struct.
-	switch s {
-	case "[]":
-		return &yNode{kind: ySeq}
-	case "{}":
-		return &yNode{kind: yMap}
-	}
-	if len(s) >= 2 && s[0] == '"' && s[len(s)-1] == '"' {
-		return newScalarNode(unescapeDoubleQuoted(s[1:len(s)-1]), false)
-	}
-	if len(s) >= 2 && s[0] == '\'' && s[len(s)-1] == '\'' {
-		return newScalarNode(decodeSingleQuoted(s), false)
+	// A scalar that starts with a quote must be one quoted scalar: an
+	// unterminated quote, or text after the closing one, is an error rather
+	// than a plain scalar with a stray quote.
+	switch q := s[0]; q {
+	case '[', '{':
+		// A flow collection, such as the empty [] and {} the encoder
+		// writes for an empty Array/List/HashMap/struct.
+		return parseFlowCollection(s)
+	case '|', '>':
+		indicatorStartsPlainScalar(s)
+	case '"', '\'':
+		// The common case, checked here to keep it cheap: the first quote
+		// after the opening one ends s and is not escaped, so it closes the
+		// scalar. Single-quoted text then holds no '' to decode.
+		end := strings.IndexByte(s[1:], q) + 1
+		if end > 0 && end == len(s)-1 {
+			if q == '\'' {
+				return newScalarNode(s[1:end], false)
+			}
+			if s[end-1] != '\\' {
+				return newScalarNode(unescapeDoubleQuoted(s[1:end]), false)
+			}
+		}
+		return newScalarNode(decodeQuotedScalar(s), false)
 	}
 	return newScalarNode(s, false)
 }
 
-// yamlCharEscapes maps the one-character escapes of a YAML double-quoted
-// scalar to the character each one stands for (YAML 1.2, section 5.7).
-var yamlCharEscapes = map[byte]rune{
-	'0':  0x00,
-	'a':  0x07,
-	'b':  0x08,
-	't':  0x09,
-	'\t': 0x09,
-	'n':  0x0a,
-	'v':  0x0b,
-	'f':  0x0c,
-	'r':  0x0d,
-	'e':  0x1b,
-	' ':  ' ',
-	'"':  '"',
-	'/':  '/',
-	'\\': '\\',
-	'N':  0x85,
-	'_':  0xa0,
-	'L':  0x2028,
-	'P':  0x2029,
+// indicatorStartsPlainScalar fails on s, a value that starts with '|' or
+// '>'. Either starts a block scalar header, and a header the parser read
+// has become a quoted scalar by now, so s is a malformed header ("|0",
+// "| x") or plain text (">=1.0"), which YAML does not let start with
+// either. This is the one place such a value is rejected; a plain key is
+// not checked.
+func indicatorStartsPlainScalar(s string) {
+	panic(fmt.Sprintf("yaml: %q is not a block scalar header, and a plain scalar cannot start with %q; quote it", s, s[0]))
+}
+
+// maxFlowDepth caps how deeply flow collections may nest. Each level is a
+// level of recursion in flowParser, and running out of stack would end the
+// process, not fail the decode.
+const maxFlowDepth = 1000
+
+// parseFlowCollection parses s, a value that starts with '[' or '{', as a
+// YAML 1.2 flow sequence or mapping (section 7.4) that ends on its line,
+// optionally followed by a comment.
+//
+// Entries are flow collections, quoted scalars or plain scalars. A plain
+// scalar ends at ',', at a bracket or brace, at ": " (or a ':' before one of
+// those or the end), or at " #". A mapping entry with no ':' has a null
+// value ({a, b: 1}), and a "key: value" entry in a sequence is a mapping of
+// one pair ([a: 1]). A collection used as a key is not supported, and
+// neither is a collection that goes on to the next line.
+func parseFlowCollection(s string) *yNode {
+	p := flowParser{s: s}
+	node := p.collection(0)
+	end := p.i
+	p.skipWhite()
+	// Only a comment may follow, and a comment needs white space before it.
+	if p.i < len(s) && (s[p.i] != '#' || p.i == end) {
+		panic(fmt.Sprintf("yaml: unexpected text %q after flow collection %q", s[p.i:], s[:end]))
+	}
+	return node
+}
+
+// flowParser reads the flow collection in s from index i on.
+type flowParser struct {
+	s string
+	i int
+}
+
+func (p *flowParser) skipWhite() { p.i += countLeadingWhite(p.s[p.i:]) }
+
+// fail reports a malformed flow collection, quoting s from the point where
+// reading stopped.
+func (p *flowParser) fail(what string) {
+	panic(fmt.Sprintf("yaml: %s in flow collection %q at %q", what, p.s, p.s[p.i:]))
+}
+
+// collection reads the flow sequence or mapping that starts at p.i, nested
+// depth levels deep.
+func (p *flowParser) collection(depth int) *yNode {
+	if depth >= maxFlowDepth {
+		panic(fmt.Sprintf("yaml: flow collections nested more than %d deep", maxFlowDepth))
+	}
+	end := byte(']')
+	node := &yNode{kind: ySeq}
+	if p.s[p.i] == '{' {
+		end = '}'
+		node.kind = yMap
+	}
+	p.i++
+	for {
+		p.skipWhite()
+		if p.i >= len(p.s) || p.atComment() {
+			p.notClosed()
+		}
+		if p.s[p.i] == end {
+			p.i++
+			return node
+		}
+		if node.kind == ySeq {
+			node.seq = append(node.seq, p.sequenceEntry(depth))
+		} else {
+			key := p.key()
+			node.mapKeys = append(node.mapKeys, key)
+			node.mapVals = append(node.mapVals, p.pairValue(depth))
+		}
+		p.skipWhite()
+		switch {
+		case p.i >= len(p.s) || p.atComment():
+			p.notClosed()
+		case p.s[p.i] == ',':
+			p.i++
+		case p.s[p.i] != end:
+			p.fail(fmt.Sprintf("expected ',' or '%c'", end))
+		}
+	}
+}
+
+// sequenceEntry reads one entry of a flow sequence: a nested collection, a
+// scalar, or a "key: value" pair, which is a mapping of one pair.
+func (p *flowParser) sequenceEntry(depth int) *yNode {
+	c := p.s[p.i]
+	if c == '[' || c == '{' {
+		node := p.collection(depth + 1)
+		if p.colonFollows() {
+			p.fail("a flow collection as a key is not supported")
+		}
+		return node
+	}
+	quoted := c == '"' || c == '\''
+	text := p.key()
+	if p.colonFollows() {
+		return &yNode{kind: yMap, mapKeys: []string{text}, mapVals: []*yNode{p.pairValue(depth)}}
+	}
+	if quoted {
+		return newScalarNode(text, false)
+	}
+	return parseInlineScalar(text)
+}
+
+// colonFollows reports whether a ':' comes next, after white space.
+func (p *flowParser) colonFollows() bool {
+	p.skipWhite()
+	return p.i < len(p.s) && p.s[p.i] == ':'
+}
+
+// key reads a scalar key, quoted or plain, and returns its text.
+func (p *flowParser) key() string {
+	switch p.s[p.i] {
+	case '[', '{':
+		p.fail("a flow collection as a key is not supported")
+	case '"', '\'':
+		return p.quoted()
+	}
+	return p.plain()
+}
+
+// pairValue reads what follows a mapping key: ':' and a value, which is
+// null when either is left out.
+func (p *flowParser) pairValue(depth int) *yNode {
+	if !p.colonFollows() {
+		return newScalarNode("", true)
+	}
+	p.i++
+	p.skipWhite()
+	if p.i >= len(p.s) || p.atComment() {
+		return newScalarNode("", true) // the collection reports it is not closed
+	}
+	switch p.s[p.i] {
+	case ',', ']', '}':
+		return newScalarNode("", true)
+	case '[', '{':
+		return p.collection(depth + 1)
+	case '"', '\'':
+		return newScalarNode(p.quoted(), false)
+	}
+	return parseInlineScalar(p.plain())
+}
+
+// quoted reads the quoted scalar at p.i and returns its text.
+func (p *flowParser) quoted() string {
+	start := p.i
+	end := closingQuote(p.s[start:])
+	if end < 0 {
+		p.notClosed() // the quote does not close on this line
+	}
+	p.i += end + 1
+	if p.s[start] == '"' {
+		return unescapeDoubleQuoted(p.s[start+1 : start+end])
+	}
+	return unescapeSingleQuoted(p.s[start+1 : start+end])
+}
+
+// plain reads the plain scalar at p.i and returns its text, which is never
+// empty.
+func (p *flowParser) plain() string {
+	start := p.i
+scan:
+	for ; p.i < len(p.s); p.i++ {
+		switch c := p.s[p.i]; c {
+		case ',', '[', ']', '{', '}':
+			break scan
+		case ':':
+			if p.i+1 == len(p.s) || isFlowBreak(p.s[p.i+1]) {
+				break scan
+			}
+		case '#':
+			if p.i > start && (p.s[p.i-1] == ' ' || p.s[p.i-1] == '\t') {
+				break scan
+			}
+		}
+	}
+	text := trimYamlSpace(p.s[start:p.i])
+	if text == "" {
+		p.i = start
+		p.fail("expected a value")
+	}
+	// YAML 1.2 (ns-plain-first): a plain scalar cannot start with an
+	// indicator such as '@', '#' or '|', nor with '?', '-' or ':' that white
+	// space or a flow indicator follows ("? a" is an explicit key, "- a" a block
+	// sequence entry, neither allowed here).
+	switch c := text[0]; c {
+	case '@', '`', '%', '#', '|', '>':
+		p.i = start
+		p.fail(fmt.Sprintf("a plain scalar cannot start with '%c'", c))
+	case '?', '-', ':':
+		// The character after the indicator in the text, not in the
+		// scalar: in "{-: 1}" the scalar "-" is followed by ':', which is
+		// allowed.
+		if start+1 == len(p.s) || isFlowBreak(p.s[start+1]) {
+			p.i = start
+			p.fail(fmt.Sprintf("a plain scalar cannot start with '%c' before white space or a flow indicator", c))
+		}
+	}
+	return text
+}
+
+// atComment reports whether p.i is at a '#' that white space comes before:
+// a comment, which inside a collection means the collection goes on to the
+// next line.
+func (p *flowParser) atComment() bool {
+	return p.i < len(p.s) && p.s[p.i] == '#' && p.i > 0 && (p.s[p.i-1] == ' ' || p.s[p.i-1] == '\t')
+}
+
+// notClosed fails on a collection that does not end on its line.
+func (p *flowParser) notClosed() {
+	panic(fmt.Sprintf("yaml: flow collection %q is not closed on its line; flow collections that span lines are not supported", p.s))
+}
+
+// isFlowBreak reports whether c, after a ':', ends a plain scalar in a flow
+// collection: white space or a flow indicator.
+func isFlowBreak(c byte) bool {
+	switch c {
+	case ' ', '\t', ',', '[', ']', '{', '}':
+		return true
+	}
+	return false
+}
+
+// decodeQuotedScalar decodes the quoted scalar s, or fails when s is not one.
+func decodeQuotedScalar(s string) string {
+	switch end := closingQuote(s); {
+	case end < 0:
+		panic(fmt.Sprintf("yaml: unterminated quoted scalar %q", s))
+	case end != len(s)-1:
+		panic(fmt.Sprintf("yaml: unexpected text after quoted scalar %q", s))
+	case s[0] == '"':
+		return unescapeDoubleQuoted(s[1:end])
+	default:
+		return unescapeSingleQuoted(s[1:end])
+	}
+}
+
+// unescapeSingleQuoted decodes the body of a well-formed single-quoted
+// scalar, where a quote is always written twice and stands for one.
+func unescapeSingleQuoted(body string) string {
+	var sb strings.Builder
+	sb.Grow(len(body))
+	for i := 0; i < len(body); i++ {
+		sb.WriteByte(body[i])
+		if body[i] == '\'' {
+			i++
+		}
+	}
+	return sb.String()
+}
+
+// closingQuote returns the index of the quote that closes the quoted scalar
+// s starts with, or -1 if none does. In a double-quoted scalar a backslash
+// escapes the next character, so a '"' after an odd run of backslashes is
+// escaped; in a single-quoted one a quote written twice stands for one.
+func closingQuote(s string) int {
+	quote := s[0]
+	for i := 1; i < len(s); {
+		j := strings.IndexByte(s[i:], quote) + i
+		switch {
+		case j < i:
+			return -1
+		case quote == '"':
+			k := j
+			for s[k-1] == '\\' { // s[0] is the opening quote, so k stays > 0
+				k--
+			}
+			if (j-k)%2 == 0 {
+				return j
+			}
+		case j+1 == len(s) || s[j+1] != '\'':
+			return j
+		default:
+			j++ // '' stands for one quote
+		}
+		i = j + 1
+	}
+	return -1
+}
+
+// yamlCharEscape returns the character a one-character escape of a YAML
+// double-quoted scalar stands for (YAML 1.2, section 5.7). A switch rather
+// than a map keeps the lookup off the hash path.
+func yamlCharEscape(esc byte) (rune, bool) {
+	switch esc {
+	case '0':
+		return 0x00, true
+	case 'a':
+		return 0x07, true
+	case 'b':
+		return 0x08, true
+	case 't', '\t':
+		return 0x09, true
+	case 'n':
+		return 0x0a, true
+	case 'v':
+		return 0x0b, true
+	case 'f':
+		return 0x0c, true
+	case 'r':
+		return 0x0d, true
+	case 'e':
+		return 0x1b, true
+	case ' ', '"', '/', '\\':
+		return rune(esc), true
+	case 'N':
+		return 0x85, true
+	case '_':
+		return 0xa0, true
+	case 'L':
+		return 0x2028, true
+	case 'P':
+		return 0x2029, true
+	}
+	return 0, false
 }
 
 // yamlCodePointEscapes maps the code-point escapes to their number of hex
@@ -1217,50 +1892,83 @@ var yamlCodePointEscapes = map[byte]int{'x': 2, 'u': 4, 'U': 8}
 // text between the quotes). A code-point escape names a Unicode character and
 // is written out as UTF-8, so `\xe9` and `é` both decode to "é".
 //
-// The parser reports no errors, so an escape that cannot be decoded (an
-// unknown letter, too few or invalid hex digits, a surrogate or out-of-range
-// code point) is kept as written rather than silently dropped.
+// A \u escape of a high surrogate followed by a \u escape of a low one is
+// JSON's spelling of a character above U+FFFF, and decodes to it.
+//
+// An escape YAML does not define (an unknown letter, too few or invalid hex
+// digits, an unpaired surrogate or an out-of-range code point) fails the
+// decode, as YAML parsers do, rather than reaching the value as written.
 func unescapeDoubleQuoted(body string) string {
 	if strings.IndexByte(body, '\\') < 0 {
 		return body
 	}
 	var sb strings.Builder
+	sb.Grow(len(body))
 	for i := 0; i < len(body); i++ {
 		c := body[i]
-		if c != '\\' || i+1 >= len(body) {
+		if c != '\\' {
 			sb.WriteByte(c)
 			continue
 		}
+		if i+1 == len(body) {
+			// The callers find the closing quote first, so a body never
+			// ends in a lone backslash; fail cleanly if one ever does.
+			invalidEscape(body[i:])
+		}
 		esc := body[i+1]
-		if r, ok := yamlCharEscapes[esc]; ok {
+		if r, ok := yamlCharEscape(esc); ok {
 			sb.WriteRune(r)
 			i++
 			continue
 		}
-		if digits, ok := yamlCodePointEscapes[esc]; ok && i+2+digits <= len(body) {
-			v, err := strconv.ParseUint(body[i+2:i+2+digits], 16, 4*digits)
-			if err == nil && v <= utf8.MaxRune && utf8.ValidRune(rune(v)) {
-				sb.WriteRune(rune(v))
-				i += 1 + digits
-				continue
+		digits, ok := yamlCodePointEscapes[esc]
+		if !ok {
+			_, size := utf8.DecodeRuneInString(body[i+1:])
+			invalidEscape(body[i : i+1+size])
+		}
+		end := i + 2 + digits
+		r, ok := hexRune(body, i+2, end)
+		if ok && esc == 'u' && utf16.IsSurrogate(r) && strings.HasPrefix(body[end:], `\u`) {
+			if low, lowOK := hexRune(body, end+2, end+6); lowOK {
+				if pair := utf16.DecodeRune(r, low); pair != utf8.RuneError {
+					r, end = pair, end+6
+				}
 			}
 		}
-		sb.WriteByte(c) // not decodable: keep the backslash and what follows
+		if !ok || !utf8.ValidRune(r) {
+			// Show the escape: its letter and up to as many characters as it
+			// takes digits, stopping at white space or the next backslash.
+			end = i + 2
+			for n := 0; n < digits && end < len(body) && !strings.ContainsRune(" \t\\", rune(body[end])); n++ {
+				_, size := utf8.DecodeRuneInString(body[end:])
+				end += size
+			}
+			invalidEscape(body[i:end])
+		}
+		sb.WriteRune(r)
+		i = end - 1
 	}
 	return sb.String()
 }
 
-func decodeSingleQuoted(s string) string {
-	var sb strings.Builder
-	end := len(s) - 1
-	for i := 1; i < end; i++ {
-		c := s[i]
-		if c == '\'' && i+1 < end && s[i+1] == '\'' {
-			sb.WriteByte('\'')
-			i++
-			continue
-		}
-		sb.WriteByte(c)
+// hexRune reads the code point written in hex as body[from:to]; false when
+// body is too short, the digits are not hex or the value is above U+10FFFF.
+func hexRune(body string, from, to int) (rune, bool) {
+	if to > len(body) {
+		return 0, false
 	}
-	return sb.String()
+	v, err := strconv.ParseUint(body[from:to], 16, 32)
+	if err != nil || v > utf8.MaxRune {
+		return 0, false
+	}
+	return rune(v), true
+}
+
+// invalidEscape fails the decode for the escape esc, shown as written when
+// it is printable and quoted when it is not.
+func invalidEscape(esc string) {
+	if !utf8.ValidString(esc) || strings.IndexFunc(esc, func(r rune) bool { return !strconv.IsPrint(r) }) >= 0 {
+		esc = strconv.Quote(esc)
+	}
+	panic("yaml: invalid escape " + esc + " in double-quoted scalar")
 }

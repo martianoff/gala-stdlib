@@ -108,11 +108,15 @@ func (o OptionPtr[T]) GetOrElse(defaultValue *T) *T {
 	}
 //line std/option_ptr.gala:47
 	{
+//line std/option_ptr.gala:47
 		if o.p == nil {
+//line std/option_ptr.gala:47
 			return defaultValue
 		} else {
+//line std/option_ptr.gala:47
 			return &*o.p
 		}
+//line std/option_ptr.gala:47
 	}
 }
 
@@ -122,11 +126,15 @@ func (o OptionPtr[T]) GetOrElse(defaultValue *T) *T {
 func (o OptionPtr[T]) OrElse(alternative OptionPtr[T]) OptionPtr[T] {
 //line std/option_ptr.gala:50
 	{
+//line std/option_ptr.gala:50
 		if o.p == nil {
+//line std/option_ptr.gala:50
 			return alternative
 		} else {
+//line std/option_ptr.gala:50
 			return o
 		}
+//line std/option_ptr.gala:50
 	}
 }
 
@@ -148,11 +156,15 @@ func (o OptionPtr[T]) ForEach(f func(*T)) {
 func OptionPtr_Map[U any, T any](o OptionPtr[T], f func(*T) U) Option[U] {
 //line std/option_ptr.gala:61
 	{
+//line std/option_ptr.gala:61
 		if o.p == nil {
+//line std/option_ptr.gala:61
 			return None[U]{}.Apply()
 		} else {
+//line std/option_ptr.gala:61
 			return Some[U]{}.Apply(f(&*o.p))
 		}
+//line std/option_ptr.gala:61
 	}
 }
 
@@ -163,11 +175,15 @@ func OptionPtr_Map[U any, T any](o OptionPtr[T], f func(*T) U) Option[U] {
 func OptionPtr_FlatMap[U any, T any](o OptionPtr[T], f func(*T) OptionPtr[U]) OptionPtr[U] {
 //line std/option_ptr.gala:65
 	{
+//line std/option_ptr.gala:65
 		if o.p == nil {
+//line std/option_ptr.gala:65
 			return EmptyOptionPtr[U]()
 		} else {
+//line std/option_ptr.gala:65
 			return f(&*o.p)
 		}
+//line std/option_ptr.gala:65
 	}
 }
 
@@ -177,11 +193,15 @@ func OptionPtr_FlatMap[U any, T any](o OptionPtr[T], f func(*T) OptionPtr[U]) Op
 func OptionPtr_ToOption[T any](o OptionPtr[T]) Option[*T] {
 //line std/option_ptr.gala:68
 	{
+//line std/option_ptr.gala:68
 		if o.p == nil {
+//line std/option_ptr.gala:68
 			return None[*T]{}.Apply()
 		} else {
+//line std/option_ptr.gala:68
 			return Some[*T]{}.Apply(&*o.p)
 		}
+//line std/option_ptr.gala:68
 	}
 }
 
@@ -202,10 +222,14 @@ func (o OptionPtr[T]) MatchView() Option[*T] {
 func (o OptionPtr[T]) String() string {
 //line std/option_ptr.gala:77
 	{
+//line std/option_ptr.gala:77
 		if o.p == nil {
+//line std/option_ptr.gala:77
 			return "EmptyOptionPtr"
 		} else {
+//line std/option_ptr.gala:77
 			return FormatStruct("SomePtr", o.p)
 		}
+//line std/option_ptr.gala:77
 	}
 }

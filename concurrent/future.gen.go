@@ -183,19 +183,27 @@ func NewPromise[T any](ec go_interop.ExecutionContext) Promise[T] {
 func newPromiseWith[T any](ec go_interop.ExecutionContext, cancel Option[go_interop.CancelToken]) Promise[T] {
 //line concurrent/future.gala:85
 	var resolvedEc = func() go_interop.ExecutionContext {
+//line concurrent/future.gala:85
 		if ec == nil {
+//line concurrent/future.gala:85
 			return go_interop.GlobalEC()
 		} else {
+//line concurrent/future.gala:85
 			return ec
 		}
+//line concurrent/future.gala:85
 	}()
 //line concurrent/future.gala:86
 	var resolvedCancel = func() go_interop.CancelToken {
+//line concurrent/future.gala:86
 		if cancel.IsDefined() {
+//line concurrent/future.gala:86
 			return cancel.Get()
 		} else {
+//line concurrent/future.gala:86
 			return go_interop.NewCancelToken()
 		}
+//line concurrent/future.gala:86
 	}()
 //line concurrent/future.gala:87
 	var f = fut[T]{}.Apply(&FutureState[T]{result: Failure[T]{}.Apply(fmt.Errorf("future not completed")), done: go_interop.NewSignal(), once: go_interop.NewOnce(), mu: go_interop.NewRWMutex(), complete: false, ec: resolvedEc, cancel: resolvedCancel})
@@ -664,6 +672,7 @@ func (f Future[T]) OnSuccess(callback func(T)) {
 	Future_OnComplete[T](f, func(r Try[T]) {
 //line concurrent/future.gala:328
 		func() {
+//line concurrent/future.gala:328
 			_subj := r
 			{
 				_tmp_1 := _unapply_Success_3efd068b(_subj)
@@ -673,6 +682,7 @@ func (f Future[T]) OnSuccess(callback func(T)) {
 				_tmp_v := _tmp_3
 				if _tmp_2 {
 					v := _tmp_v
+//line concurrent/future.gala:329
 					callback(v)
 				} else {
 					_tmp_4 := _unapply_Failure_3efd068b(_subj)
@@ -698,6 +708,7 @@ func (f Future[T]) OnFailure(callback func(error)) {
 	Future_OnComplete[T](f, func(r Try[T]) {
 //line concurrent/future.gala:339
 		func() {
+//line concurrent/future.gala:339
 			_subj := r
 			{
 				_tmp_7 := _unapply_Success_3efd068b(_subj)
@@ -713,6 +724,7 @@ func (f Future[T]) OnFailure(callback func(error)) {
 					_tmp_e := _tmp_12
 					if _tmp_11 {
 						e := _tmp_e
+//line concurrent/future.gala:341
 						callback(e)
 					} else {
 						panic("gala: a std.Try matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
@@ -757,6 +769,7 @@ func runCallback[A any](ec go_interop.ExecutionContext, a A, callback func(A)) {
 func Promise_completeWith[T any](p Promise[T], next Try[Future[T]]) {
 //line concurrent/future.gala:363
 	func() {
+//line concurrent/future.gala:363
 		_subj := next
 		{
 			_tmp_13 := _unapply_Success_3efd068b(_subj)
@@ -766,6 +779,7 @@ func Promise_completeWith[T any](p Promise[T], next Try[Future[T]]) {
 			_tmp_stage := _tmp_15
 			if _tmp_14 {
 				stage := _tmp_stage
+//line concurrent/future.gala:364
 				Future_whenComplete[T](stage, func(r Try[T]) {
 //line concurrent/future.gala:364
 					Promise_Complete[T](p, r)
@@ -778,6 +792,7 @@ func Promise_completeWith[T any](p Promise[T], next Try[Future[T]]) {
 				_tmp_err := _tmp_18
 				if _tmp_17 {
 					err := _tmp_err
+//line concurrent/future.gala:365
 					p.Failure(err)
 				} else {
 					panic("gala: a std.Try matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
@@ -877,6 +892,7 @@ func (f Future[T]) RecoverWith(pf func(error) Future[T]) Future[T] {
 	return Future_derive[T, T](f, func(p Promise[T], r Try[T]) {
 //line concurrent/future.gala:419
 		func() {
+//line concurrent/future.gala:419
 			_subj := r
 			{
 				_tmp_19 := _unapply_Success_3efd068b(_subj)
@@ -886,6 +902,7 @@ func (f Future[T]) RecoverWith(pf func(error) Future[T]) Future[T] {
 				_tmp_v := _tmp_21
 				if _tmp_20 {
 					v := _tmp_v
+//line concurrent/future.gala:420
 					p.Success(v)
 				} else {
 					_tmp_22 := _unapply_Failure_3efd068b(_subj)
@@ -895,6 +912,7 @@ func (f Future[T]) RecoverWith(pf func(error) Future[T]) Future[T] {
 					_tmp_e := _tmp_24
 					if _tmp_23 {
 						e := _tmp_e
+//line concurrent/future.gala:421
 						Promise_completeWith[T](p, applyGuarded(e, pf))
 					} else {
 						panic("gala: a std.Try matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
@@ -928,6 +946,7 @@ func Future_TransformWith[U any, T any](f Future[T], s func(T) Future[U], fn fun
 	return Future_derive[U, T](f, func(p Promise[U], r Try[T]) {
 //line concurrent/future.gala:436
 		func() {
+//line concurrent/future.gala:436
 			_subj := r
 			{
 				_tmp_25 := _unapply_Success_3efd068b(_subj)
@@ -937,6 +956,7 @@ func Future_TransformWith[U any, T any](f Future[T], s func(T) Future[U], fn fun
 				_tmp_v := _tmp_27
 				if _tmp_26 {
 					v := _tmp_v
+//line concurrent/future.gala:437
 					Promise_completeWith[U](p, applyGuarded(v, s))
 				} else {
 					_tmp_28 := _unapply_Failure_3efd068b(_subj)
@@ -946,6 +966,7 @@ func Future_TransformWith[U any, T any](f Future[T], s func(T) Future[U], fn fun
 					_tmp_e := _tmp_30
 					if _tmp_29 {
 						e := _tmp_e
+//line concurrent/future.gala:438
 						Promise_completeWith[U](p, applyGuarded(e, fn))
 					} else {
 						panic("gala: a std.Try matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
@@ -1288,6 +1309,7 @@ func Sequence[T any](futures Array[Future[T]]) Future[Array[T]] {
 			if !failed {
 //line concurrent/future.gala:586
 				func() {
+//line concurrent/future.gala:586
 					_subj := r
 					{
 						_tmp_31 := _unapply_Success_3efd068b(_subj)
@@ -1524,6 +1546,7 @@ func (_ Succeeded[T]) IsSucceeded() bool {
 func (s Succeeded[T]) Unapply(f Future[T]) Option[T] {
 //line concurrent/future.gala:712
 	{
+//line concurrent/future.gala:712
 		_subj := Future_Await[T](f)
 		{
 			_tmp_37 := _unapply_Success_3efd068b(_subj)
@@ -1533,6 +1556,7 @@ func (s Succeeded[T]) Unapply(f Future[T]) Option[T] {
 			_tmp_v := _tmp_39
 			if _tmp_38 {
 				v := _tmp_v
+//line concurrent/future.gala:713
 				return Some[T]{}.Apply(v)
 			} else {
 				_tmp_40 := _unapply_Failure_3efd068b(_subj)
@@ -1540,12 +1564,14 @@ func (s Succeeded[T]) Unapply(f Future[T]) Option[T] {
 				_tmp_42 := _tmp_40.Value.Get()
 				_ = _tmp_42
 				if _tmp_41 {
+//line concurrent/future.gala:714
 					return None[T]{}.Apply()
 				} else {
 					panic("gala: a std.Try matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line concurrent/future.gala:715
 	}
 }
 
@@ -1585,6 +1611,7 @@ func (_ Failed[T]) IsFailed() bool {
 func (fa Failed[T]) Unapply(f Future[T]) Option[error] {
 //line concurrent/future.gala:729
 	{
+//line concurrent/future.gala:729
 		_subj := Future_Await[T](f)
 		{
 			_tmp_43 := _unapply_Success_3efd068b(_subj)
@@ -1592,6 +1619,7 @@ func (fa Failed[T]) Unapply(f Future[T]) Option[error] {
 			_tmp_45 := _tmp_43.Value.Get()
 			_ = _tmp_45
 			if _tmp_44 {
+//line concurrent/future.gala:730
 				return None[error]{}.Apply()
 			} else {
 				_tmp_46 := _unapply_Failure_3efd068b(_subj)
@@ -1601,12 +1629,14 @@ func (fa Failed[T]) Unapply(f Future[T]) Option[error] {
 				_tmp_e := _tmp_48
 				if _tmp_47 {
 					e := _tmp_e
+//line concurrent/future.gala:731
 					return Some[error]{}.Apply(e)
 				} else {
 					panic("gala: a std.Try matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line concurrent/future.gala:732
 	}
 }
 
@@ -1646,6 +1676,7 @@ func (_ AllSucceeded[T]) IsAllSucceeded() bool {
 func (a AllSucceeded[T]) Unapply(futures Array[Future[T]]) Option[Array[T]] {
 //line concurrent/future.gala:749
 	{
+//line concurrent/future.gala:749
 		_subj := Future_Await[Array[T]](Sequence[T](futures))
 		{
 			_tmp_49 := _unapply_Success_3efd068b(_subj)
@@ -1655,6 +1686,7 @@ func (a AllSucceeded[T]) Unapply(futures Array[Future[T]]) Option[Array[T]] {
 			_tmp_v := _tmp_51
 			if _tmp_50 {
 				v := _tmp_v
+//line concurrent/future.gala:750
 				return Some[Array[T]]{}.Apply(v)
 			} else {
 				_tmp_52 := _unapply_Failure_3efd068b(_subj)
@@ -1662,12 +1694,14 @@ func (a AllSucceeded[T]) Unapply(futures Array[Future[T]]) Option[Array[T]] {
 				_tmp_54 := _tmp_52.Value.Get()
 				_ = _tmp_54
 				if _tmp_53 {
+//line concurrent/future.gala:751
 					return None[Array[T]]{}.Apply()
 				} else {
 					panic("gala: a std.Try matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line concurrent/future.gala:752
 	}
 }
 
@@ -1707,6 +1741,7 @@ func (_ AnyFailed[T]) IsAnyFailed() bool {
 func (a AnyFailed[T]) Unapply(futures Array[Future[T]]) Option[error] {
 //line concurrent/future.gala:768
 	{
+//line concurrent/future.gala:768
 		_subj := Future_Await[Array[T]](Sequence[T](futures))
 		{
 			_tmp_55 := _unapply_Success_3efd068b(_subj)
@@ -1714,6 +1749,7 @@ func (a AnyFailed[T]) Unapply(futures Array[Future[T]]) Option[error] {
 			_tmp_57 := _tmp_55.Value.Get()
 			_ = _tmp_57
 			if _tmp_56 {
+//line concurrent/future.gala:769
 				return None[error]{}.Apply()
 			} else {
 				_tmp_58 := _unapply_Failure_3efd068b(_subj)
@@ -1723,12 +1759,14 @@ func (a AnyFailed[T]) Unapply(futures Array[Future[T]]) Option[error] {
 				_tmp_e := _tmp_60
 				if _tmp_59 {
 					e := _tmp_e
+//line concurrent/future.gala:770
 					return Some[error]{}.Apply(e)
 				} else {
 					panic("gala: a std.Try matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line concurrent/future.gala:771
 	}
 }
 func _unapply_Success_3efd068b[_T0 any](v Try[_T0]) Option[_T0] {

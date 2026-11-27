@@ -368,6 +368,7 @@ func Try_ToEither[T any](t Try[T]) Either[error, T] {
 func FromOption[T any](o Option[T]) Try[T] {
 //line std/try.gala:181
 	{
+//line std/try.gala:181
 		_subj := o
 		{
 			_tmp_1 := _unapply_Some_cb8598b3(_subj)
@@ -377,16 +378,19 @@ func FromOption[T any](o Option[T]) Try[T] {
 			_tmp_v := _tmp_3
 			if _tmp_2 {
 				v := _tmp_v
+//line std/try.gala:182
 				return Success[T]{}.Apply(v)
 			} else {
 				_tmp_4 := _unapply_None_cb8598b3(_subj)
 				if _tmp_4 {
+//line std/try.gala:183
 					return Failure[T]{}.Apply(NoSuchElementError{Message: NewImmutable("Option is None")})
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line std/try.gala:184
 	}
 }
 
@@ -397,6 +401,7 @@ func FromOption[T any](o Option[T]) Try[T] {
 func FromEitherError[T any](e Either[error, T]) Try[T] {
 //line std/try.gala:188
 	{
+//line std/try.gala:188
 		_subj := e
 		{
 			_tmp_5 := _unapply_Right_cb8598b3(_subj)
@@ -406,6 +411,7 @@ func FromEitherError[T any](e Either[error, T]) Try[T] {
 			_tmp_v := _tmp_7
 			if _tmp_6 {
 				v := _tmp_v
+//line std/try.gala:189
 				return Success[T]{}.Apply(v)
 			} else {
 				_tmp_8 := _unapply_Left_cb8598b3(_subj)
@@ -415,12 +421,14 @@ func FromEitherError[T any](e Either[error, T]) Try[T] {
 				_tmp_err := _tmp_10
 				if _tmp_9 {
 					err := _tmp_err
+//line std/try.gala:190
 					return Failure[T]{}.Apply(err)
 				} else {
 					panic("gala: a Either matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
 				}
 			}
 		}
+//line std/try.gala:191
 	}
 }
 

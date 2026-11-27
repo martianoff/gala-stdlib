@@ -1309,23 +1309,35 @@ func Array_ToList[T any](a *Array[T]) *List[T] {
 func lessToCompare[T any](less func(T, T) bool, x T, y T) int {
 //line collection_mutable/array.gala:694
 	{
+//line collection_mutable/array.gala:694
 		if less(x, y) {
+//line collection_mutable/array.gala:694
 			return (func() int {
+//line collection_mutable/array.gala:694
 				if less(y, x) {
+//line collection_mutable/array.gala:694
 					return 0
 				} else {
+//line collection_mutable/array.gala:694
 					return -1
 				}
+//line collection_mutable/array.gala:694
 			}())
 		} else {
+//line collection_mutable/array.gala:694
 			{
+//line collection_mutable/array.gala:694
 				if less(y, x) {
+//line collection_mutable/array.gala:694
 					return 1
 				} else {
+//line collection_mutable/array.gala:694
 					return 0
 				}
+//line collection_mutable/array.gala:694
 			}
 		}
+//line collection_mutable/array.gala:694
 	}
 }
 

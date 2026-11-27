@@ -112,11 +112,15 @@ func EventBus_DrainAll[T any](b EventBus[T]) Array[T] {
 	var out = b.state.Get().events
 //line concurrent/event_bus.gala:93
 	var initialCap = func() int {
+//line concurrent/event_bus.gala:93
 		if b.state.Get().capacity > 0 {
+//line concurrent/event_bus.gala:93
 			return b.state.Get().capacity
 		} else {
+//line concurrent/event_bus.gala:93
 			return 256
 		}
+//line concurrent/event_bus.gala:93
 	}()
 //line concurrent/event_bus.gala:94
 	b.state.Get().events = go_interop.SliceWithCapacity[T](initialCap)

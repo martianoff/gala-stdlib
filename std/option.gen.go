@@ -12,10 +12,15 @@ import _ "go.gala.fyi/stdlib/go_builtins"
 func isDefined(opt any) bool {
 //line std/option.gala:8
 	{
+//line std/option.gala:8
 		if opt == nil {
+//line std/option.gala:8
 			return false
 		} else {
-			return func(_subj any) bool {
+//line std/option.gala:8
+			{
+//line std/option.gala:8
+				_subj := opt
 				var _tmp_6 bool
 				var _tmp_7 Option[any]
 				_tmp_3 := 0
@@ -36,19 +41,24 @@ func isDefined(opt any) bool {
 					_tmp_b, _tmp_1 := _tmp_6, _tmp_3 == 1
 					if _tmp_1 {
 						b := _tmp_b
+//line std/option.gala:9
 						return b
 					} else {
 						_tmp_oi, _tmp_2 := _tmp_7, _tmp_3 == 2
 						if _tmp_2 {
 							oi := _tmp_oi
+//line std/option.gala:10
 							return oi.isSome()
 						} else {
+//line std/option.gala:11
 							return true
 						}
 					}
 				}
-			}(opt)
+//line std/option.gala:12
+			}
 		}
+//line std/option.gala:12
 	}
 }
 
@@ -57,7 +67,9 @@ func isDefined(opt any) bool {
 // getSomeValue returns the option's value if it is an Option, otherwise returns the value itself.
 func getSomeValue(opt any) any {
 //line std/option.gala:15
-	return func(_subj any) any {
+	{
+//line std/option.gala:15
+		_subj := opt
 		var _tmp_12 Option[any]
 		_tmp_9 := 0
 		switch _tmp_10 := any(_subj).(type) {
@@ -73,12 +85,15 @@ func getSomeValue(opt any) any {
 			_tmp_oi, _tmp_8 := _tmp_12, _tmp_9 == 1
 			if _tmp_8 {
 				oi := _tmp_oi
+//line std/option.gala:16
 				return oi.Value.Get()
 			} else {
+//line std/option.gala:17
 				return opt
 			}
 		}
-	}(opt)
+//line std/option.gala:18
+	}
 }
 
 //line std/option.gala:18
@@ -189,11 +204,15 @@ func NewOption[T any]() Option[T] {
 func (o Option[T]) Hash() uint32 {
 //line std/option.gala:30
 	{
+//line std/option.gala:30
 		if o.isSome() {
+//line std/option.gala:30
 			return HashCombine(1, HashValue(o.Value.Get()))
 		} else {
+//line std/option.gala:30
 			return 0
 		}
+//line std/option.gala:30
 	}
 }
 
@@ -228,7 +247,7 @@ func (o Option[T]) Get() T {
 
 //line std/option.gala:45
 
-// GetOrElse returns the option's value if the option is Some, otherwise returns the result of evaluating defaultValue.
+// GetOrElse returns the option's value if the option is Some, otherwise returns defaultValue. The argument is evaluated before the call either way.
 // defaultValue: the default value to return if the option is empty.
 func (o Option[T]) GetOrElse(defaultValue T) T {
 //line std/option.gala:49
@@ -361,11 +380,15 @@ func (o Option[T]) ForAll(p func(T) bool) bool {
 func When[T any](condition bool, value T) Option[T] {
 //line std/option.gala:127
 	{
+//line std/option.gala:127
 		if condition {
+//line std/option.gala:127
 			return Some[T]{}.Apply(value)
 		} else {
+//line std/option.gala:127
 			return None[T]{}.Apply()
 		}
+//line std/option.gala:127
 	}
 }
 
@@ -375,10 +398,14 @@ func When[T any](condition bool, value T) Option[T] {
 func Unless[T any](condition bool, value T) Option[T] {
 //line std/option.gala:130
 	{
+//line std/option.gala:130
 		if !condition {
+//line std/option.gala:130
 			return Some[T]{}.Apply(value)
 		} else {
+//line std/option.gala:130
 			return None[T]{}.Apply()
 		}
+//line std/option.gala:130
 	}
 }

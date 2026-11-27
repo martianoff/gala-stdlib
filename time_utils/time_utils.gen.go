@@ -147,11 +147,15 @@ func (d Duration) Multiply(factor int64) Duration {
 func (d Duration) Divide(divisor int64) Duration {
 //line time_utils/time_utils.gala:65
 	{
+//line time_utils/time_utils.gala:65
 		if divisor == 0 {
+//line time_utils/time_utils.gala:65
 			return d
 		} else {
+//line time_utils/time_utils.gala:65
 			return Duration{nanos: NewImmutable(d.nanos.Get() / divisor)}
 		}
+//line time_utils/time_utils.gala:65
 	}
 }
 
@@ -161,11 +165,15 @@ func (d Duration) Divide(divisor int64) Duration {
 func (d Duration) Abs() Duration {
 //line time_utils/time_utils.gala:69
 	{
+//line time_utils/time_utils.gala:69
 		if d.nanos.Get() < 0 {
+//line time_utils/time_utils.gala:69
 			return Duration{nanos: NewImmutable(-d.nanos.Get())}
 		} else {
+//line time_utils/time_utils.gala:69
 			return d
 		}
+//line time_utils/time_utils.gala:69
 	}
 }
 
@@ -463,11 +471,15 @@ func (i Instant) Compare(other Instant) int {
 func (i Instant) Min(other Instant) Instant {
 //line time_utils/time_utils.gala:198
 	{
+//line time_utils/time_utils.gala:198
 		if i.nanos.Get() < other.nanos.Get() {
+//line time_utils/time_utils.gala:198
 			return i
 		} else {
+//line time_utils/time_utils.gala:198
 			return other
 		}
+//line time_utils/time_utils.gala:198
 	}
 }
 
@@ -477,11 +489,15 @@ func (i Instant) Min(other Instant) Instant {
 func (i Instant) Max(other Instant) Instant {
 //line time_utils/time_utils.gala:201
 	{
+//line time_utils/time_utils.gala:201
 		if i.nanos.Get() > other.nanos.Get() {
+//line time_utils/time_utils.gala:201
 			return i
 		} else {
+//line time_utils/time_utils.gala:201
 			return other
 		}
+//line time_utils/time_utils.gala:201
 	}
 }
 

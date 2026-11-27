@@ -103,11 +103,15 @@ func NewEitherRight[A any, B any](rightValue B) Either[A, B] {
 func (e Either[A, B]) Hash() uint32 {
 //line std/either.gala:16
 	{
+//line std/either.gala:16
 		if e.isLeft() {
+//line std/either.gala:16
 			return HashCombine(1, HashValue(e.LeftValue.Get()))
 		} else {
+//line std/either.gala:16
 			return HashCombine(2, HashValue(e.RightValue.Get()))
 		}
+//line std/either.gala:16
 	}
 }
 
@@ -132,7 +136,9 @@ func (e Either[A, B]) IsRight() bool {
 // isLeft returns true if this is a Left, false otherwise.
 func isLeft(e any) bool {
 //line std/either.gala:25
-	return func(_subj any) bool {
+	{
+//line std/either.gala:25
+		_subj := e
 		var _tmp_5 Either[any, any]
 		_tmp_2 := 0
 		switch _tmp_3 := any(_subj).(type) {
@@ -148,12 +154,15 @@ func isLeft(e any) bool {
 			_tmp_ei, _tmp_1 := _tmp_5, _tmp_2 == 1
 			if _tmp_1 {
 				ei := _tmp_ei
+//line std/either.gala:26
 				return ei.isLeft()
 			} else {
+//line std/either.gala:27
 				return false
 			}
 		}
-	}(e)
+//line std/either.gala:28
+	}
 }
 
 //line std/either.gala:29
@@ -161,7 +170,9 @@ func isLeft(e any) bool {
 // isRight returns true if this is a Right, false otherwise.
 func isRight(e any) bool {
 //line std/either.gala:31
-	return func(_subj any) bool {
+	{
+//line std/either.gala:31
+		_subj := e
 		var _tmp_10 Either[any, any]
 		_tmp_7 := 0
 		switch _tmp_8 := any(_subj).(type) {
@@ -177,12 +188,15 @@ func isRight(e any) bool {
 			_tmp_ei, _tmp_6 := _tmp_10, _tmp_7 == 1
 			if _tmp_6 {
 				ei := _tmp_ei
+//line std/either.gala:32
 				return ei.isRight()
 			} else {
+//line std/either.gala:33
 				return false
 			}
 		}
-	}(e)
+//line std/either.gala:34
+	}
 }
 
 //line std/either.gala:35
@@ -190,7 +204,9 @@ func isRight(e any) bool {
 // getLeftValue returns the left value if this is a Left, otherwise it returns nil.
 func getLeftValue(e any) any {
 //line std/either.gala:37
-	return func(_subj any) any {
+	{
+//line std/either.gala:37
+		_subj := e
 		{
 			_tmp_ei, _tmp_11 := As[Either[any, any]](_subj)
 			var _tmp_12 bool
@@ -200,12 +216,15 @@ func getLeftValue(e any) any {
 			}
 			if _tmp_12 {
 				ei := _tmp_ei
+//line std/either.gala:38
 				return ei.LeftValue.Get()
 			} else {
+//line std/either.gala:39
 				return nil
 			}
 		}
-	}(e)
+//line std/either.gala:40
+	}
 }
 
 //line std/either.gala:41
@@ -213,7 +232,9 @@ func getLeftValue(e any) any {
 // getRightValue returns the right value if this is a Right, otherwise it returns nil.
 func getRightValue(e any) any {
 //line std/either.gala:43
-	return func(_subj any) any {
+	{
+//line std/either.gala:43
+		_subj := e
 		{
 			_tmp_ei, _tmp_13 := As[Either[any, any]](_subj)
 			var _tmp_14 bool
@@ -223,12 +244,15 @@ func getRightValue(e any) any {
 			}
 			if _tmp_14 {
 				ei := _tmp_ei
+//line std/either.gala:44
 				return ei.RightValue.Get()
 			} else {
+//line std/either.gala:45
 				return nil
 			}
 		}
-	}(e)
+//line std/either.gala:46
+	}
 }
 
 //line std/either.gala:47

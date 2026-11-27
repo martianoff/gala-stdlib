@@ -178,5 +178,5 @@ func (p Process) KillAfter(d Duration) KillTimer {
 //line subprocess/async.gala:118
 	go_interop.Spawn(watch)
 //line subprocess/async.gala:119
-	return KillTimer{signal: NewImmutable(signal)}
+	return KillTimer{signal: NewImmutable[go_interop.Signal](signal)}
 }

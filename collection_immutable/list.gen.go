@@ -653,6 +653,7 @@ func List_Collect[U any, T any](l List[T], pf func(T) Option[U]) List[U] {
 	var tail = *l.tail.Get()
 //line collection_immutable/list.gala:368
 	{
+//line collection_immutable/list.gala:368
 		_subj := pf(l.head.Get())
 		{
 			_tmp_1 := _unapply_Some_0c4cbba6(_subj)
@@ -662,16 +663,19 @@ func List_Collect[U any, T any](l List[T], pf func(T) Option[U]) List[U] {
 			_tmp_v := _tmp_3
 			if _tmp_2 {
 				v := _tmp_v
+//line collection_immutable/list.gala:369
 				return consList[U](v, List_Collect[U, T](tail, pf))
 			} else {
 				_tmp_4 := _unapply_None_0c4cbba6(_subj)
 				if _tmp_4 {
+//line collection_immutable/list.gala:370
 					return List_Collect[U, T](tail, pf)
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line collection_immutable/list.gala:371
 	}
 }
 
@@ -980,11 +984,15 @@ func (l List[T]) SplitAt(n int) Tuple[List[T], List[T]] {
 func (l List[T]) Slice(start int, end int) List[T] {
 //line collection_immutable/list.gala:554
 	var from = func() int {
+//line collection_immutable/list.gala:554
 		if start < 0 {
+//line collection_immutable/list.gala:554
 			return 0
 		} else {
+//line collection_immutable/list.gala:554
 			return start
 		}
+//line collection_immutable/list.gala:554
 	}()
 //line collection_immutable/list.gala:555
 	return l.Drop(from).Take(end - from)
@@ -1024,6 +1032,7 @@ func List_PartitionMap[A any, B any, T any](l List[T], f func(T) Either[A, B]) T
 	for current.length.Get() > 0 {
 //line collection_immutable/list.gala:579
 		func() {
+//line collection_immutable/list.gala:579
 			_subj := f(current.head.Get())
 			{
 				_tmp_5 := _unapply_Left_0c4cbba6(_subj)

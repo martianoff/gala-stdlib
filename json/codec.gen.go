@@ -203,11 +203,15 @@ func (e *JsonEncoderImpl) writeFloat(v float64, bitSize int) {
 func formatJsonFloat(v float64, bitSize int) string {
 //line json/codec.gala:109
 	{
+//line json/codec.gala:109
 		if useExponent(math.Abs(v), bitSize) {
+//line json/codec.gala:109
 			return strings.Replace(strconv.FormatFloat(v, 'e', -1, bitSize), "e-0", "e-", 1)
 		} else {
+//line json/codec.gala:110
 			return strconv.FormatFloat(v, 'f', -1, bitSize)
 		}
+//line json/codec.gala:110
 	}
 }
 
@@ -219,17 +223,25 @@ func formatJsonFloat(v float64, bitSize int) string {
 func useExponent(abs float64, bitSize int) bool {
 //line json/codec.gala:116
 	{
+//line json/codec.gala:116
 		if abs == 0 {
+//line json/codec.gala:116
 			return false
 		} else {
+//line json/codec.gala:117
 			{
+//line json/codec.gala:117
 				if bitSize == 32 {
+//line json/codec.gala:117
 					return float32(abs) < 1e-6 || float32(abs) >= 1e21
 				} else {
+//line json/codec.gala:118
 					return abs < 1e-6 || abs >= 1e21
 				}
+//line json/codec.gala:118
 			}
 		}
+//line json/codec.gala:118
 	}
 }
 
@@ -242,11 +254,15 @@ func (e *JsonEncoderImpl) WriteBool(v bool) {
 	e.writeCommaIfNeeded()
 //line json/codec.gala:122
 	e.buf.WriteString(func() string {
+//line json/codec.gala:122
 		if v {
+//line json/codec.gala:122
 			return "true"
 		} else {
+//line json/codec.gala:122
 			return "false"
 		}
+//line json/codec.gala:122
 	}())
 //line json/codec.gala:123
 	e.needsComma = true
@@ -352,6 +368,7 @@ func (e *JsonEncoderImpl) writeEscapedJsonString(s string) {
 func (e *JsonEncoderImpl) writeEscape(c byte) {
 //line json/codec.gala:184
 	func() {
+//line json/codec.gala:184
 		_subj := c
 		if _subj == '"' {
 //line json/codec.gala:185
@@ -417,56 +434,75 @@ func PrettyIndent(compact string, indent string) Try[string] {
 // surfaced by panicking out to the surrounding Try block (callers wrap the
 // Decode invocation in Try(() => { ... })).
 type JsonDecoderImpl struct {
-	data          []byte
-	pos           int
-	stack         []byte
+	data  []byte
+	pos   int
+	stack []byte
+	// firstConsumed records, per open container, whether ReadKey has read
+	// a key in it yet, so it is only meaningful for objects. It has an
+	// entry per container to stay in step with stack; arrays check their
+	// separators with elemStart instead.
 	firstConsumed []bool
+	// elemStart is the position at which an array element's separator was
+	// last settled: the first byte that is not whitespace after a
+	// container's opening byte or after a ','. A separator check there
+	// repeats the one for the same element (a read after an IsNull probe)
+	// and needs no ','. A check anywhere else is a new element. That holds
+	// because pos never moves backwards and every value, nested containers
+	// included, is at least one byte, so a decode path that rewinds pos
+	// must reset elemStart as well.
+	elemStart     int
 	pendingKey    string
 	hasPendingKey bool
 }
 
 func (s JsonDecoderImpl) Copy() JsonDecoderImpl {
-	return JsonDecoderImpl{data: Copy(s.data), pos: s.pos, stack: Copy(s.stack), firstConsumed: Copy(s.firstConsumed), pendingKey: s.pendingKey, hasPendingKey: s.hasPendingKey}
+	return JsonDecoderImpl{data: Copy(s.data), pos: s.pos, stack: Copy(s.stack), firstConsumed: Copy(s.firstConsumed), elemStart: s.elemStart, pendingKey: s.pendingKey, hasPendingKey: s.hasPendingKey}
 }
 func (s JsonDecoderImpl) Equal(other JsonDecoderImpl) bool {
-	return Equal(s.data, other.data) && s.pos == other.pos && Equal(s.stack, other.stack) && Equal(s.firstConsumed, other.firstConsumed) && s.pendingKey == other.pendingKey && s.hasPendingKey == other.hasPendingKey
+	return Equal(s.data, other.data) && s.pos == other.pos && Equal(s.stack, other.stack) && Equal(s.firstConsumed, other.firstConsumed) && s.elemStart == other.elemStart && s.pendingKey == other.pendingKey && s.hasPendingKey == other.hasPendingKey
 }
 
-//line json/codec.gala:219
+//line json/codec.gala:232
 func NewJsonDecoder(s string) *JsonDecoderImpl {
-//line json/codec.gala:219
+//line json/codec.gala:232
 	return &JsonDecoderImpl{data: toBytes(s), pos: 0}
 }
 
-//line json/codec.gala:221
+//line json/codec.gala:234
 func (d *JsonDecoderImpl) StartObject() {
 	if d == nil {
 		panic("JsonDecoderImpl.StartObject: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:226
+//line json/codec.gala:237
 	d.consumeElemComma()
-//line json/codec.gala:227
+//line json/codec.gala:238
 	d.openContainer('{', 'o')
 }
 
-//line json/codec.gala:229
+//line json/codec.gala:240
 
 // openContainer steps over the opening byte of an object or array that the
-// caller decodes, and records it as kind ('o' or 'a') on the stack.
+// caller decodes, and records it as kind ('o' or 'a') on the stack. It
+// settles elemStart at the first byte inside that is not whitespace, so the
+// first element needs no ',' (see elemStart).
 func (d *JsonDecoderImpl) openContainer(open byte, kind byte) {
-//line json/codec.gala:233
+//line json/codec.gala:246
 	d.skipWs()
-//line json/codec.gala:234
+//line json/codec.gala:247
 	d.checkDepth(len(d.stack) + 1)
-//line json/codec.gala:235
+//line json/codec.gala:248
 	d.expectByte(open)
-//line json/codec.gala:236
+//line json/codec.gala:249
+	d.skipWs()
+//line json/codec.gala:250
+	d.elemStart = d.pos
+//line json/codec.gala:251
 	d.stack = go_interop.SliceAppend(d.stack, kind)
-//line json/codec.gala:237
+//line json/codec.gala:252
 	d.firstConsumed = go_interop.SliceAppend(d.firstConsumed, false)
 }
 
-//line json/codec.gala:239
+//line json/codec.gala:254
 
 // maxJsonDepth is the deepest container nesting the decoder reads or skips,
 // the limit encoding/json has too. Deeper input is a decode error rather
@@ -474,151 +510,147 @@ func (d *JsonDecoderImpl) openContainer(open byte, kind byte) {
 // decode.
 var maxJsonDepth = NewImmutable(10000)
 
-//line json/codec.gala:245
+//line json/codec.gala:260
 
 // checkDepth fails the decode when a container at pos would sit depth
 // containers deep in the document.
 func (d *JsonDecoderImpl) checkDepth(depth int) {
-//line json/codec.gala:249
+//line json/codec.gala:264
 	if depth > maxJsonDepth.Get() {
-//line json/codec.gala:250
+//line json/codec.gala:265
 		panic(fmt.Sprintf("json at pos %d: exceeded max depth %d", d.pos, maxJsonDepth.Get()))
 	}
 }
 
-//line json/codec.gala:254
+//line json/codec.gala:269
 func (d *JsonDecoderImpl) EndObject() {
 	if d == nil {
 		panic("JsonDecoderImpl.EndObject: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:255
+//line json/codec.gala:270
 	d.expectByte('}')
-//line json/codec.gala:256
+//line json/codec.gala:271
 	d.stack = TruncateBytes(d.stack, len(d.stack)-1)
-//line json/codec.gala:257
+//line json/codec.gala:272
 	d.firstConsumed = TruncateBools(d.firstConsumed, len(d.firstConsumed)-1)
 }
 
-//line json/codec.gala:260
+//line json/codec.gala:275
 func (d *JsonDecoderImpl) StartArray() {
 	if d == nil {
 		panic("JsonDecoderImpl.StartArray: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:263
+//line json/codec.gala:277
 	d.consumeElemComma()
-//line json/codec.gala:264
+//line json/codec.gala:278
 	d.openContainer('[', 'a')
 }
 
-//line json/codec.gala:267
+//line json/codec.gala:281
 func (d *JsonDecoderImpl) EndArray() {
 	if d == nil {
 		panic("JsonDecoderImpl.EndArray: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:268
+//line json/codec.gala:282
 	d.expectByte(']')
-//line json/codec.gala:269
+//line json/codec.gala:283
 	d.stack = TruncateBytes(d.stack, len(d.stack)-1)
-//line json/codec.gala:270
+//line json/codec.gala:284
 	d.firstConsumed = TruncateBools(d.firstConsumed, len(d.firstConsumed)-1)
 }
 
-//line json/codec.gala:273
+//line json/codec.gala:287
 func (d *JsonDecoderImpl) HasMoreFields() bool {
 	if d == nil {
 		panic("JsonDecoderImpl.HasMoreFields: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:274
+//line json/codec.gala:288
 	d.skipWs()
-//line json/codec.gala:275
+//line json/codec.gala:289
 	if d.pos >= len(d.data) {
-//line json/codec.gala:275
+//line json/codec.gala:289
 		return false
 	}
-//line json/codec.gala:276
+//line json/codec.gala:290
 	return d.data[d.pos] != '}'
 }
 
-//line json/codec.gala:279
+//line json/codec.gala:293
 func (d *JsonDecoderImpl) HasMoreElements() bool {
 	if d == nil {
 		panic("JsonDecoderImpl.HasMoreElements: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:280
+//line json/codec.gala:294
 	d.skipWs()
-//line json/codec.gala:281
+//line json/codec.gala:295
 	if d.pos >= len(d.data) {
-//line json/codec.gala:281
+//line json/codec.gala:295
 		return false
 	}
-//line json/codec.gala:282
+//line json/codec.gala:296
 	return d.data[d.pos] != ']'
 }
 
-//line json/codec.gala:285
+//line json/codec.gala:298
+
+// ReadKey reads the next member's key and the ':' after it. Every member
+// after the first must follow a ',' separator.
 func (d *JsonDecoderImpl) ReadKey() string {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadKey: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:286
-	d.skipWs()
-//line json/codec.gala:287
-	var depth = len(d.firstConsumed) - 1
-//line json/codec.gala:288
-	if depth >= 0 && d.firstConsumed[depth] {
-//line json/codec.gala:289
-		if d.pos < len(d.data) && d.data[d.pos] == ',' {
-//line json/codec.gala:290
-			d.pos = d.pos + 1
-//line json/codec.gala:291
-			d.skipWs()
-		}
-	}
-//line json/codec.gala:294
+//line json/codec.gala:302
+	var depth = len(d.stack) - 1
+//line json/codec.gala:303
 	if depth >= 0 {
-//line json/codec.gala:294
+//line json/codec.gala:304
+		if d.firstConsumed[depth] {
+//line json/codec.gala:305
+			d.expectSeparator('}')
+		}
+//line json/codec.gala:307
 		d.firstConsumed[depth] = true
 	}
-//line json/codec.gala:296
+//line json/codec.gala:310
 	var key = d.readJsonString()
-//line json/codec.gala:297
+//line json/codec.gala:311
 	d.expectByte(':')
-//line json/codec.gala:298
+//line json/codec.gala:312
 	return key
 }
 
-//line json/codec.gala:301
+//line json/codec.gala:315
 func (d *JsonDecoderImpl) ReadString() string {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadString: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:302
+//line json/codec.gala:316
 	d.consumeElemComma()
-//line json/codec.gala:303
+//line json/codec.gala:317
 	d.skipWs()
-//line json/codec.gala:304
+//line json/codec.gala:318
 	return d.readJsonString()
 }
 
-//line json/codec.gala:307
+//line json/codec.gala:321
 func (d *JsonDecoderImpl) ReadInt() int {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadInt: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:307
+//line json/codec.gala:321
 	return int(d.ReadIntN(0))
 }
 
-//line json/codec.gala:309
+//line json/codec.gala:323
 func (d *JsonDecoderImpl) ReadInt64() int64 {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadInt64: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:309
+//line json/codec.gala:323
 	return d.ReadIntN(64)
 }
 
-//line json/codec.gala:310
+//line json/codec.gala:324
 
 // ReadIntN reads a signed integer that must fit in bitSize bits (0 is the
 // platform int size). A value outside the range is a decode error, never a
@@ -627,20 +659,20 @@ func (d *JsonDecoderImpl) ReadIntN(bitSize int) int64 {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadIntN: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:315
+//line json/codec.gala:329
 	var s = d.numberToken()
-//line json/codec.gala:316
+//line json/codec.gala:330
 	var v, err = strconv.ParseInt(s, 10, bitSize)
-//line json/codec.gala:317
+//line json/codec.gala:331
 	if err != nil {
-//line json/codec.gala:318
+//line json/codec.gala:332
 		panic(fmt.Sprintf("json at pos %d: invalid %s %q", EvalOperand(d.pos), intKindName("int", bitSize), s))
 	}
-//line json/codec.gala:320
+//line json/codec.gala:334
 	return v
 }
 
-//line json/codec.gala:322
+//line json/codec.gala:336
 
 // ReadUintN reads an unsigned integer that must fit in bitSize bits (0 is
 // the platform uint size). Negative and out-of-range values are errors.
@@ -648,20 +680,20 @@ func (d *JsonDecoderImpl) ReadUintN(bitSize int) uint64 {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadUintN: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:326
+//line json/codec.gala:340
 	var s = d.numberToken()
-//line json/codec.gala:327
+//line json/codec.gala:341
 	var v, err = strconv.ParseUint(s, 10, bitSize)
-//line json/codec.gala:328
+//line json/codec.gala:342
 	if err != nil {
-//line json/codec.gala:329
+//line json/codec.gala:343
 		panic(fmt.Sprintf("json at pos %d: invalid %s %q", EvalOperand(d.pos), intKindName("uint", bitSize), s))
 	}
-//line json/codec.gala:331
+//line json/codec.gala:345
 	return v
 }
 
-//line json/codec.gala:333
+//line json/codec.gala:347
 
 // ReadFloat32 reads a float that fits a finite float32; a literal that
 // overflows it is an error rather than a silent infinity.
@@ -669,109 +701,109 @@ func (d *JsonDecoderImpl) ReadFloat32() float32 {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadFloat32: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:337
+//line json/codec.gala:351
 	var s = d.numberToken()
-//line json/codec.gala:338
+//line json/codec.gala:352
 	var v, err = strconv.ParseFloat(s, 32)
-//line json/codec.gala:339
+//line json/codec.gala:353
 	if err != nil {
-//line json/codec.gala:340
+//line json/codec.gala:354
 		panic(fmt.Sprintf("json at pos %d: invalid float32 %q", d.pos, s))
 	}
-//line json/codec.gala:342
+//line json/codec.gala:356
 	return float32(v)
 }
 
-//line json/codec.gala:345
+//line json/codec.gala:359
 func (d *JsonDecoderImpl) ReadFloat64() float64 {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadFloat64: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:346
+//line json/codec.gala:360
 	var s = d.numberToken()
-//line json/codec.gala:347
+//line json/codec.gala:361
 	var v, err = strconv.ParseFloat(s, 64)
-//line json/codec.gala:348
+//line json/codec.gala:362
 	if err != nil {
-//line json/codec.gala:349
+//line json/codec.gala:363
 		panic(fmt.Sprintf("json at pos %d: invalid float %q", d.pos, s))
 	}
-//line json/codec.gala:351
+//line json/codec.gala:365
 	return v
 }
 
-//line json/codec.gala:354
+//line json/codec.gala:368
 func (d *JsonDecoderImpl) ReadBool() bool {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadBool: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:355
+//line json/codec.gala:369
 	d.consumeElemComma()
-//line json/codec.gala:356
+//line json/codec.gala:370
 	d.skipWs()
-//line json/codec.gala:357
+//line json/codec.gala:371
 	if d.pos+4 <= len(d.data) && BytesToString(d.data, d.pos, d.pos+4) == "true" {
-//line json/codec.gala:358
+//line json/codec.gala:372
 		d.pos = d.pos + 4
-//line json/codec.gala:359
+//line json/codec.gala:373
 		return true
 	}
-//line json/codec.gala:361
+//line json/codec.gala:375
 	if d.pos+5 <= len(d.data) && BytesToString(d.data, d.pos, d.pos+5) == "false" {
-//line json/codec.gala:362
+//line json/codec.gala:376
 		d.pos = d.pos + 5
-//line json/codec.gala:363
+//line json/codec.gala:377
 		return false
 	}
-//line json/codec.gala:365
+//line json/codec.gala:379
 	panic(fmt.Sprintf("json at pos %d: expected boolean", d.pos))
 }
 
-//line json/codec.gala:368
+//line json/codec.gala:382
 func (d *JsonDecoderImpl) ReadRune() rune {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadRune: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:369
+//line json/codec.gala:383
 	var s = d.ReadString()
-//line json/codec.gala:370
+//line json/codec.gala:384
 	var rs = go_interop.ToRunes(s)
-//line json/codec.gala:371
+//line json/codec.gala:385
 	if len(rs) == 0 {
-//line json/codec.gala:372
+//line json/codec.gala:386
 		return rune(0)
 	}
-//line json/codec.gala:374
+//line json/codec.gala:388
 	return rs[0]
 }
 
-//line json/codec.gala:377
+//line json/codec.gala:391
 func (d *JsonDecoderImpl) IsNull() bool {
 	if d == nil {
 		panic("JsonDecoderImpl.IsNull: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:383
+//line json/codec.gala:397
 	d.consumeElemComma()
-//line json/codec.gala:384
+//line json/codec.gala:398
 	d.skipWs()
-//line json/codec.gala:385
+//line json/codec.gala:399
 	return d.pos+4 <= len(d.data) && BytesToString(d.data, d.pos, d.pos+4) == "null"
 }
 
-//line json/codec.gala:388
+//line json/codec.gala:402
 func (d *JsonDecoderImpl) ReadNull() {
 	if d == nil {
 		panic("JsonDecoderImpl.ReadNull: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:389
+//line json/codec.gala:403
 	d.consumeElemComma()
-//line json/codec.gala:390
+//line json/codec.gala:404
 	d.skipWs()
-//line json/codec.gala:391
+//line json/codec.gala:405
 	d.expectLiteral("null")
 }
 
-//line json/codec.gala:393
+//line json/codec.gala:407
 
 // Skip steps over the next value and checks all of it, as encoding/json
 // does: a malformed number, string or structure anywhere inside it is a
@@ -780,13 +812,13 @@ func (d *JsonDecoderImpl) Skip() {
 	if d == nil {
 		panic("JsonDecoderImpl.Skip: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:398
+//line json/codec.gala:412
 	d.consumeElemComma()
-//line json/codec.gala:399
+//line json/codec.gala:413
 	d.skipValue(len(d.stack))
 }
 
-//line json/codec.gala:401
+//line json/codec.gala:415
 
 // End checks that only whitespace follows the decoded value: a document is
 // one value, so `42 43` or `[1]]` is malformed rather than a prefix to keep.
@@ -794,168 +826,184 @@ func (d *JsonDecoderImpl) End() {
 	if d == nil {
 		panic("JsonDecoderImpl.End: receiver d is a Ptr[json.JsonDecoderImpl], but the caller passed nil")
 	}
-//line json/codec.gala:405
+//line json/codec.gala:419
 	d.skipWs()
-//line json/codec.gala:406
+//line json/codec.gala:420
 	if d.pos < len(d.data) {
-//line json/codec.gala:407
+//line json/codec.gala:421
 		panic(fmt.Sprintf("json at pos %d: unexpected content after the document", d.pos))
 	}
 }
 
-//line json/codec.gala:413
+//line json/codec.gala:427
 func (d *JsonDecoderImpl) skipWs() {
-//line json/codec.gala:414
+//line json/codec.gala:428
 	for d.pos < len(d.data) {
-//line json/codec.gala:415
+//line json/codec.gala:429
 		var c = d.data[d.pos]
-//line json/codec.gala:416
+//line json/codec.gala:430
 		if c == ' ' || c == '\t' || c == '\n' || c == '\r' {
-//line json/codec.gala:417
+//line json/codec.gala:431
 			d.pos = d.pos + 1
 		} else {
-//line json/codec.gala:419
+//line json/codec.gala:433
 			return
 		}
 	}
 }
 
-//line json/codec.gala:424
+//line json/codec.gala:437
+
+// consumeElemComma steps over the ',' before an array element; every element
+// after the first must have one. A read may follow IsNull for the same
+// element, so a second call at that element's start does nothing.
 func (d *JsonDecoderImpl) consumeElemComma() {
-//line json/codec.gala:425
-	var depth = len(d.firstConsumed) - 1
-//line json/codec.gala:426
-	if depth >= 0 && len(d.stack) > 0 && d.stack[depth] == 'a' && d.firstConsumed[depth] {
-//line json/codec.gala:427
+//line json/codec.gala:442
+	var depth = len(d.stack) - 1
+//line json/codec.gala:443
+	if depth >= 0 && d.stack[depth] == 'a' {
+//line json/codec.gala:444
 		d.skipWs()
-//line json/codec.gala:428
-		if d.pos < len(d.data) && d.data[d.pos] == ',' {
-//line json/codec.gala:429
-			d.pos = d.pos + 1
+//line json/codec.gala:445
+		if d.pos != d.elemStart {
+//line json/codec.gala:446
+			d.expectSeparator(']')
+//line json/codec.gala:447
+			d.skipWs()
+//line json/codec.gala:448
+			d.elemStart = d.pos
 		}
-	}
-//line json/codec.gala:432
-	if depth >= 0 && len(d.stack) > 0 && d.stack[depth] == 'a' {
-//line json/codec.gala:433
-		d.firstConsumed[depth] = true
 	}
 }
 
-//line json/codec.gala:436
+//line json/codec.gala:452
 
 // readJsonString reads the string literal at pos, as encoding/json does: a
 // raw control character (below 0x20) must be escaped, and an invalid UTF-8
 // byte reads as U+FFFD. Runs of bytes that need no decoding, valid multibyte
 // UTF-8 included, are copied in one write.
 func (d *JsonDecoderImpl) readJsonString() string {
-//line json/codec.gala:442
+//line json/codec.gala:458
 	d.skipWs()
-//line json/codec.gala:443
+//line json/codec.gala:459
 	if d.pos >= len(d.data) || d.data[d.pos] != '"' {
-//line json/codec.gala:444
+//line json/codec.gala:460
 		panic(fmt.Sprintf("json at pos %d: expected '\"'", d.pos))
 	}
-//line json/codec.gala:446
+//line json/codec.gala:462
 	d.pos = d.pos + 1
-//line json/codec.gala:448
+//line json/codec.gala:464
 	var sb strings.Builder
-//line json/codec.gala:449
+//line json/codec.gala:465
 	var start = d.pos
-//line json/codec.gala:450
+//line json/codec.gala:466
 	for d.pos < len(d.data) {
-//line json/codec.gala:451
+//line json/codec.gala:467
 		var c = d.data[d.pos]
-//line json/codec.gala:452
+//line json/codec.gala:468
 		if c == '"' {
-//line json/codec.gala:453
+//line json/codec.gala:469
 			sb.Write(SliceBytes(d.data, start, d.pos))
-//line json/codec.gala:454
+//line json/codec.gala:470
 			d.pos = d.pos + 1
-//line json/codec.gala:455
+//line json/codec.gala:471
 			return sb.String()
 		} else if c == '\\' {
-//line json/codec.gala:457
+//line json/codec.gala:473
 			sb.Write(SliceBytes(d.data, start, d.pos))
-//line json/codec.gala:458
+//line json/codec.gala:474
 			d.pos = d.pos + 1
-//line json/codec.gala:459
+//line json/codec.gala:475
 			sb.WriteRune(d.readEscape())
-//line json/codec.gala:460
+//line json/codec.gala:476
 			start = d.pos
 		} else if c < 0x20 {
-//line json/codec.gala:462
+//line json/codec.gala:478
 			panic(fmt.Sprintf("json at pos %d: unescaped control character %#02x in string", d.pos, c))
 		} else if c < utf8.RuneSelf {
-//line json/codec.gala:464
+//line json/codec.gala:480
 			d.pos = d.pos + 1
 		} else {
-//line json/codec.gala:466
+//line json/codec.gala:482
 			var r, size = decodeRuneAtBytes(d.data, d.pos)
-//line json/codec.gala:467
+//line json/codec.gala:483
 			if r == utf8.RuneError && size == 1 {
-//line json/codec.gala:468
+//line json/codec.gala:484
 				sb.Write(SliceBytes(d.data, start, d.pos))
-//line json/codec.gala:469
+//line json/codec.gala:485
 				sb.WriteRune(r)
-//line json/codec.gala:470
+//line json/codec.gala:486
 				start = d.pos + 1
 			}
-//line json/codec.gala:472
+//line json/codec.gala:488
 			d.pos = d.pos + size
 		}
 	}
-//line json/codec.gala:475
+//line json/codec.gala:491
 	panic("json: unterminated string")
 }
 
-//line json/codec.gala:477
+//line json/codec.gala:493
 
 // readEscape reads the escape that follows a backslash and returns the
 // character it stands for.
 func (d *JsonDecoderImpl) readEscape() rune {
-//line json/codec.gala:481
+//line json/codec.gala:497
 	if d.pos >= len(d.data) {
-//line json/codec.gala:482
+//line json/codec.gala:498
 		panic("json: unexpected end of escape")
 	}
-//line json/codec.gala:484
+//line json/codec.gala:500
 	var esc = d.data[d.pos]
-//line json/codec.gala:485
+//line json/codec.gala:501
 	d.pos = d.pos + 1
-//line json/codec.gala:486
+//line json/codec.gala:502
 	{
+//line json/codec.gala:502
 		_subj := esc
 		if _subj == '"' {
+//line json/codec.gala:503
 			return '"'
 		} else if _subj == '\\' {
+//line json/codec.gala:504
 			return '\\'
 		} else if _subj == '/' {
+//line json/codec.gala:505
 			return '/'
 		} else if _subj == 'n' {
+//line json/codec.gala:506
 			return '\n'
 		} else if _subj == 'r' {
+//line json/codec.gala:507
 			return '\r'
 		} else if _subj == 't' {
+//line json/codec.gala:508
 			return '\t'
 		} else if _subj == 'b' {
+//line json/codec.gala:509
 			return '\b'
 		} else if _subj == 'f' {
+//line json/codec.gala:510
 			return '\f'
 		} else if _subj == 'u' {
+//line json/codec.gala:511
 			return d.readUnicodeEscape()
 		} else {
+//line json/codec.gala:512
 			panic("json: invalid escape sequence")
 		}
+//line json/codec.gala:513
 	}
 }
 
-//line json/codec.gala:499
+//line json/codec.gala:515
 
 // readUnicodeEscape reads the four hex digits of a \u escape, and the second
 // escape of a surrogate pair.
 func (d *JsonDecoderImpl) readUnicodeEscape() rune {
-//line json/codec.gala:502
+//line json/codec.gala:518
 	{
+//line json/codec.gala:518
 		_subj := d.hex4At(d.pos)
 		{
 			_tmp_1 := _unapply_Some_54c03c3a(_subj)
@@ -965,70 +1013,81 @@ func (d *JsonDecoderImpl) readUnicodeEscape() rune {
 			_tmp_r := _tmp_3
 			if _tmp_2 {
 				r := _tmp_r
-//line json/codec.gala:504
+//line json/codec.gala:520
 				d.pos = d.pos + 4
-//line json/codec.gala:505
+//line json/codec.gala:521
 				return d.completeSurrogate(r)
 			} else {
 				_tmp_4 := _unapply_None_54c03c3a(_subj)
 				if _tmp_4 {
+//line json/codec.gala:523
 					panic("json: invalid unicode escape")
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line json/codec.gala:524
 	}
 }
 
-//line json/codec.gala:509
+//line json/codec.gala:525
 
 // hex4At reads the code unit named by the four hex digits of a \u escape
 // starting at pos; None when there are not four hex digits there.
 func (d *JsonDecoderImpl) hex4At(pos int) Option[rune] {
-//line json/codec.gala:513
+//line json/codec.gala:529
 	{
+//line json/codec.gala:529
 		if pos+4 > len(d.data) {
+//line json/codec.gala:529
 			return None[rune]{}.Apply()
 		} else {
+//line json/codec.gala:530
 			return Option_Map(Try_ToOption[uint64](GoTry(strconv.ParseUint(BytesToString(d.data, pos, pos+4), 16, 32))), func(cp uint64) rune {
-//line json/codec.gala:514
+//line json/codec.gala:530
 				return rune(cp)
 			})
 		}
+//line json/codec.gala:530
 	}
 }
 
-//line json/codec.gala:515
+//line json/codec.gala:531
 
 // completeSurrogate finishes a \u escape whose code unit is r. A high
 // surrogate followed by an escaped low surrogate is JSON's spelling of one
 // character above U+FFFF, so the second escape is consumed too; any other
 // surrogate is unpaired and reads as U+FFFD, as in encoding/json.
 func (d *JsonDecoderImpl) completeSurrogate(r rune) rune {
-//line json/codec.gala:521
+//line json/codec.gala:537
 	if !utf16.IsSurrogate(r) {
-//line json/codec.gala:522
+//line json/codec.gala:538
 		return r
 	}
-//line json/codec.gala:524
+//line json/codec.gala:540
 	var nextIsEscape = d.pos+2 <= len(d.data) && d.data[d.pos] == '\\' && d.data[d.pos+1] == 'u'
-//line json/codec.gala:525
+//line json/codec.gala:541
 	var pair = Option_Map((func() Option[rune] {
+//line json/codec.gala:541
 		if nextIsEscape {
+//line json/codec.gala:541
 			return d.hex4At(d.pos + 2)
 		} else {
+//line json/codec.gala:541
 			return None[rune]{}.Apply()
 		}
+//line json/codec.gala:541
 	}()), func(low rune) rune {
-//line json/codec.gala:526
+//line json/codec.gala:542
 		return utf16.DecodeRune(r, low)
 	}).Filter(func(p rune) bool {
-//line json/codec.gala:527
+//line json/codec.gala:543
 		return p != unicode.ReplacementChar
 	})
-//line json/codec.gala:528
+//line json/codec.gala:544
 	{
+//line json/codec.gala:544
 		_subj := pair
 		{
 			_tmp_5 := _unapply_Some_54c03c3a(_subj)
@@ -1038,143 +1097,150 @@ func (d *JsonDecoderImpl) completeSurrogate(r rune) rune {
 			_tmp_p := _tmp_7
 			if _tmp_6 {
 				p := _tmp_p
-//line json/codec.gala:530
+//line json/codec.gala:546
 				d.pos = d.pos + 6
-//line json/codec.gala:531
+//line json/codec.gala:547
 				return p
 			} else {
 				_tmp_8 := _unapply_None_54c03c3a(_subj)
 				if _tmp_8 {
+//line json/codec.gala:549
 					return unicode.ReplacementChar
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
+//line json/codec.gala:550
 	}
 }
 
-//line json/codec.gala:536
+//line json/codec.gala:552
 
 // intKindName names the Go integer kind a strconv bit size stands for; 0 is
 // the platform-sized int or uint.
 func intKindName(prefix string, bitSize int) string {
-//line json/codec.gala:540
+//line json/codec.gala:556
 	{
+//line json/codec.gala:556
 		if bitSize == 0 {
+//line json/codec.gala:556
 			return prefix
 		} else {
+//line json/codec.gala:556
 			return fmt.Sprintf("%s%d", prefix, bitSize)
 		}
+//line json/codec.gala:556
 	}
 }
 
-//line json/codec.gala:541
+//line json/codec.gala:557
 
 // numberToken steps over an array element separator and whitespace, then
 // returns the number literal that follows.
 func (d *JsonDecoderImpl) numberToken() string {
-//line json/codec.gala:545
+//line json/codec.gala:561
 	d.consumeElemComma()
-//line json/codec.gala:546
+//line json/codec.gala:562
 	d.skipWs()
-//line json/codec.gala:547
+//line json/codec.gala:563
 	return BytesString(d.scanNumber())
 }
 
-//line json/codec.gala:549
+//line json/codec.gala:565
 
 // scanNumber steps over the number literal at pos and returns its bytes. It
 // must be a number as RFC 8259 and encoding/json spell one, so `+1`, `01`,
 // `.5`, `1.` and `0x10` are errors rather than numbers strconv happens to
 // accept, or a prefix of one.
 func (d *JsonDecoderImpl) scanNumber() []byte {
-//line json/codec.gala:555
+//line json/codec.gala:571
 	var start = d.pos
-//line json/codec.gala:556
+//line json/codec.gala:572
 	for d.pos < len(d.data) && isNumberTokenByte(d.data[d.pos]) {
-//line json/codec.gala:557
+//line json/codec.gala:573
 		d.pos = d.pos + 1
 	}
-//line json/codec.gala:559
+//line json/codec.gala:575
 	var token = SliceBytes(d.data, start, d.pos)
-//line json/codec.gala:560
+//line json/codec.gala:576
 	if len(token) == 0 {
-//line json/codec.gala:561
+//line json/codec.gala:577
 		panic(fmt.Sprintf("json at pos %d: expected a number", start))
 	}
-//line json/codec.gala:566
+//line json/codec.gala:582
 	if !(token[0] == '-' || isDigit(token[0])) || !json.Valid(token) {
-//line json/codec.gala:567
+//line json/codec.gala:583
 		panic(fmt.Sprintf("json at pos %d: invalid number %q", start, token))
 	}
-//line json/codec.gala:569
+//line json/codec.gala:585
 	return token
 }
 
-//line json/codec.gala:571
+//line json/codec.gala:587
 
 // isNumberTokenByte reports whether c continues a number token. Letters and
 // '_' are included so that `0x10` or `1e5f` is reported as one bad number
 // rather than as a number followed by stray text.
 func isNumberTokenByte(c byte) bool {
-//line json/codec.gala:576
+//line json/codec.gala:592
 	return isDigit(c) || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || c == '-' || c == '+' || c == '.' || c == '_'
 }
 
-//line json/codec.gala:578
+//line json/codec.gala:594
 func isDigit(c byte) bool {
-//line json/codec.gala:578
+//line json/codec.gala:594
 	return c >= '0' && c <= '9'
 }
 
-//line json/codec.gala:579
+//line json/codec.gala:595
 
 // skipValue steps over the value at pos, which sits depth containers deep
 // in the document, and checks it fully.
 func (d *JsonDecoderImpl) skipValue(depth int) {
-//line json/codec.gala:583
+//line json/codec.gala:599
 	d.skipWs()
-//line json/codec.gala:584
+//line json/codec.gala:600
 	if d.pos >= len(d.data) {
-//line json/codec.gala:585
+//line json/codec.gala:601
 		panic(fmt.Sprintf("json at pos %d: expected a value", d.pos))
 	}
-//line json/codec.gala:587
+//line json/codec.gala:603
 	func() {
+//line json/codec.gala:603
 		_subj := d.data[d.pos]
 		if _subj == '"' {
-//line json/codec.gala:588
+//line json/codec.gala:604
 			{
 				d.readJsonString()
 				return
 			}
 		} else if _subj == '{' {
-//line json/codec.gala:589
+//line json/codec.gala:605
 			{
 				d.skipContainer('}', depth+1)
 				return
 			}
 		} else if _subj == '[' {
-//line json/codec.gala:590
+//line json/codec.gala:606
 			{
 				d.skipContainer(']', depth+1)
 				return
 			}
 		} else if _subj == 't' {
-//line json/codec.gala:591
+//line json/codec.gala:607
 			{
 				d.expectLiteral("true")
 				return
 			}
 		} else if _subj == 'f' {
-//line json/codec.gala:592
+//line json/codec.gala:608
 			{
 				d.expectLiteral("false")
 				return
 			}
 		} else if _subj == 'n' {
-//line json/codec.gala:593
+//line json/codec.gala:609
 			{
 				d.expectLiteral("null")
 				return
@@ -1187,13 +1253,13 @@ func (d *JsonDecoderImpl) skipValue(depth int) {
 				_tmp_9 = c == '-' || isDigit(c)
 			}
 			if _tmp_9 {
-//line json/codec.gala:594
+//line json/codec.gala:610
 				{
 					d.scanNumber()
 					return
 				}
 			} else {
-//line json/codec.gala:595
+//line json/codec.gala:611
 				{
 					panic(fmt.Sprintf("json at pos %d: expected a value", d.pos))
 					return
@@ -1203,83 +1269,96 @@ func (d *JsonDecoderImpl) skipValue(depth int) {
 	}()
 }
 
-//line json/codec.gala:598
+//line json/codec.gala:614
 
 // skipContainer steps over the object or array whose opening byte is at pos
 // and whose closing byte is close: members separated by ',', each a
 // `"key": value` field in an object and a value in an array.
 func (d *JsonDecoderImpl) skipContainer(_gala_close byte, depth int) {
-//line json/codec.gala:603
+//line json/codec.gala:619
 	d.checkDepth(depth)
-//line json/codec.gala:604
+//line json/codec.gala:620
 	d.pos = d.pos + 1
-//line json/codec.gala:605
+//line json/codec.gala:621
 	if d.skipByte(_gala_close) {
-//line json/codec.gala:606
+//line json/codec.gala:622
 		return
 	}
-//line json/codec.gala:608
+//line json/codec.gala:624
 	for {
-//line json/codec.gala:609
+//line json/codec.gala:625
 		if _gala_close == '}' {
-//line json/codec.gala:610
+//line json/codec.gala:626
 			d.readJsonString()
-//line json/codec.gala:611
+//line json/codec.gala:627
 			d.expectByte(':')
 		}
-//line json/codec.gala:613
+//line json/codec.gala:629
 		d.skipValue(depth)
-//line json/codec.gala:614
+//line json/codec.gala:630
 		if d.skipByte(_gala_close) {
-//line json/codec.gala:615
+//line json/codec.gala:631
 			return
 		}
-//line json/codec.gala:617
-		d.expectByte(',')
+//line json/codec.gala:633
+		d.expectSeparator(_gala_close)
 	}
 }
 
-//line json/codec.gala:620
+//line json/codec.gala:636
 
 // skipByte steps over c when it is the next byte after any whitespace, and
 // reports whether it did.
 func (d *JsonDecoderImpl) skipByte(c byte) bool {
-//line json/codec.gala:624
+//line json/codec.gala:640
 	d.skipWs()
-//line json/codec.gala:625
+//line json/codec.gala:641
 	var found = d.pos < len(d.data) && d.data[d.pos] == c
-//line json/codec.gala:626
+//line json/codec.gala:642
 	if found {
-//line json/codec.gala:627
+//line json/codec.gala:643
 		d.pos = d.pos + 1
 	}
-//line json/codec.gala:629
+//line json/codec.gala:645
 	return found
 }
 
-//line json/codec.gala:631
+//line json/codec.gala:647
 
 // expectByte steps over c, after any whitespace.
 func (d *JsonDecoderImpl) expectByte(c byte) {
-//line json/codec.gala:634
+//line json/codec.gala:650
 	if !d.skipByte(c) {
-//line json/codec.gala:635
+//line json/codec.gala:651
 		panic(fmt.Sprintf("json at pos %d: expected %q", d.pos, c))
 	}
 }
 
-//line json/codec.gala:638
+//line json/codec.gala:654
+
+// expectSeparator steps over the ',' between two members or elements, after
+// any whitespace. The error names close too: a wrong closing bracket, as in
+// `[1}`, is the other mistake that ends up here.
+func (d *JsonDecoderImpl) expectSeparator(_gala_close byte) {
+//line json/codec.gala:659
+	if !d.skipByte(',') {
+//line json/codec.gala:660
+		panic(fmt.Sprintf("json at pos %d: expected ',' or %q", d.pos, _gala_close))
+	}
+}
+
+//line json/codec.gala:663
 
 // expectLiteral steps over the literal word at pos.
 func (d *JsonDecoderImpl) expectLiteral(word string) {
-//line json/codec.gala:641
+//line json/codec.gala:666
 	var end = d.pos + len(word)
-//line json/codec.gala:642
+//line json/codec.gala:667
 	if end > len(d.data) || BytesToString(d.data, d.pos, end) != word {
-//line json/codec.gala:643
+//line json/codec.gala:668
 		panic(fmt.Sprintf("json at pos %d: expected %s", d.pos, word))
 	}
-//line json/codec.gala:645
+//line json/codec.gala:670
 	d.pos = end
 }
 func _unapply_Some_54c03c3a[_T0 any](v Option[_T0]) Option[_T0] {

@@ -59,11 +59,15 @@ func splitLines(data []byte) Array[string] {
 	var parts = strings.Split(string(data), "\n")
 //line fs/streaming.gala:42
 	var n = func() int {
+//line fs/streaming.gala:42
 		if len(parts) > 0 && parts[len(parts)-1] == "" {
+//line fs/streaming.gala:42
 			return len(parts) - 1
 		} else {
+//line fs/streaming.gala:42
 			return len(parts)
 		}
+//line fs/streaming.gala:42
 	}()
 //line fs/streaming.gala:43
 	return ArrayFromSlice(SliceTake(parts, n))
