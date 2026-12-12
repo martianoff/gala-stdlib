@@ -155,6 +155,7 @@ func nameFnFromKeys(keys Array[string]) func(int) string {
 	return func(i int) string {
 //line json/json.gala:90
 		return Array_GetOption[string](keys, i).GetOrElse("")
+//line json/json.gala:90
 	}
 }
 
@@ -167,6 +168,7 @@ func omitFnFromKeys(keys Array[string]) func(int) bool {
 	return func(i int) bool {
 //line json/json.gala:95
 		return Array_GetOption[string](keys, i).GetOrElse("") == ""
+//line json/json.gala:95
 	}
 }
 
@@ -179,6 +181,7 @@ func namingFn(n Naming) func(string) string {
 	return func(name string) string {
 //line json/json.gala:99
 		return ApplyNaming(name, n)
+//line json/json.gala:99
 	}
 }
 
@@ -249,6 +252,7 @@ func encodeJson(write func(FieldEncoder)) Try[string] {
 		write(w)
 //line json/json.gala:132
 		return w.String()
+//line json/json.gala:133
 	})
 }
 
@@ -268,6 +272,7 @@ func decodeJson[V any](s string, read func(FieldDecoder) V) Try[V] {
 		r.End()
 //line json/json.gala:142
 		return v
+//line json/json.gala:143
 	})
 }
 
@@ -292,6 +297,7 @@ func JsonEncoder_EncodePretty[T any](c JsonEncoder[T], v T) Try[string] {
 	return Try_FlatMap(JsonEncoder_Encode[T](c, v), func(s string) Try[string] {
 //line json/json.gala:153
 		return PrettyIndent(s, "  ")
+//line json/json.gala:153
 	})
 }
 
@@ -307,6 +313,7 @@ func JsonEncoder_Decode[T any](c JsonEncoder[T], s string) Try[T] {
 		var read = c.reader()
 //line json/json.gala:161
 		return read(r)
+//line json/json.gala:162
 	})
 }
 
@@ -417,6 +424,7 @@ func JsonArrayEncoder_EncodePretty[T any](c JsonArrayEncoder[T], vs Array[T]) Tr
 	return Try_FlatMap(JsonArrayEncoder_Encode[T](c, vs), func(s string) Try[string] {
 //line json/json.gala:212
 		return PrettyIndent(s, "  ")
+//line json/json.gala:212
 	})
 }
 
@@ -429,6 +437,7 @@ func JsonArrayEncoder_Decode[T any](c JsonArrayEncoder[T], s string) Try[Array[T
 	return decodeJson(s, func(r FieldDecoder) Array[T] {
 //line json/json.gala:217
 		return ArrayFromSlice(readElems(r, c.Elem.Get().reader()))
+//line json/json.gala:217
 	})
 }
 
@@ -479,6 +488,7 @@ func JsonListEncoder_EncodePretty[T any](c JsonListEncoder[T], vs List[T]) Try[s
 	return Try_FlatMap(JsonListEncoder_Encode[T](c, vs), func(s string) Try[string] {
 //line json/json.gala:233
 		return PrettyIndent(s, "  ")
+//line json/json.gala:233
 	})
 }
 
@@ -490,6 +500,7 @@ func JsonListEncoder_Decode[T any](c JsonListEncoder[T], s string) Try[List[T]] 
 	return decodeJson(s, func(r FieldDecoder) List[T] {
 //line json/json.gala:237
 		return ListFromSlice(readElems(r, c.Elem.Get().reader()))
+//line json/json.gala:237
 	})
 }
 
@@ -593,6 +604,7 @@ func JsonValueEncoder_Encode[T any](c JsonValueEncoder[T], v T) Try[string] {
 	return encodeJson(func(w FieldEncoder) {
 //line json/json.gala:274
 		c.Meta.Get().EncodeValue(w, v, namingFn(c.NamingStrategy.Get()))
+//line json/json.gala:274
 	})
 }
 
@@ -604,6 +616,7 @@ func JsonValueEncoder_EncodePretty[T any](c JsonValueEncoder[T], v T) Try[string
 	return Try_FlatMap(JsonValueEncoder_Encode[T](c, v), func(s string) Try[string] {
 //line json/json.gala:278
 		return PrettyIndent(s, "  ")
+//line json/json.gala:278
 	})
 }
 
@@ -616,6 +629,7 @@ func JsonValueEncoder_Decode[T any](c JsonValueEncoder[T], s string) Try[T] {
 	return decodeJson(s, func(r FieldDecoder) T {
 //line json/json.gala:283
 		return c.Meta.Get().DecodeValue(r, namingFn(c.NamingStrategy.Get()))
+//line json/json.gala:283
 	})
 }
 

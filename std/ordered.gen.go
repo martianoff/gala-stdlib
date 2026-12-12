@@ -3,9 +3,12 @@
 package std
 
 import "fmt"
-import _ "go.gala.fyi/stdlib/go_builtins"
+import (
+	_ "go.gala.fyi/stdlib/go_builtins"
+	"math"
+)
 
-//line std/ordered.gala:3
+//line std/ordered.gala:6
 
 // Ordered is an interface that types can implement to provide custom ordering.
 // Used by TreeSet and TreeMap for sorted collections.
@@ -33,178 +36,205 @@ type Ordered[T any] interface {
 	Compare(other T) int
 }
 
-//line std/ordered.gala:29
+//line std/ordered.gala:32
 
 // CompareInt compares two int64 values.
 func CompareInt(a int64, b int64) int {
-//line std/ordered.gala:32
+//line std/ordered.gala:35
 	if a < b {
-//line std/ordered.gala:33
+//line std/ordered.gala:36
 		return -1
 	}
-//line std/ordered.gala:35
+//line std/ordered.gala:38
 	if a > b {
-//line std/ordered.gala:36
+//line std/ordered.gala:39
 		return 1
 	}
-//line std/ordered.gala:38
+//line std/ordered.gala:41
 	return 0
 }
 
-//line std/ordered.gala:40
+//line std/ordered.gala:43
 
 // CompareUint compares two uint64 values.
 func CompareUint(a uint64, b uint64) int {
-//line std/ordered.gala:43
-	if a < b {
-//line std/ordered.gala:44
-		return -1
-	}
 //line std/ordered.gala:46
-	if a > b {
+	if a < b {
 //line std/ordered.gala:47
-		return 1
+		return -1
 	}
 //line std/ordered.gala:49
-	return 0
-}
-
-//line std/ordered.gala:51
-
-// CompareFloat compares two float64 values.
-func CompareFloat(a float64, b float64) int {
-//line std/ordered.gala:54
-	if a < b {
-//line std/ordered.gala:55
-		return -1
-	}
-//line std/ordered.gala:57
 	if a > b {
-//line std/ordered.gala:58
+//line std/ordered.gala:50
 		return 1
 	}
-//line std/ordered.gala:60
+//line std/ordered.gala:52
 	return 0
 }
 
+//line std/ordered.gala:54
+
+// CompareFloat compares two float64 values with the semantics of Go's
+// cmp.Compare: a NaN orders before every other value and equals another NaN,
+// so the order is total and sorts and tree keys stay consistent.
+func CompareFloat(a float64, b float64) int {
+//line std/ordered.gala:59
+	if a < b {
+//line std/ordered.gala:60
+		return -1
+	}
 //line std/ordered.gala:62
+	if a > b {
+//line std/ordered.gala:63
+		return 1
+	}
+//line std/ordered.gala:65
+	if a == b {
+//line std/ordered.gala:66
+		return 0
+	}
+//line std/ordered.gala:69
+	{
+//line std/ordered.gala:69
+		if !math.IsNaN(b) {
+//line std/ordered.gala:69
+			return -1
+		} else {
+//line std/ordered.gala:69
+			{
+//line std/ordered.gala:69
+				if math.IsNaN(a) {
+//line std/ordered.gala:69
+					return 0
+				} else {
+//line std/ordered.gala:69
+					return 1
+				}
+//line std/ordered.gala:69
+			}
+		}
+//line std/ordered.gala:69
+	}
+}
+
+//line std/ordered.gala:71
 
 // CompareString compares two strings lexicographically.
 func CompareString(a string, b string) int {
-//line std/ordered.gala:65
+//line std/ordered.gala:74
 	if a < b {
-//line std/ordered.gala:66
+//line std/ordered.gala:75
 		return -1
 	}
-//line std/ordered.gala:68
+//line std/ordered.gala:77
 	if a > b {
-//line std/ordered.gala:69
+//line std/ordered.gala:78
 		return 1
 	}
-//line std/ordered.gala:71
+//line std/ordered.gala:80
 	return 0
 }
 
-//line std/ordered.gala:73
+//line std/ordered.gala:82
 
 // CompareValues compares two values of the same type for natural ordering.
 // Handles all primitive types automatically. Custom types must implement Ordered[T].
 // Panics if the type does not support ordering.
 func CompareValues[T any](a T, b T) int {
-//line std/ordered.gala:78
+//line std/ordered.gala:87
 	var va any = a
-//line std/ordered.gala:79
+//line std/ordered.gala:88
 	var vb any = b
-//line std/ordered.gala:80
+//line std/ordered.gala:89
 	{
-//line std/ordered.gala:80
+//line std/ordered.gala:89
 		_subj := va
 		{
 			_tmp_ai, _tmp_1 := As[int](_subj)
 			if _tmp_1 {
 				ai := _tmp_ai
-//line std/ordered.gala:81
+//line std/ordered.gala:90
 				return compareValuesInts(ai, vb)
 			} else {
 				_tmp_as, _tmp_2 := As[string](_subj)
 				if _tmp_2 {
 					as := _tmp_as
-//line std/ordered.gala:82
+//line std/ordered.gala:91
 					return compareValuesStrings(as, vb)
 				} else {
 					_tmp_ai64, _tmp_3 := As[int64](_subj)
 					if _tmp_3 {
 						ai64 := _tmp_ai64
-//line std/ordered.gala:83
+//line std/ordered.gala:92
 						return compareValuesInt64s(ai64, vb)
 					} else {
 						_tmp_ai32, _tmp_4 := As[int32](_subj)
 						if _tmp_4 {
 							ai32 := _tmp_ai32
-//line std/ordered.gala:84
+//line std/ordered.gala:93
 							return compareValuesInt32s(ai32, vb)
 						} else {
 							_tmp_af64, _tmp_5 := As[float64](_subj)
 							if _tmp_5 {
 								af64 := _tmp_af64
-//line std/ordered.gala:85
+//line std/ordered.gala:94
 								return compareValuesFloat64s(af64, vb)
 							} else {
 								_tmp_af32, _tmp_6 := As[float32](_subj)
 								if _tmp_6 {
 									af32 := _tmp_af32
-//line std/ordered.gala:86
+//line std/ordered.gala:95
 									return compareValuesFloat32s(af32, vb)
 								} else {
 									_tmp_au, _tmp_7 := As[uint](_subj)
 									if _tmp_7 {
 										au := _tmp_au
-//line std/ordered.gala:87
+//line std/ordered.gala:96
 										return compareValuesUints(au, vb)
 									} else {
 										_tmp_au64, _tmp_8 := As[uint64](_subj)
 										if _tmp_8 {
 											au64 := _tmp_au64
-//line std/ordered.gala:88
+//line std/ordered.gala:97
 											return compareValuesUint64s(au64, vb)
 										} else {
 											_tmp_au32, _tmp_9 := As[uint32](_subj)
 											if _tmp_9 {
 												au32 := _tmp_au32
-//line std/ordered.gala:89
+//line std/ordered.gala:98
 												return compareValuesUint32s(au32, vb)
 											} else {
 												_tmp_ai16, _tmp_10 := As[int16](_subj)
 												if _tmp_10 {
 													ai16 := _tmp_ai16
-//line std/ordered.gala:90
+//line std/ordered.gala:99
 													return compareValuesInt16s(ai16, vb)
 												} else {
 													_tmp_ai8, _tmp_11 := As[int8](_subj)
 													if _tmp_11 {
 														ai8 := _tmp_ai8
-//line std/ordered.gala:91
+//line std/ordered.gala:100
 														return compareValuesInt8s(ai8, vb)
 													} else {
 														_tmp_au16, _tmp_12 := As[uint16](_subj)
 														if _tmp_12 {
 															au16 := _tmp_au16
-//line std/ordered.gala:92
+//line std/ordered.gala:101
 															return compareValuesUint16s(au16, vb)
 														} else {
 															_tmp_au8, _tmp_13 := As[uint8](_subj)
 															if _tmp_13 {
 																au8 := _tmp_au8
-//line std/ordered.gala:93
+//line std/ordered.gala:102
 																return compareValuesUint8s(au8, vb)
 															} else {
 																_tmp_ao, _tmp_14 := As[Ordered[T]](_subj)
 																if _tmp_14 {
 																	ao := _tmp_ao
-//line std/ordered.gala:94
+//line std/ordered.gala:103
 																	return ao.Compare(b)
 																} else {
-//line std/ordered.gala:95
+//line std/ordered.gala:104
 																	return panicNotOrderable(va)
 																}
 															}
@@ -221,15 +251,15 @@ func CompareValues[T any](a T, b T) int {
 				}
 			}
 		}
-//line std/ordered.gala:96
+//line std/ordered.gala:105
 	}
 }
 
-//line std/ordered.gala:99
+//line std/ordered.gala:108
 func compareValuesInts(a int, vb any) int {
-//line std/ordered.gala:100
+//line std/ordered.gala:109
 	var b = func() int {
-//line std/ordered.gala:100
+//line std/ordered.gala:109
 		_subj := vb
 		var _tmp_19 int
 		_tmp_16 := 0
@@ -246,34 +276,34 @@ func compareValuesInts(a int, vb any) int {
 			_tmp_bi, _tmp_15 := _tmp_19, _tmp_16 == 1
 			if _tmp_15 {
 				bi := _tmp_bi
-//line std/ordered.gala:100
+//line std/ordered.gala:109
 				return bi
 			} else {
-//line std/ordered.gala:100
+//line std/ordered.gala:109
 				return 0
 			}
 		}
-//line std/ordered.gala:100
+//line std/ordered.gala:109
 	}()
-//line std/ordered.gala:101
+//line std/ordered.gala:110
 	if a < b {
-//line std/ordered.gala:101
+//line std/ordered.gala:110
 		return -1
 	}
-//line std/ordered.gala:102
+//line std/ordered.gala:111
 	if a > b {
-//line std/ordered.gala:102
+//line std/ordered.gala:111
 		return 1
 	}
-//line std/ordered.gala:103
+//line std/ordered.gala:112
 	return 0
 }
 
-//line std/ordered.gala:106
+//line std/ordered.gala:115
 func compareValuesStrings(a string, vb any) int {
-//line std/ordered.gala:107
+//line std/ordered.gala:116
 	var b = func() string {
-//line std/ordered.gala:107
+//line std/ordered.gala:116
 		_subj := vb
 		var _tmp_24 string
 		_tmp_21 := 0
@@ -290,34 +320,34 @@ func compareValuesStrings(a string, vb any) int {
 			_tmp_bs, _tmp_20 := _tmp_24, _tmp_21 == 1
 			if _tmp_20 {
 				bs := _tmp_bs
-//line std/ordered.gala:107
+//line std/ordered.gala:116
 				return bs
 			} else {
-//line std/ordered.gala:107
+//line std/ordered.gala:116
 				return ""
 			}
 		}
-//line std/ordered.gala:107
+//line std/ordered.gala:116
 	}()
-//line std/ordered.gala:108
+//line std/ordered.gala:117
 	if a < b {
-//line std/ordered.gala:108
+//line std/ordered.gala:117
 		return -1
 	}
-//line std/ordered.gala:109
+//line std/ordered.gala:118
 	if a > b {
-//line std/ordered.gala:109
+//line std/ordered.gala:118
 		return 1
 	}
-//line std/ordered.gala:110
+//line std/ordered.gala:119
 	return 0
 }
 
-//line std/ordered.gala:113
+//line std/ordered.gala:122
 func compareValuesInt64s(a int64, vb any) int {
-//line std/ordered.gala:114
+//line std/ordered.gala:123
 	var b = func() int64 {
-//line std/ordered.gala:114
+//line std/ordered.gala:123
 		_subj := vb
 		var _tmp_29 int64
 		_tmp_26 := 0
@@ -334,34 +364,34 @@ func compareValuesInt64s(a int64, vb any) int {
 			_tmp_bi, _tmp_25 := _tmp_29, _tmp_26 == 1
 			if _tmp_25 {
 				bi := _tmp_bi
-//line std/ordered.gala:114
+//line std/ordered.gala:123
 				return bi
 			} else {
-//line std/ordered.gala:114
+//line std/ordered.gala:123
 				return int64(0)
 			}
 		}
-//line std/ordered.gala:114
+//line std/ordered.gala:123
 	}()
-//line std/ordered.gala:115
+//line std/ordered.gala:124
 	if a < b {
-//line std/ordered.gala:115
+//line std/ordered.gala:124
 		return -1
 	}
-//line std/ordered.gala:116
+//line std/ordered.gala:125
 	if a > b {
-//line std/ordered.gala:116
+//line std/ordered.gala:125
 		return 1
 	}
-//line std/ordered.gala:117
+//line std/ordered.gala:126
 	return 0
 }
 
-//line std/ordered.gala:120
+//line std/ordered.gala:129
 func compareValuesInt32s(a int32, vb any) int {
-//line std/ordered.gala:121
+//line std/ordered.gala:130
 	var b = func() int32 {
-//line std/ordered.gala:121
+//line std/ordered.gala:130
 		_subj := vb
 		var _tmp_34 int32
 		_tmp_31 := 0
@@ -378,34 +408,34 @@ func compareValuesInt32s(a int32, vb any) int {
 			_tmp_bi, _tmp_30 := _tmp_34, _tmp_31 == 1
 			if _tmp_30 {
 				bi := _tmp_bi
-//line std/ordered.gala:121
+//line std/ordered.gala:130
 				return bi
 			} else {
-//line std/ordered.gala:121
+//line std/ordered.gala:130
 				return int32(0)
 			}
 		}
-//line std/ordered.gala:121
+//line std/ordered.gala:130
 	}()
-//line std/ordered.gala:122
+//line std/ordered.gala:131
 	if a < b {
-//line std/ordered.gala:122
+//line std/ordered.gala:131
 		return -1
 	}
-//line std/ordered.gala:123
+//line std/ordered.gala:132
 	if a > b {
-//line std/ordered.gala:123
+//line std/ordered.gala:132
 		return 1
 	}
-//line std/ordered.gala:124
+//line std/ordered.gala:133
 	return 0
 }
 
-//line std/ordered.gala:127
+//line std/ordered.gala:136
 func compareValuesInt16s(a int16, vb any) int {
-//line std/ordered.gala:128
+//line std/ordered.gala:137
 	var b = func() int16 {
-//line std/ordered.gala:128
+//line std/ordered.gala:137
 		_subj := vb
 		var _tmp_39 int16
 		_tmp_36 := 0
@@ -422,34 +452,34 @@ func compareValuesInt16s(a int16, vb any) int {
 			_tmp_bi, _tmp_35 := _tmp_39, _tmp_36 == 1
 			if _tmp_35 {
 				bi := _tmp_bi
-//line std/ordered.gala:128
+//line std/ordered.gala:137
 				return bi
 			} else {
-//line std/ordered.gala:128
+//line std/ordered.gala:137
 				return int16(0)
 			}
 		}
-//line std/ordered.gala:128
+//line std/ordered.gala:137
 	}()
-//line std/ordered.gala:129
+//line std/ordered.gala:138
 	if a < b {
-//line std/ordered.gala:129
+//line std/ordered.gala:138
 		return -1
 	}
-//line std/ordered.gala:130
+//line std/ordered.gala:139
 	if a > b {
-//line std/ordered.gala:130
+//line std/ordered.gala:139
 		return 1
 	}
-//line std/ordered.gala:131
+//line std/ordered.gala:140
 	return 0
 }
 
-//line std/ordered.gala:134
+//line std/ordered.gala:143
 func compareValuesInt8s(a int8, vb any) int {
-//line std/ordered.gala:135
+//line std/ordered.gala:144
 	var b = func() int8 {
-//line std/ordered.gala:135
+//line std/ordered.gala:144
 		_subj := vb
 		var _tmp_44 int8
 		_tmp_41 := 0
@@ -466,34 +496,34 @@ func compareValuesInt8s(a int8, vb any) int {
 			_tmp_bi, _tmp_40 := _tmp_44, _tmp_41 == 1
 			if _tmp_40 {
 				bi := _tmp_bi
-//line std/ordered.gala:135
+//line std/ordered.gala:144
 				return bi
 			} else {
-//line std/ordered.gala:135
+//line std/ordered.gala:144
 				return int8(0)
 			}
 		}
-//line std/ordered.gala:135
+//line std/ordered.gala:144
 	}()
-//line std/ordered.gala:136
+//line std/ordered.gala:145
 	if a < b {
-//line std/ordered.gala:136
+//line std/ordered.gala:145
 		return -1
 	}
-//line std/ordered.gala:137
+//line std/ordered.gala:146
 	if a > b {
-//line std/ordered.gala:137
+//line std/ordered.gala:146
 		return 1
 	}
-//line std/ordered.gala:138
+//line std/ordered.gala:147
 	return 0
 }
 
-//line std/ordered.gala:141
+//line std/ordered.gala:150
 func compareValuesFloat64s(a float64, vb any) int {
-//line std/ordered.gala:142
+//line std/ordered.gala:151
 	var b = func() float64 {
-//line std/ordered.gala:142
+//line std/ordered.gala:151
 		_subj := vb
 		var _tmp_49 float64
 		_tmp_46 := 0
@@ -510,34 +540,24 @@ func compareValuesFloat64s(a float64, vb any) int {
 			_tmp_bf, _tmp_45 := _tmp_49, _tmp_46 == 1
 			if _tmp_45 {
 				bf := _tmp_bf
-//line std/ordered.gala:142
+//line std/ordered.gala:151
 				return bf
 			} else {
-//line std/ordered.gala:142
+//line std/ordered.gala:151
 				return float64(0)
 			}
 		}
-//line std/ordered.gala:142
+//line std/ordered.gala:151
 	}()
-//line std/ordered.gala:143
-	if a < b {
-//line std/ordered.gala:143
-		return -1
-	}
-//line std/ordered.gala:144
-	if a > b {
-//line std/ordered.gala:144
-		return 1
-	}
-//line std/ordered.gala:145
-	return 0
+//line std/ordered.gala:152
+	return CompareFloat(a, b)
 }
 
-//line std/ordered.gala:148
+//line std/ordered.gala:155
 func compareValuesFloat32s(a float32, vb any) int {
-//line std/ordered.gala:149
+//line std/ordered.gala:156
 	var b = func() float32 {
-//line std/ordered.gala:149
+//line std/ordered.gala:156
 		_subj := vb
 		var _tmp_54 float32
 		_tmp_51 := 0
@@ -554,34 +574,24 @@ func compareValuesFloat32s(a float32, vb any) int {
 			_tmp_bf, _tmp_50 := _tmp_54, _tmp_51 == 1
 			if _tmp_50 {
 				bf := _tmp_bf
-//line std/ordered.gala:149
+//line std/ordered.gala:156
 				return bf
 			} else {
-//line std/ordered.gala:149
+//line std/ordered.gala:156
 				return float32(0)
 			}
 		}
-//line std/ordered.gala:149
+//line std/ordered.gala:156
 	}()
-//line std/ordered.gala:150
-	if a < b {
-//line std/ordered.gala:150
-		return -1
-	}
-//line std/ordered.gala:151
-	if a > b {
-//line std/ordered.gala:151
-		return 1
-	}
-//line std/ordered.gala:152
-	return 0
+//line std/ordered.gala:157
+	return CompareFloat(float64(a), float64(b))
 }
 
-//line std/ordered.gala:155
+//line std/ordered.gala:160
 func compareValuesUints(a uint, vb any) int {
-//line std/ordered.gala:156
+//line std/ordered.gala:161
 	var b = func() uint {
-//line std/ordered.gala:156
+//line std/ordered.gala:161
 		_subj := vb
 		var _tmp_59 uint
 		_tmp_56 := 0
@@ -598,34 +608,34 @@ func compareValuesUints(a uint, vb any) int {
 			_tmp_bu, _tmp_55 := _tmp_59, _tmp_56 == 1
 			if _tmp_55 {
 				bu := _tmp_bu
-//line std/ordered.gala:156
+//line std/ordered.gala:161
 				return bu
 			} else {
-//line std/ordered.gala:156
+//line std/ordered.gala:161
 				return uint(0)
 			}
 		}
-//line std/ordered.gala:156
+//line std/ordered.gala:161
 	}()
-//line std/ordered.gala:157
+//line std/ordered.gala:162
 	if a < b {
-//line std/ordered.gala:157
+//line std/ordered.gala:162
 		return -1
 	}
-//line std/ordered.gala:158
+//line std/ordered.gala:163
 	if a > b {
-//line std/ordered.gala:158
+//line std/ordered.gala:163
 		return 1
 	}
-//line std/ordered.gala:159
+//line std/ordered.gala:164
 	return 0
 }
 
-//line std/ordered.gala:162
+//line std/ordered.gala:167
 func compareValuesUint64s(a uint64, vb any) int {
-//line std/ordered.gala:163
+//line std/ordered.gala:168
 	var b = func() uint64 {
-//line std/ordered.gala:163
+//line std/ordered.gala:168
 		_subj := vb
 		var _tmp_64 uint64
 		_tmp_61 := 0
@@ -642,34 +652,34 @@ func compareValuesUint64s(a uint64, vb any) int {
 			_tmp_bu, _tmp_60 := _tmp_64, _tmp_61 == 1
 			if _tmp_60 {
 				bu := _tmp_bu
-//line std/ordered.gala:163
+//line std/ordered.gala:168
 				return bu
 			} else {
-//line std/ordered.gala:163
+//line std/ordered.gala:168
 				return uint64(0)
 			}
 		}
-//line std/ordered.gala:163
+//line std/ordered.gala:168
 	}()
-//line std/ordered.gala:164
+//line std/ordered.gala:169
 	if a < b {
-//line std/ordered.gala:164
+//line std/ordered.gala:169
 		return -1
 	}
-//line std/ordered.gala:165
+//line std/ordered.gala:170
 	if a > b {
-//line std/ordered.gala:165
+//line std/ordered.gala:170
 		return 1
 	}
-//line std/ordered.gala:166
+//line std/ordered.gala:171
 	return 0
 }
 
-//line std/ordered.gala:169
+//line std/ordered.gala:174
 func compareValuesUint32s(a uint32, vb any) int {
-//line std/ordered.gala:170
+//line std/ordered.gala:175
 	var b = func() uint32 {
-//line std/ordered.gala:170
+//line std/ordered.gala:175
 		_subj := vb
 		var _tmp_69 uint32
 		_tmp_66 := 0
@@ -686,34 +696,34 @@ func compareValuesUint32s(a uint32, vb any) int {
 			_tmp_bu, _tmp_65 := _tmp_69, _tmp_66 == 1
 			if _tmp_65 {
 				bu := _tmp_bu
-//line std/ordered.gala:170
+//line std/ordered.gala:175
 				return bu
 			} else {
-//line std/ordered.gala:170
+//line std/ordered.gala:175
 				return uint32(0)
 			}
 		}
-//line std/ordered.gala:170
+//line std/ordered.gala:175
 	}()
-//line std/ordered.gala:171
+//line std/ordered.gala:176
 	if a < b {
-//line std/ordered.gala:171
+//line std/ordered.gala:176
 		return -1
 	}
-//line std/ordered.gala:172
+//line std/ordered.gala:177
 	if a > b {
-//line std/ordered.gala:172
+//line std/ordered.gala:177
 		return 1
 	}
-//line std/ordered.gala:173
+//line std/ordered.gala:178
 	return 0
 }
 
-//line std/ordered.gala:176
+//line std/ordered.gala:181
 func compareValuesUint16s(a uint16, vb any) int {
-//line std/ordered.gala:177
+//line std/ordered.gala:182
 	var b = func() uint16 {
-//line std/ordered.gala:177
+//line std/ordered.gala:182
 		_subj := vb
 		var _tmp_74 uint16
 		_tmp_71 := 0
@@ -730,34 +740,34 @@ func compareValuesUint16s(a uint16, vb any) int {
 			_tmp_bu, _tmp_70 := _tmp_74, _tmp_71 == 1
 			if _tmp_70 {
 				bu := _tmp_bu
-//line std/ordered.gala:177
+//line std/ordered.gala:182
 				return bu
 			} else {
-//line std/ordered.gala:177
+//line std/ordered.gala:182
 				return uint16(0)
 			}
 		}
-//line std/ordered.gala:177
+//line std/ordered.gala:182
 	}()
-//line std/ordered.gala:178
+//line std/ordered.gala:183
 	if a < b {
-//line std/ordered.gala:178
+//line std/ordered.gala:183
 		return -1
 	}
-//line std/ordered.gala:179
+//line std/ordered.gala:184
 	if a > b {
-//line std/ordered.gala:179
+//line std/ordered.gala:184
 		return 1
 	}
-//line std/ordered.gala:180
+//line std/ordered.gala:185
 	return 0
 }
 
-//line std/ordered.gala:183
+//line std/ordered.gala:188
 func compareValuesUint8s(a uint8, vb any) int {
-//line std/ordered.gala:184
+//line std/ordered.gala:189
 	var b = func() uint8 {
-//line std/ordered.gala:184
+//line std/ordered.gala:189
 		_subj := vb
 		var _tmp_79 uint8
 		_tmp_76 := 0
@@ -774,33 +784,33 @@ func compareValuesUint8s(a uint8, vb any) int {
 			_tmp_bu, _tmp_75 := _tmp_79, _tmp_76 == 1
 			if _tmp_75 {
 				bu := _tmp_bu
-//line std/ordered.gala:184
+//line std/ordered.gala:189
 				return bu
 			} else {
-//line std/ordered.gala:184
+//line std/ordered.gala:189
 				return uint8(0)
 			}
 		}
-//line std/ordered.gala:184
+//line std/ordered.gala:189
 	}()
-//line std/ordered.gala:185
+//line std/ordered.gala:190
 	if a < b {
-//line std/ordered.gala:185
+//line std/ordered.gala:190
 		return -1
 	}
-//line std/ordered.gala:186
+//line std/ordered.gala:191
 	if a > b {
-//line std/ordered.gala:186
+//line std/ordered.gala:191
 		return 1
 	}
-//line std/ordered.gala:187
+//line std/ordered.gala:192
 	return 0
 }
 
-//line std/ordered.gala:190
+//line std/ordered.gala:195
 func panicNotOrderable(v any) int {
-//line std/ordered.gala:191
+//line std/ordered.gala:196
 	panic(fmt.Sprintf("CompareValues: type %T does not support ordering", v))
-//line std/ordered.gala:192
+//line std/ordered.gala:197
 	return 0
 }

@@ -47,6 +47,7 @@ func Of[T any](value T) *Lazy[T] {
 	var l = &Lazy[T]{value: value, once: go_interop.NewOnce(), done: true}
 //line lazy/lazy.gala:24
 	l.once.Do(func() {
+//line lazy/lazy.gala:24
 	})
 //line lazy/lazy.gala:25
 	return l
@@ -67,6 +68,7 @@ func (l *Lazy[T]) Get() T {
 		l.thunk = nil
 //line lazy/lazy.gala:33
 		l.done = true
+//line lazy/lazy.gala:34
 	})
 //line lazy/lazy.gala:35
 	return l.value
@@ -94,6 +96,7 @@ func Lazy_Map[U any, T any](l *Lazy[T], f func(T) U) *Lazy[U] {
 	return New[U](func() U {
 //line lazy/lazy.gala:42
 		return f(l.Get())
+//line lazy/lazy.gala:42
 	})
 }
 
@@ -108,5 +111,6 @@ func Lazy_FlatMap[U any, T any](l *Lazy[T], f func(T) *Lazy[U]) *Lazy[U] {
 	return New[U](func() U {
 //line lazy/lazy.gala:45
 		return f(l.Get()).Get()
+//line lazy/lazy.gala:45
 	})
 }

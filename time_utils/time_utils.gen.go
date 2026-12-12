@@ -2,15 +2,21 @@
 
 package time_utils
 
+import "fmt"
 import (
+	_ "go.gala.fyi/stdlib/go_builtins"
 	. "go.gala.fyi/stdlib/std"
+	"math"
+	"strings"
 	"time"
 )
 
-//line time_utils/time_utils.gala:7
+//line time_utils/time_utils.gala:10
 
-// Duration represents a length of time stored as nanoseconds.
-// All operations return new Duration values (immutable).
+// Duration represents a length of time stored as nanoseconds, like Go's
+// time.Duration: an int64 count, so about ±292 years.
+// All operations return new Duration values (immutable). An operation whose
+// result does not fit in an int64 nanosecond count panics rather than wrap.
 type Duration struct {
 	nanos Immutable[int64]
 }
@@ -22,719 +28,1036 @@ func (s Duration) Equal(other Duration) bool {
 	return s.nanos.Get() == other.nanos.Get()
 }
 
-//line time_utils/time_utils.gala:13
+//line time_utils/time_utils.gala:18
 
-// Instant represents an instant in time stored as nanoseconds since Unix epoch.
-// All operations return new Instant values (immutable).
+// Instant represents an instant in time: whole seconds since the Unix epoch and
+// the nanoseconds within that second (0 to 999999999), as Go's time.Time holds
+// it. It covers the Unix seconds minUnixSeconds to maxUnixSeconds (about years
+// -292277022399 to 292277024627), the times whose calendar Go computes, so
+// converting to and from time.Time, parsing, truncating and adding a Duration
+// are exact; a result outside that range panics.
+// All operations return new Instant values (immutable). UnixNanos, UnixMillis
+// and the Duration between two Instants are int64 counts; each panics when its
+// count does not fit, rather than wrap.
 type Instant struct {
-	nanos Immutable[int64]
+	sec  Immutable[int64]
+	nsec Immutable[int64]
 }
 
 func (s Instant) Copy() Instant {
-	return Instant{nanos: s.nanos}
+	return Instant{sec: s.sec, nsec: s.nsec}
 }
 func (s Instant) Equal(other Instant) bool {
-	return s.nanos.Get() == other.nanos.Get()
+	return s.sec.Get() == other.sec.Get() && s.nsec.Get() == other.nsec.Get()
 }
 
-//line time_utils/time_utils.gala:21
-
-// Nanoseconds creates a Duration from nanoseconds.
-func Nanoseconds(n int64) Duration {
-//line time_utils/time_utils.gala:23
-	return Duration{nanos: NewImmutable(n)}
-}
-
-//line time_utils/time_utils.gala:24
-
-// Microseconds creates a Duration from microseconds.
-func Microseconds(n int64) Duration {
-//line time_utils/time_utils.gala:26
-	return Duration{nanos: NewImmutable(n * 1000)}
-}
-
-//line time_utils/time_utils.gala:27
-
-// Milliseconds creates a Duration from milliseconds.
-func Milliseconds(n int64) Duration {
-//line time_utils/time_utils.gala:29
-	return Duration{nanos: NewImmutable(n * 1000000)}
-}
-
-//line time_utils/time_utils.gala:30
-
-// Seconds creates a Duration from seconds.
-func Seconds(n int64) Duration {
 //line time_utils/time_utils.gala:32
-	return Duration{nanos: NewImmutable(n * 1000000000)}
-}
 
-//line time_utils/time_utils.gala:33
-
-// Minutes creates a Duration from minutes.
-func Minutes(n int64) Duration {
+// overflow panics, reporting that the result of what does not fit in an int64.
+func overflow(what string) {
 //line time_utils/time_utils.gala:35
-	return Duration{nanos: NewImmutable(n * 60 * 1000000000)}
+	panic(fmt.Sprintf("time_utils: %s overflows int64", what))
 }
 
-//line time_utils/time_utils.gala:36
+//line time_utils/time_utils.gala:37
 
-// Hours creates a Duration from hours.
-func Hours(n int64) Duration {
-//line time_utils/time_utils.gala:38
-	return Duration{nanos: NewImmutable(n * 3600 * 1000000000)}
-}
-
-//line time_utils/time_utils.gala:39
-
-// Days creates a Duration from days.
-func Days(n int64) Duration {
+// outsideTimeRange panics, reporting that the result of what is outside the
+// times an Instant holds.
+func outsideTimeRange(what string) {
 //line time_utils/time_utils.gala:41
-	return Duration{nanos: NewImmutable(n * 86400 * 1000000000)}
+	panic(fmt.Sprintf("time_utils: %s is outside the times an Instant holds", what))
 }
 
-//line time_utils/time_utils.gala:42
+//line time_utils/time_utils.gala:43
 
-// ZeroDuration returns a zero-length duration.
-func ZeroDuration() Duration {
-//line time_utils/time_utils.gala:44
-	return Duration{nanos: NewImmutable(int64(0))}
-}
-
-//line time_utils/time_utils.gala:45
-
-// Between calculates the Duration between two Instants.
-func Between(start Instant, end Instant) Duration {
+// addChecked returns a + b, panicking when it does not fit in an int64.
+func addChecked(a int64, b int64, what string) int64 {
+//line time_utils/time_utils.gala:46
+	var sum = a + b
 //line time_utils/time_utils.gala:47
-	return Duration{nanos: NewImmutable(end.nanos.Get() - start.nanos.Get())}
-}
-
+	if (b > 0 && sum < a) || (b < 0 && sum > a) {
 //line time_utils/time_utils.gala:48
-
-// FromGoDuration converts a Go time.Duration to Duration.
-func FromGoDuration(d time.Duration) Duration {
+		overflow(what)
+	}
 //line time_utils/time_utils.gala:50
-	return Duration{nanos: NewImmutable(int64(d))}
+	return sum
 }
 
-//line time_utils/time_utils.gala:53
+//line time_utils/time_utils.gala:52
 
-// Plus adds two durations.
-func (d Duration) Plus(other Duration) Duration {
+// subChecked returns a - b, panicking when it does not fit in an int64.
+func subChecked(a int64, b int64, what string) int64 {
 //line time_utils/time_utils.gala:55
-	return Duration{nanos: NewImmutable(d.nanos.Get() + other.nanos.Get())}
-}
-
+	var diff = a - b
 //line time_utils/time_utils.gala:56
-
-// Minus subtracts a duration.
-func (d Duration) Minus(other Duration) Duration {
-//line time_utils/time_utils.gala:58
-	return Duration{nanos: NewImmutable(d.nanos.Get() - other.nanos.Get())}
-}
-
+	if (b < 0 && diff < a) || (b > 0 && diff > a) {
+//line time_utils/time_utils.gala:57
+		overflow(what)
+	}
 //line time_utils/time_utils.gala:59
+	return diff
+}
 
-// Multiply multiplies by a factor.
-func (d Duration) Multiply(factor int64) Duration {
 //line time_utils/time_utils.gala:61
-	return Duration{nanos: NewImmutable(d.nanos.Get() * factor)}
-}
 
-//line time_utils/time_utils.gala:62
-
-// Divide divides by a divisor.
-func (d Duration) Divide(divisor int64) Duration {
+// mulChecked returns a * b, panicking when it does not fit in an int64.
+func mulChecked(a int64, b int64, what string) int64 {
+//line time_utils/time_utils.gala:64
+	if a == 0 || b == 0 {
 //line time_utils/time_utils.gala:65
-	{
-//line time_utils/time_utils.gala:65
-		if divisor == 0 {
-//line time_utils/time_utils.gala:65
-			return d
-		} else {
-//line time_utils/time_utils.gala:65
-			return Duration{nanos: NewImmutable(d.nanos.Get() / divisor)}
-		}
-//line time_utils/time_utils.gala:65
+		return int64(0)
 	}
-}
-
-//line time_utils/time_utils.gala:66
-
-// Abs returns the absolute value.
-func (d Duration) Abs() Duration {
+//line time_utils/time_utils.gala:67
+	var product = a * b
+//line time_utils/time_utils.gala:68
+	if product/b != a || (b == -1 && a == math.MinInt64) {
 //line time_utils/time_utils.gala:69
-	{
-//line time_utils/time_utils.gala:69
-		if d.nanos.Get() < 0 {
-//line time_utils/time_utils.gala:69
-			return Duration{nanos: NewImmutable(-d.nanos.Get())}
-		} else {
-//line time_utils/time_utils.gala:69
-			return d
-		}
-//line time_utils/time_utils.gala:69
+		overflow(what)
 	}
-}
-
-//line time_utils/time_utils.gala:70
-
-// Negate returns the negated duration.
-func (d Duration) Negate() Duration {
-//line time_utils/time_utils.gala:72
-	return Duration{nanos: NewImmutable(-d.nanos.Get())}
+//line time_utils/time_utils.gala:71
+	return product
 }
 
 //line time_utils/time_utils.gala:73
 
-// IsZero returns true if the duration is zero.
-func (d Duration) IsZero() bool {
-//line time_utils/time_utils.gala:75
-	return d.nanos.Get() == 0
-}
-
-//line time_utils/time_utils.gala:76
-
-// IsNegative returns true if the duration is negative.
-func (d Duration) IsNegative() bool {
+// scaled returns a * k for a positive k, panicking when it does not fit in an
+// int64. limit is math.MaxInt64 / k, passed as a constant so that no division
+// runs; for each k used here, -limit is also math.MinInt64 / k.
+func scaled(a int64, k int64, limit int64, what string) int64 {
 //line time_utils/time_utils.gala:78
-	return d.nanos.Get() < 0
-}
-
+	if a > limit || a < -limit {
 //line time_utils/time_utils.gala:79
-
-// IsPositive returns true if the duration is positive.
-func (d Duration) IsPositive() bool {
+		overflow(what)
+	}
 //line time_utils/time_utils.gala:81
-	return d.nanos.Get() > 0
+	return a * k
 }
 
-//line time_utils/time_utils.gala:84
+//line time_utils/time_utils.gala:83
 
-// ToNanos returns the duration in nanoseconds.
-func (d Duration) ToNanos() int64 {
+// floorDiv divides n by a positive d, rounding toward negative infinity.
+func floorDiv(n int64, d int64) int64 {
+//line time_utils/time_utils.gala:85
+	{
+//line time_utils/time_utils.gala:85
+		if n%d < 0 {
+//line time_utils/time_utils.gala:85
+			return n/d - 1
+		} else {
+//line time_utils/time_utils.gala:85
+			return n / d
+		}
+//line time_utils/time_utils.gala:85
+	}
+}
+
 //line time_utils/time_utils.gala:86
-	return d.nanos.Get()
+
+// floorMod is n modulo a positive d, in [0, d).
+func floorMod(n int64, d int64) int64 {
+//line time_utils/time_utils.gala:88
+	{
+//line time_utils/time_utils.gala:88
+		if n%d < 0 {
+//line time_utils/time_utils.gala:88
+			return n%d + d
+		} else {
+//line time_utils/time_utils.gala:88
+			return n % d
+		}
+//line time_utils/time_utils.gala:88
+	}
 }
 
-//line time_utils/time_utils.gala:87
-
-// ToMicros returns the duration in microseconds.
-func (d Duration) ToMicros() int64 {
 //line time_utils/time_utils.gala:89
-	return d.nanos.Get() / 1000
-}
 
-//line time_utils/time_utils.gala:90
-
-// ToMillis returns the duration in milliseconds.
-func (d Duration) ToMillis() int64 {
+// maxUnixSeconds is the latest Unix second a time.Time can hold: Go counts
+// from year 1 internally, 62135596800 seconds before the Unix epoch.
+func maxUnixSeconds() int64 {
 //line time_utils/time_utils.gala:92
-	return d.nanos.Get() / 1000000
+	return 9223371974719179007
 }
 
 //line time_utils/time_utils.gala:93
 
-// ToSeconds returns the duration in seconds.
-func (d Duration) ToSeconds() int64 {
-//line time_utils/time_utils.gala:95
-	return d.nanos.Get() / 1000000000
-}
-
-//line time_utils/time_utils.gala:96
-
-// ToMinutes returns the duration in minutes.
-func (d Duration) ToMinutes() int64 {
+// minUnixSeconds is the earliest Unix second an Instant holds: the start of
+// year -292277022399. Go computes the calendar from there on in every
+// supported version (newer ones reach a little earlier); before it, Year,
+// Format and the truncations can wrap.
+func minUnixSeconds() int64 {
 //line time_utils/time_utils.gala:98
-	return d.nanos.Get() / (60 * 1000000000)
+	return -9223372028715321600
 }
 
 //line time_utils/time_utils.gala:99
 
-// ToHours returns the duration in hours.
-func (d Duration) ToHours() int64 {
-//line time_utils/time_utils.gala:101
-	return d.nanos.Get() / (3600 * 1000000000)
-}
-
-//line time_utils/time_utils.gala:102
-
-// ToDays returns the duration in days.
-func (d Duration) ToDays() int64 {
-//line time_utils/time_utils.gala:104
-	return d.nanos.Get() / (86400 * 1000000000)
-}
-
-//line time_utils/time_utils.gala:105
-
-// ToGoDuration converts to Go time.Duration.
-func (d Duration) ToGoDuration() time.Duration {
+// countOf is sec seconds plus sub, in units of which a second holds perSecond
+// and |sub| < perSecond, as one int64 count. It panics when the count does not
+// fit. A sec and sub of opposite signs are first moved one second toward each
+// other, so a count just inside the int64 range is not lost to an overflowing
+// intermediate product.
+func countOf(sec int64, sub int64, perSecond int64, limit int64, what string) int64 {
+//line time_utils/time_utils.gala:106
+	if sec < 0 && sub > 0 {
 //line time_utils/time_utils.gala:107
-	return time.Duration(d.nanos.Get())
-}
-
-//line time_utils/time_utils.gala:108
-
-// Compare compares two durations.
-// Returns -1 if d < other, 0 if d == other, 1 if d > other.
-func (d Duration) Compare(other Duration) int {
+		return addChecked(scaled(sec+1, perSecond, limit, what), sub-perSecond, what)
+	}
+//line time_utils/time_utils.gala:109
+	if sec > 0 && sub < 0 {
+//line time_utils/time_utils.gala:110
+		return addChecked(scaled(sec-1, perSecond, limit, what), sub+perSecond, what)
+	}
 //line time_utils/time_utils.gala:112
-	if d.nanos.Get() < other.nanos.Get() {
-//line time_utils/time_utils.gala:113
-		return -1
-	}
-//line time_utils/time_utils.gala:115
-	if d.nanos.Get() > other.nanos.Get() {
+	return addChecked(scaled(sec, perSecond, limit, what), sub, what)
+}
+
 //line time_utils/time_utils.gala:116
-		return 1
-	}
+
+// Nanoseconds creates a Duration from nanoseconds.
+func Nanoseconds(n int64) Duration {
 //line time_utils/time_utils.gala:118
-	return 0
+	return Duration{nanos: NewImmutable(n)}
 }
 
-//line time_utils/time_utils.gala:120
+//line time_utils/time_utils.gala:119
 
-// Equals returns true if two durations are equal.
-func (d Duration) Equals(other Duration) bool {
+// Microseconds creates a Duration from microseconds.
+func Microseconds(n int64) Duration {
+//line time_utils/time_utils.gala:121
+	return Duration{nanos: NewImmutable(scaled(n, 1000, 9223372036854775, "Microseconds"))}
+}
+
 //line time_utils/time_utils.gala:122
-	return d.nanos.Get() == other.nanos.Get()
+
+// Milliseconds creates a Duration from milliseconds.
+func Milliseconds(n int64) Duration {
+//line time_utils/time_utils.gala:124
+	return Duration{nanos: NewImmutable(scaled(n, 1000000, 9223372036854, "Milliseconds"))}
 }
 
-//line time_utils/time_utils.gala:123
-
-// String returns a human-readable string representation.
-func (d Duration) String() string {
 //line time_utils/time_utils.gala:125
-	return d.ToGoDuration().String()
+
+// Seconds creates a Duration from seconds.
+func Seconds(n int64) Duration {
+//line time_utils/time_utils.gala:127
+	return Duration{nanos: NewImmutable(scaled(n, 1000000000, 9223372036, "Seconds"))}
 }
 
 //line time_utils/time_utils.gala:128
 
-// Now returns the current instant.
-func Now() Instant {
+// Minutes creates a Duration from minutes.
+func Minutes(n int64) Duration {
 //line time_utils/time_utils.gala:130
-	return Instant{nanos: NewImmutable(time.Now().UnixNano())}
+	return Duration{nanos: NewImmutable(scaled(n, 60*1000000000, 153722867, "Minutes"))}
 }
 
 //line time_utils/time_utils.gala:131
 
-// FromUnixSeconds creates an Instant from Unix seconds.
-func FromUnixSeconds(secs int64) Instant {
+// Hours creates a Duration from hours.
+func Hours(n int64) Duration {
 //line time_utils/time_utils.gala:133
-	return Instant{nanos: NewImmutable(secs * 1000000000)}
+	return Duration{nanos: NewImmutable(scaled(n, 3600*1000000000, 2562047, "Hours"))}
 }
 
 //line time_utils/time_utils.gala:134
 
-// FromUnixMillis creates an Instant from Unix milliseconds.
-func FromUnixMillis(millis int64) Instant {
+// Days creates a Duration from days.
+func Days(n int64) Duration {
 //line time_utils/time_utils.gala:136
-	return Instant{nanos: NewImmutable(millis * 1000000)}
+	return Duration{nanos: NewImmutable(scaled(n, 86400*1000000000, 106751, "Days"))}
 }
 
 //line time_utils/time_utils.gala:137
 
-// FromUnixNanos creates an Instant from Unix nanoseconds.
-func FromUnixNanos(nanos int64) Instant {
+// ZeroDuration returns a zero-length duration.
+func ZeroDuration() Duration {
 //line time_utils/time_utils.gala:139
-	return Instant{nanos: NewImmutable(nanos)}
+	return Duration{nanos: NewImmutable(int64(0))}
 }
 
 //line time_utils/time_utils.gala:140
 
-// FromGoTime creates an Instant from Go time.Time.
-func FromGoTime(t time.Time) Instant {
-//line time_utils/time_utils.gala:142
-	return Instant{nanos: NewImmutable(t.UnixNano())}
-}
-
+// Between calculates the Duration between two Instants.
+// It panics when the Duration does not fit (more than about 292 years).
+func Between(start Instant, end Instant) Duration {
 //line time_utils/time_utils.gala:143
-
-// UnixEpoch returns the Unix epoch (January 1, 1970 UTC).
-func UnixEpoch() Instant {
-//line time_utils/time_utils.gala:145
-	return Instant{nanos: NewImmutable(int64(0))}
+	return durationBetween(end, start, "Between")
 }
 
-//line time_utils/time_utils.gala:146
+//line time_utils/time_utils.gala:144
 
-// Parse parses a time string with the given layout.
-func Parse(layout string, value string) Option[Instant] {
+// FromGoDuration converts a Go time.Duration to Duration.
+func FromGoDuration(d time.Duration) Duration {
+//line time_utils/time_utils.gala:146
+	return Duration{nanos: NewImmutable(int64(d))}
+}
+
 //line time_utils/time_utils.gala:149
-	var result, err = time.Parse(layout, value)
-//line time_utils/time_utils.gala:150
-	return When(err == nil, FromGoTime(result))
+
+// Plus adds two durations.
+func (d Duration) Plus(other Duration) Duration {
+//line time_utils/time_utils.gala:151
+	return Duration{nanos: NewImmutable(addChecked(d.nanos.Get(), other.nanos.Get(), "Duration.Plus"))}
 }
 
 //line time_utils/time_utils.gala:152
 
-// ParseISO parses an ISO 8601 time string.
-func ParseISO(value string) Option[Instant] {
+// Minus subtracts a duration.
+func (d Duration) Minus(other Duration) Duration {
 //line time_utils/time_utils.gala:154
-	return Parse(time.RFC3339, value)
+	return Duration{nanos: NewImmutable(subChecked(d.nanos.Get(), other.nanos.Get(), "Duration.Minus"))}
 }
 
 //line time_utils/time_utils.gala:155
 
-// ParseRFC3339 parses an RFC 3339 time string.
-func ParseRFC3339(value string) Option[Instant] {
+// Multiply multiplies by a factor.
+func (d Duration) Multiply(factor int64) Duration {
 //line time_utils/time_utils.gala:157
-	return Parse(time.RFC3339, value)
+	return Duration{nanos: NewImmutable(mulChecked(d.nanos.Get(), factor, "Duration.Multiply"))}
 }
 
 //line time_utils/time_utils.gala:158
 
-// ParseRFC3339Nano parses an RFC 3339 time string with nanosecond precision.
-func ParseRFC3339Nano(value string) Option[Instant] {
-//line time_utils/time_utils.gala:160
-	return Parse(time.RFC3339Nano, value)
-}
-
+// Divide divides by a divisor.
+func (d Duration) Divide(divisor int64) Duration {
+//line time_utils/time_utils.gala:161
+	{
+//line time_utils/time_utils.gala:161
+		if divisor == 0 {
+//line time_utils/time_utils.gala:161
+			return d
+		} else {
+//line time_utils/time_utils.gala:162
+			{
+//line time_utils/time_utils.gala:162
+				if divisor == -1 {
+//line time_utils/time_utils.gala:162
+					return Duration{nanos: NewImmutable(subChecked(0, d.nanos.Get(), "Duration.Divide"))}
+				} else {
 //line time_utils/time_utils.gala:163
-
-// Plus adds a Duration to the Instant.
-func (i Instant) Plus(d Duration) Instant {
-//line time_utils/time_utils.gala:165
-	return Instant{nanos: NewImmutable(i.nanos.Get() + d.nanos.Get())}
+					return Duration{nanos: NewImmutable(d.nanos.Get() / divisor)}
+				}
+//line time_utils/time_utils.gala:163
+			}
+		}
+//line time_utils/time_utils.gala:163
+	}
 }
 
-//line time_utils/time_utils.gala:166
+//line time_utils/time_utils.gala:164
 
-// Minus subtracts a Duration from the Instant.
-func (i Instant) Minus(d Duration) Instant {
-//line time_utils/time_utils.gala:168
-	return Instant{nanos: NewImmutable(i.nanos.Get() - d.nanos.Get())}
-}
-
+// Abs returns the absolute value.
+// As Go's time.Duration.Abs, the smallest Duration, whose negation does not
+// fit, gives the largest.
+func (d Duration) Abs() Duration {
 //line time_utils/time_utils.gala:169
-
-// Until calculates the Duration from this Instant to another.
-func (i Instant) Until(other Instant) Duration {
-//line time_utils/time_utils.gala:171
-	return Duration{nanos: NewImmutable(other.nanos.Get() - i.nanos.Get())}
+	{
+//line time_utils/time_utils.gala:169
+		if d.nanos.Get() == math.MinInt64 {
+//line time_utils/time_utils.gala:169
+			return Duration{nanos: NewImmutable[int64](math.MaxInt64)}
+		} else {
+//line time_utils/time_utils.gala:169
+			{
+//line time_utils/time_utils.gala:169
+				if d.nanos.Get() < 0 {
+//line time_utils/time_utils.gala:169
+					return d.Negate()
+				} else {
+//line time_utils/time_utils.gala:169
+					return d
+				}
+//line time_utils/time_utils.gala:169
+			}
+		}
+//line time_utils/time_utils.gala:169
+	}
 }
 
+//line time_utils/time_utils.gala:170
+
+// Negate returns the negated duration.
+func (d Duration) Negate() Duration {
 //line time_utils/time_utils.gala:172
-
-// Since calculates the Duration from another Instant to this one.
-func (i Instant) Since(other Instant) Duration {
-//line time_utils/time_utils.gala:174
-	return Duration{nanos: NewImmutable(i.nanos.Get() - other.nanos.Get())}
+	return Duration{nanos: NewImmutable(subChecked(0, d.nanos.Get(), "Duration.Negate"))}
 }
 
+//line time_utils/time_utils.gala:173
+
+// IsZero returns true if the duration is zero.
+func (d Duration) IsZero() bool {
 //line time_utils/time_utils.gala:175
-
-// IsBefore returns true if this Instant is before another.
-func (i Instant) IsBefore(other Instant) bool {
-//line time_utils/time_utils.gala:177
-	return i.nanos.Get() < other.nanos.Get()
+	return d.nanos.Get() == 0
 }
 
+//line time_utils/time_utils.gala:176
+
+// IsNegative returns true if the duration is negative.
+func (d Duration) IsNegative() bool {
 //line time_utils/time_utils.gala:178
-
-// IsAfter returns true if this Instant is after another.
-func (i Instant) IsAfter(other Instant) bool {
-//line time_utils/time_utils.gala:180
-	return i.nanos.Get() > other.nanos.Get()
+	return d.nanos.Get() < 0
 }
 
-//line time_utils/time_utils.gala:181
+//line time_utils/time_utils.gala:179
 
-// Equals returns true if two Instants represent the same moment.
-func (i Instant) Equals(other Instant) bool {
-//line time_utils/time_utils.gala:183
-	return i.nanos.Get() == other.nanos.Get()
+// IsPositive returns true if the duration is positive.
+func (d Duration) IsPositive() bool {
+//line time_utils/time_utils.gala:181
+	return d.nanos.Get() > 0
 }
 
 //line time_utils/time_utils.gala:184
 
-// Compare compares two instants.
-// Returns -1 if i < other, 0 if i == other, 1 if i > other.
-func (i Instant) Compare(other Instant) int {
-//line time_utils/time_utils.gala:188
-	if i.nanos.Get() < other.nanos.Get() {
+// ToNanos returns the duration in nanoseconds.
+func (d Duration) ToNanos() int64 {
+//line time_utils/time_utils.gala:186
+	return d.nanos.Get()
+}
+
+//line time_utils/time_utils.gala:187
+
+// ToMicros returns the duration in microseconds.
+func (d Duration) ToMicros() int64 {
 //line time_utils/time_utils.gala:189
-		return -1
-	}
-//line time_utils/time_utils.gala:191
-	if i.nanos.Get() > other.nanos.Get() {
+	return d.nanos.Get() / 1000
+}
+
+//line time_utils/time_utils.gala:190
+
+// ToMillis returns the duration in milliseconds.
+func (d Duration) ToMillis() int64 {
 //line time_utils/time_utils.gala:192
-		return 1
-	}
-//line time_utils/time_utils.gala:194
-	return 0
+	return d.nanos.Get() / 1000000
+}
+
+//line time_utils/time_utils.gala:193
+
+// ToSeconds returns the duration in seconds.
+func (d Duration) ToSeconds() int64 {
+//line time_utils/time_utils.gala:195
+	return d.nanos.Get() / 1000000000
 }
 
 //line time_utils/time_utils.gala:196
 
-// Min returns the earlier of two instants.
-func (i Instant) Min(other Instant) Instant {
+// ToMinutes returns the duration in minutes.
+func (d Duration) ToMinutes() int64 {
 //line time_utils/time_utils.gala:198
-	{
-//line time_utils/time_utils.gala:198
-		if i.nanos.Get() < other.nanos.Get() {
-//line time_utils/time_utils.gala:198
-			return i
-		} else {
-//line time_utils/time_utils.gala:198
-			return other
-		}
-//line time_utils/time_utils.gala:198
-	}
+	return d.nanos.Get() / (60 * 1000000000)
 }
 
 //line time_utils/time_utils.gala:199
 
-// Max returns the later of two instants.
-func (i Instant) Max(other Instant) Instant {
+// ToHours returns the duration in hours.
+func (d Duration) ToHours() int64 {
 //line time_utils/time_utils.gala:201
-	{
-//line time_utils/time_utils.gala:201
-		if i.nanos.Get() > other.nanos.Get() {
-//line time_utils/time_utils.gala:201
-			return i
-		} else {
-//line time_utils/time_utils.gala:201
-			return other
-		}
-//line time_utils/time_utils.gala:201
-	}
+	return d.nanos.Get() / (3600 * 1000000000)
 }
 
+//line time_utils/time_utils.gala:202
+
+// ToDays returns the duration in days.
+func (d Duration) ToDays() int64 {
 //line time_utils/time_utils.gala:204
-
-// UnixSeconds returns the Unix timestamp in seconds.
-func (i Instant) UnixSeconds() int64 {
-//line time_utils/time_utils.gala:206
-	return i.nanos.Get() / 1000000000
+	return d.nanos.Get() / (86400 * 1000000000)
 }
 
+//line time_utils/time_utils.gala:205
+
+// ToGoDuration converts to Go time.Duration.
+func (d Duration) ToGoDuration() time.Duration {
 //line time_utils/time_utils.gala:207
-
-// UnixMillis returns the Unix timestamp in milliseconds.
-func (i Instant) UnixMillis() int64 {
-//line time_utils/time_utils.gala:209
-	return i.nanos.Get() / 1000000
+	return time.Duration(d.nanos.Get())
 }
 
-//line time_utils/time_utils.gala:210
+//line time_utils/time_utils.gala:208
 
-// UnixNanos returns the Unix timestamp in nanoseconds.
-func (i Instant) UnixNanos() int64 {
+// Compare compares two durations.
+// Returns -1 if d < other, 0 if d == other, 1 if d > other.
+func (d Duration) Compare(other Duration) int {
 //line time_utils/time_utils.gala:212
-	return i.nanos.Get()
-}
-
+	if d.nanos.Get() < other.nanos.Get() {
 //line time_utils/time_utils.gala:213
-
-// ToGoTime converts to Go time.Time in UTC.
-func (i Instant) ToGoTime() time.Time {
+		return -1
+	}
 //line time_utils/time_utils.gala:215
-	return time.Unix(0, i.nanos.Get()).UTC()
-}
-
+	if d.nanos.Get() > other.nanos.Get() {
 //line time_utils/time_utils.gala:216
-
-// Format formats the Instant using the given layout.
-func (i Instant) Format(layout string) string {
+		return 1
+	}
 //line time_utils/time_utils.gala:218
-	return i.ToGoTime().Format(layout)
+	return 0
 }
 
-//line time_utils/time_utils.gala:219
+//line time_utils/time_utils.gala:220
 
-// FormatISO formats the Instant in ISO 8601 format.
-func (i Instant) FormatISO() string {
-//line time_utils/time_utils.gala:221
-	return i.Format(time.RFC3339)
-}
-
+// Equals returns true if two durations are equal.
+func (d Duration) Equals(other Duration) bool {
 //line time_utils/time_utils.gala:222
-
-// FormatRFC3339 formats the Instant in RFC 3339 format.
-func (i Instant) FormatRFC3339() string {
-//line time_utils/time_utils.gala:224
-	return i.Format(time.RFC3339)
+	return d.nanos.Get() == other.nanos.Get()
 }
 
-//line time_utils/time_utils.gala:225
+//line time_utils/time_utils.gala:223
 
-// FormatRFC3339Nano formats the Instant in RFC 3339 format with nanosecond precision.
-func (i Instant) FormatRFC3339Nano() string {
-//line time_utils/time_utils.gala:227
-	return i.Format(time.RFC3339Nano)
+// String returns a human-readable string representation.
+func (d Duration) String() string {
+//line time_utils/time_utils.gala:225
+	return d.ToGoDuration().String()
 }
 
 //line time_utils/time_utils.gala:228
 
-// String returns the ISO 8601 representation.
-func (i Instant) String() string {
+// Now returns the current instant.
+func Now() Instant {
 //line time_utils/time_utils.gala:230
-	return i.FormatISO()
+	return FromGoTime(time.Now())
 }
 
-//line time_utils/time_utils.gala:233
+//line time_utils/time_utils.gala:231
 
-// Year returns the year.
-func (i Instant) Year() int {
+// FromUnixSeconds creates an Instant from Unix seconds. It panics outside
+// minUnixSeconds to maxUnixSeconds.
+func FromUnixSeconds(secs int64) Instant {
 //line time_utils/time_utils.gala:235
-	return i.ToGoTime().Year()
-}
-
+	if secs > maxUnixSeconds() || secs < minUnixSeconds() {
 //line time_utils/time_utils.gala:236
-
-// Month returns the month (1-12).
-func (i Instant) Month() int {
+		outsideTimeRange("FromUnixSeconds")
+	}
 //line time_utils/time_utils.gala:238
-	return int(i.ToGoTime().Month())
+	return Instant{sec: NewImmutable(secs), nsec: NewImmutable(int64(0))}
 }
 
-//line time_utils/time_utils.gala:239
+//line time_utils/time_utils.gala:240
 
-// Day returns the day of the month (1-31).
-func (i Instant) Day() int {
-//line time_utils/time_utils.gala:241
-	return i.ToGoTime().Day()
+// FromUnixMillis creates an Instant from Unix milliseconds.
+func FromUnixMillis(millis int64) Instant {
+//line time_utils/time_utils.gala:243
+	return Instant{sec: NewImmutable(floorDiv(millis, 1000)), nsec: NewImmutable(floorMod(millis, 1000) * 1000000)}
 }
 
-//line time_utils/time_utils.gala:242
-
-// Hour returns the hour (0-23).
-func (i Instant) Hour() int {
 //line time_utils/time_utils.gala:244
-	return i.ToGoTime().Hour()
-}
 
-//line time_utils/time_utils.gala:245
-
-// Minute returns the minute (0-59).
-func (i Instant) Minute() int {
+// FromUnixNanos creates an Instant from Unix nanoseconds.
+func FromUnixNanos(nanos int64) Instant {
 //line time_utils/time_utils.gala:247
-	return i.ToGoTime().Minute()
+	return Instant{sec: NewImmutable(floorDiv(nanos, 1000000000)), nsec: NewImmutable(floorMod(nanos, 1000000000))}
 }
 
 //line time_utils/time_utils.gala:248
 
-// Second returns the second (0-59).
-func (i Instant) Second() int {
-//line time_utils/time_utils.gala:250
-	return i.ToGoTime().Second()
-}
-
-//line time_utils/time_utils.gala:251
-
-// Nanosecond returns the nanosecond (0-999999999).
-func (i Instant) Nanosecond() int {
+// FromGoTime creates an Instant from Go time.Time. It is exact, and panics for a
+// time before year -292277022399 (minUnixSeconds).
+func FromGoTime(t time.Time) Instant {
+//line time_utils/time_utils.gala:252
+	var secs = t.Unix()
 //line time_utils/time_utils.gala:253
-	return i.ToGoTime().Nanosecond()
-}
-
+	if secs > maxUnixSeconds() || secs < minUnixSeconds() {
 //line time_utils/time_utils.gala:254
-
-// Weekday returns the day of the week (0=Sunday, 6=Saturday).
-func (i Instant) Weekday() int {
-//line time_utils/time_utils.gala:256
-	return int(i.ToGoTime().Weekday())
-}
-
-//line time_utils/time_utils.gala:257
-
-// YearDay returns the day of the year (1-366).
-func (i Instant) YearDay() int {
-//line time_utils/time_utils.gala:259
-	return i.ToGoTime().YearDay()
-}
-
-//line time_utils/time_utils.gala:260
-
-// InTimezone returns the Instant formatted in a specific timezone.
-func (i Instant) InTimezone(tz string) Option[time.Time] {
-//line time_utils/time_utils.gala:263
-	var loc, err = time.LoadLocation(tz)
-//line time_utils/time_utils.gala:264
-	if err != nil {
-//line time_utils/time_utils.gala:265
-		return None[time.Time]{}.Apply()
+		outsideTimeRange("FromGoTime")
 	}
-//line time_utils/time_utils.gala:267
-	return Some[time.Time]{}.Apply(i.ToGoTime().In(loc))
+//line time_utils/time_utils.gala:256
+	return Instant{sec: NewImmutable(secs), nsec: NewImmutable(int64(t.Nanosecond()))}
 }
 
+//line time_utils/time_utils.gala:258
+
+// UnixEpoch returns the Unix epoch (January 1, 1970 UTC).
+func UnixEpoch() Instant {
+//line time_utils/time_utils.gala:260
+	return Instant{sec: NewImmutable(int64(0)), nsec: NewImmutable(int64(0))}
+}
+
+//line time_utils/time_utils.gala:261
+
+// Parse parses a time string with the given layout.
+// It is None when value does not parse, and when layout has no year, as
+// time.Kitchen has none: Go reads such a value as a time in year 0, which is not
+// the date meant. A layout counts as having a year when its text contains "06"
+// (the 2006 and 06 elements); literal text with "06" in it counts too.
+func Parse(layout string, value string) Option[Instant] {
+//line time_utils/time_utils.gala:268
+	{
+//line time_utils/time_utils.gala:268
+		if strings.Contains(layout, "06") {
+//line time_utils/time_utils.gala:268
+			return Option_Map(Try_ToOption[time.Time](GoTry(time.Parse(layout, value))), FromGoTime)
+		} else {
+//line time_utils/time_utils.gala:268
+			return None[Instant]{}.Apply()
+		}
+//line time_utils/time_utils.gala:268
+	}
+}
+
+//line time_utils/time_utils.gala:269
+
+// ParseISO parses an ISO 8601 time string.
+func ParseISO(value string) Option[Instant] {
 //line time_utils/time_utils.gala:271
+	return Parse(time.RFC3339, value)
+}
 
-// TruncateToSecond truncates to the start of the current second.
-func (i Instant) TruncateToSecond() Instant {
+//line time_utils/time_utils.gala:272
+
+// ParseRFC3339 parses an RFC 3339 time string.
+func ParseRFC3339(value string) Option[Instant] {
 //line time_utils/time_utils.gala:274
-	var t = i.ToGoTime().Truncate(time.Second)
+	return Parse(time.RFC3339, value)
+}
+
 //line time_utils/time_utils.gala:275
-	return FromGoTime(t)
-}
 
+// ParseRFC3339Nano parses an RFC 3339 time string with nanosecond precision.
+func ParseRFC3339Nano(value string) Option[Instant] {
 //line time_utils/time_utils.gala:277
+	return Parse(time.RFC3339Nano, value)
+}
 
-// TruncateToMinute truncates to the start of the current minute.
-func (i Instant) TruncateToMinute() Instant {
 //line time_utils/time_utils.gala:280
-	var t = i.ToGoTime().Truncate(time.Minute)
-//line time_utils/time_utils.gala:281
-	return FromGoTime(t)
-}
 
-//line time_utils/time_utils.gala:283
-
-// TruncateToHour truncates to the start of the current hour.
-func (i Instant) TruncateToHour() Instant {
+// Plus adds a Duration to the Instant.
+func (i Instant) Plus(d Duration) Instant {
+//line time_utils/time_utils.gala:284
+	var rawNsec = i.nsec.Get() + d.nanos.Get()%1000000000
+//line time_utils/time_utils.gala:285
+	var carry = carryOf(rawNsec)
 //line time_utils/time_utils.gala:286
-	var t = i.ToGoTime().Truncate(time.Hour)
-//line time_utils/time_utils.gala:287
-	return FromGoTime(t)
-}
-
+	var sec = i.sec.Get() + d.nanos.Get()/1000000000 + carry
 //line time_utils/time_utils.gala:289
-
-// TruncateToDay truncates to the start of the current day (UTC).
-func (i Instant) TruncateToDay() Instant {
-//line time_utils/time_utils.gala:292
-	var t = i.ToGoTime()
+	var wrapped = (d.nanos.Get() > 0 && sec < i.sec.Get()) || (d.nanos.Get() < 0 && sec > i.sec.Get())
+//line time_utils/time_utils.gala:290
+	if wrapped || sec > maxUnixSeconds() || sec < minUnixSeconds() {
+//line time_utils/time_utils.gala:291
+		outsideTimeRange("Instant.Plus")
+	}
 //line time_utils/time_utils.gala:293
-	var truncated = time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
-//line time_utils/time_utils.gala:294
-	return FromGoTime(truncated)
+	return Instant{sec: NewImmutable(sec), nsec: NewImmutable(rawNsec - carry*1000000000)}
 }
 
+//line time_utils/time_utils.gala:295
+
+// Minus subtracts a Duration from the Instant.
+func (i Instant) Minus(d Duration) Instant {
 //line time_utils/time_utils.gala:298
-
-// Sleep pauses execution for the given duration.
-func Sleep(d Duration) {
-//line time_utils/time_utils.gala:301
-	time.Sleep(d.ToGoDuration())
-}
-
+	var rawNsec = i.nsec.Get() - d.nanos.Get()%1000000000
+//line time_utils/time_utils.gala:299
+	var carry = carryOf(rawNsec)
+//line time_utils/time_utils.gala:300
+	var sec = i.sec.Get() - d.nanos.Get()/1000000000 + carry
 //line time_utils/time_utils.gala:303
-
-// After returns the instant after the given duration from now.
-func After(d Duration) Instant {
+	var wrapped = (d.nanos.Get() > 0 && sec > i.sec.Get()) || (d.nanos.Get() < 0 && sec < i.sec.Get())
+//line time_utils/time_utils.gala:304
+	if wrapped || sec > maxUnixSeconds() || sec < minUnixSeconds() {
 //line time_utils/time_utils.gala:305
-	return Now().Plus(d)
-}
-
-//line time_utils/time_utils.gala:306
-
-// SinceNow calculates how long ago an instant was.
-func (i Instant) SinceNow() Duration {
-//line time_utils/time_utils.gala:308
-	return Now().Since(i)
+		outsideTimeRange("Instant.Minus")
+	}
+//line time_utils/time_utils.gala:307
+	return Instant{sec: NewImmutable(sec), nsec: NewImmutable(rawNsec - carry*1000000000)}
 }
 
 //line time_utils/time_utils.gala:309
 
-// UntilNow calculates how long until an instant (negative if in the past).
-func (i Instant) UntilNow() Duration {
-//line time_utils/time_utils.gala:311
-	return i.Until(Now())
+// carryOf is the whole seconds a nanosecond sum in (-1e9, 2e9) carries: -1, 0
+// or 1.
+func carryOf(rawNsec int64) int64 {
+//line time_utils/time_utils.gala:313
+	{
+//line time_utils/time_utils.gala:313
+		if rawNsec >= 1000000000 {
+//line time_utils/time_utils.gala:313
+			return int64(1)
+		} else {
+//line time_utils/time_utils.gala:313
+			{
+//line time_utils/time_utils.gala:313
+				if rawNsec < 0 {
+//line time_utils/time_utils.gala:313
+					return int64(-1)
+				} else {
+//line time_utils/time_utils.gala:313
+					return int64(0)
+				}
+//line time_utils/time_utils.gala:313
+			}
+		}
+//line time_utils/time_utils.gala:313
+	}
 }
 
 //line time_utils/time_utils.gala:314
+
+// Until calculates the Duration from this Instant to another.
+// It panics when the Duration does not fit (more than about 292 years).
+func (i Instant) Until(other Instant) Duration {
+//line time_utils/time_utils.gala:317
+	return durationBetween(other, i, "Instant.Until")
+}
+
+//line time_utils/time_utils.gala:318
+
+// Since calculates the Duration from another Instant to this one.
+// It panics when the Duration does not fit (more than about 292 years).
+func (i Instant) Since(other Instant) Duration {
+//line time_utils/time_utils.gala:321
+	return durationBetween(i, other, "Instant.Since")
+}
+
+//line time_utils/time_utils.gala:322
+
+// durationBetween is the Duration from b to a; what names the caller in a panic.
+func durationBetween(a Instant, b Instant, what string) Duration {
+//line time_utils/time_utils.gala:325
+	return Duration{nanos: NewImmutable(countOf(subChecked(a.sec.Get(), b.sec.Get(), what), a.nsec.Get()-b.nsec.Get(), 1000000000, 9223372036, what))}
+}
+
+//line time_utils/time_utils.gala:326
+
+// IsBefore returns true if this Instant is before another.
+func (i Instant) IsBefore(other Instant) bool {
+//line time_utils/time_utils.gala:328
+	return i.sec.Get() < other.sec.Get() || (i.sec.Get() == other.sec.Get() && i.nsec.Get() < other.nsec.Get())
+}
+
+//line time_utils/time_utils.gala:329
+
+// IsAfter returns true if this Instant is after another.
+func (i Instant) IsAfter(other Instant) bool {
+//line time_utils/time_utils.gala:331
+	return other.IsBefore(i)
+}
+
+//line time_utils/time_utils.gala:332
+
+// Equals returns true if two Instants represent the same moment.
+func (i Instant) Equals(other Instant) bool {
+//line time_utils/time_utils.gala:334
+	return i.sec.Get() == other.sec.Get() && i.nsec.Get() == other.nsec.Get()
+}
+
+//line time_utils/time_utils.gala:335
+
+// Compare compares two instants.
+// Returns -1 if i < other, 0 if i == other, 1 if i > other.
+func (i Instant) Compare(other Instant) int {
+//line time_utils/time_utils.gala:339
+	{
+//line time_utils/time_utils.gala:339
+		if i.sec.Get() != other.sec.Get() {
+//line time_utils/time_utils.gala:339
+			{
+//line time_utils/time_utils.gala:339
+				if i.sec.Get() < other.sec.Get() {
+//line time_utils/time_utils.gala:339
+					return -1
+				} else {
+//line time_utils/time_utils.gala:339
+					return 1
+				}
+//line time_utils/time_utils.gala:339
+			}
+		} else {
+//line time_utils/time_utils.gala:340
+			{
+//line time_utils/time_utils.gala:340
+				if i.nsec.Get() < other.nsec.Get() {
+//line time_utils/time_utils.gala:340
+					return -1
+				} else {
+//line time_utils/time_utils.gala:340
+					{
+//line time_utils/time_utils.gala:340
+						if i.nsec.Get() > other.nsec.Get() {
+//line time_utils/time_utils.gala:340
+							return 1
+						} else {
+//line time_utils/time_utils.gala:340
+							return 0
+						}
+//line time_utils/time_utils.gala:340
+					}
+				}
+//line time_utils/time_utils.gala:340
+			}
+		}
+//line time_utils/time_utils.gala:340
+	}
+}
+
+//line time_utils/time_utils.gala:341
+
+// Min returns the earlier of two instants.
+func (i Instant) Min(other Instant) Instant {
+//line time_utils/time_utils.gala:343
+	{
+//line time_utils/time_utils.gala:343
+		if i.IsBefore(other) {
+//line time_utils/time_utils.gala:343
+			return i
+		} else {
+//line time_utils/time_utils.gala:343
+			return other
+		}
+//line time_utils/time_utils.gala:343
+	}
+}
+
+//line time_utils/time_utils.gala:344
+
+// Max returns the later of two instants.
+func (i Instant) Max(other Instant) Instant {
+//line time_utils/time_utils.gala:346
+	{
+//line time_utils/time_utils.gala:346
+		if i.IsAfter(other) {
+//line time_utils/time_utils.gala:346
+			return i
+		} else {
+//line time_utils/time_utils.gala:346
+			return other
+		}
+//line time_utils/time_utils.gala:346
+	}
+}
+
+//line time_utils/time_utils.gala:349
+
+// UnixSeconds returns the Unix timestamp in whole seconds, rounded down like
+// Go's time.Time.Unix: an instant before 1970 that is not on a whole second
+// gives the second it falls in, not the one after it.
+func (i Instant) UnixSeconds() int64 {
+//line time_utils/time_utils.gala:353
+	return i.sec.Get()
+}
+
+//line time_utils/time_utils.gala:354
+
+// UnixMillis returns the Unix timestamp in whole milliseconds, rounded down
+// like Go's time.Time.UnixMilli. It panics when the count does not fit in an
+// int64 (beyond about 292 million years from 1970).
+func (i Instant) UnixMillis() int64 {
+//line time_utils/time_utils.gala:358
+	return countOf(i.sec.Get(), i.nsec.Get()/1000000, 1000, 9223372036854775, "UnixMillis")
+}
+
+//line time_utils/time_utils.gala:359
+
+// UnixNanos returns the Unix timestamp in nanoseconds. It panics when the
+// count does not fit in an int64 (outside about 1677-09-21 to 2262-04-11 UTC).
+func (i Instant) UnixNanos() int64 {
+//line time_utils/time_utils.gala:362
+	return countOf(i.sec.Get(), i.nsec.Get(), 1000000000, 9223372036, "UnixNanos")
+}
+
+//line time_utils/time_utils.gala:363
+
+// ToGoTime converts to Go time.Time in UTC.
+func (i Instant) ToGoTime() time.Time {
+//line time_utils/time_utils.gala:365
+	return time.Unix(i.sec.Get(), i.nsec.Get()).UTC()
+}
+
+//line time_utils/time_utils.gala:366
+
+// Format formats the Instant using the given layout.
+func (i Instant) Format(layout string) string {
+//line time_utils/time_utils.gala:368
+	return i.ToGoTime().Format(layout)
+}
+
+//line time_utils/time_utils.gala:369
+
+// FormatISO formats the Instant in ISO 8601 format.
+func (i Instant) FormatISO() string {
+//line time_utils/time_utils.gala:371
+	return i.Format(time.RFC3339)
+}
+
+//line time_utils/time_utils.gala:372
+
+// FormatRFC3339 formats the Instant in RFC 3339 format.
+func (i Instant) FormatRFC3339() string {
+//line time_utils/time_utils.gala:374
+	return i.Format(time.RFC3339)
+}
+
+//line time_utils/time_utils.gala:375
+
+// FormatRFC3339Nano formats the Instant in RFC 3339 format with nanosecond precision.
+func (i Instant) FormatRFC3339Nano() string {
+//line time_utils/time_utils.gala:377
+	return i.Format(time.RFC3339Nano)
+}
+
+//line time_utils/time_utils.gala:378
+
+// String returns the ISO 8601 representation.
+func (i Instant) String() string {
+//line time_utils/time_utils.gala:380
+	return i.FormatISO()
+}
+
+//line time_utils/time_utils.gala:383
+
+// Year returns the year.
+func (i Instant) Year() int {
+//line time_utils/time_utils.gala:385
+	return i.ToGoTime().Year()
+}
+
+//line time_utils/time_utils.gala:386
+
+// Month returns the month (1-12).
+func (i Instant) Month() int {
+//line time_utils/time_utils.gala:388
+	return int(i.ToGoTime().Month())
+}
+
+//line time_utils/time_utils.gala:389
+
+// Day returns the day of the month (1-31).
+func (i Instant) Day() int {
+//line time_utils/time_utils.gala:391
+	return i.ToGoTime().Day()
+}
+
+//line time_utils/time_utils.gala:392
+
+// Hour returns the hour (0-23).
+func (i Instant) Hour() int {
+//line time_utils/time_utils.gala:394
+	return i.ToGoTime().Hour()
+}
+
+//line time_utils/time_utils.gala:395
+
+// Minute returns the minute (0-59).
+func (i Instant) Minute() int {
+//line time_utils/time_utils.gala:397
+	return i.ToGoTime().Minute()
+}
+
+//line time_utils/time_utils.gala:398
+
+// Second returns the second (0-59).
+func (i Instant) Second() int {
+//line time_utils/time_utils.gala:400
+	return i.ToGoTime().Second()
+}
+
+//line time_utils/time_utils.gala:401
+
+// Nanosecond returns the nanosecond (0-999999999).
+func (i Instant) Nanosecond() int {
+//line time_utils/time_utils.gala:403
+	return int(i.nsec.Get())
+}
+
+//line time_utils/time_utils.gala:404
+
+// Weekday returns the day of the week (0=Sunday, 6=Saturday).
+func (i Instant) Weekday() int {
+//line time_utils/time_utils.gala:406
+	return int(i.ToGoTime().Weekday())
+}
+
+//line time_utils/time_utils.gala:407
+
+// YearDay returns the day of the year (1-366).
+func (i Instant) YearDay() int {
+//line time_utils/time_utils.gala:409
+	return i.ToGoTime().YearDay()
+}
+
+//line time_utils/time_utils.gala:410
+
+// InTimezone returns the Instant formatted in a specific timezone.
+func (i Instant) InTimezone(tz string) Option[time.Time] {
+//line time_utils/time_utils.gala:413
+	var loc, err = time.LoadLocation(tz)
+//line time_utils/time_utils.gala:414
+	if err != nil {
+//line time_utils/time_utils.gala:415
+		return None[time.Time]{}.Apply()
+	}
+//line time_utils/time_utils.gala:417
+	return Some[time.Time]{}.Apply(i.ToGoTime().In(loc))
+}
+
+//line time_utils/time_utils.gala:421
+
+// TruncateToSecond truncates to the start of the current second.
+func (i Instant) TruncateToSecond() Instant {
+//line time_utils/time_utils.gala:424
+	var t = i.ToGoTime().Truncate(time.Second)
+//line time_utils/time_utils.gala:425
+	return FromGoTime(t)
+}
+
+//line time_utils/time_utils.gala:427
+
+// TruncateToMinute truncates to the start of the current minute.
+func (i Instant) TruncateToMinute() Instant {
+//line time_utils/time_utils.gala:430
+	var t = i.ToGoTime().Truncate(time.Minute)
+//line time_utils/time_utils.gala:431
+	return FromGoTime(t)
+}
+
+//line time_utils/time_utils.gala:433
+
+// TruncateToHour truncates to the start of the current hour.
+func (i Instant) TruncateToHour() Instant {
+//line time_utils/time_utils.gala:436
+	var t = i.ToGoTime().Truncate(time.Hour)
+//line time_utils/time_utils.gala:437
+	return FromGoTime(t)
+}
+
+//line time_utils/time_utils.gala:439
+
+// TruncateToDay truncates to the start of the current day (UTC).
+func (i Instant) TruncateToDay() Instant {
+//line time_utils/time_utils.gala:442
+	var t = i.ToGoTime()
+//line time_utils/time_utils.gala:443
+	var truncated = time.Date(t.Year(), t.Month(), t.Day(), 0, 0, 0, 0, time.UTC)
+//line time_utils/time_utils.gala:444
+	return FromGoTime(truncated)
+}
+
+//line time_utils/time_utils.gala:448
+
+// Sleep pauses execution for the given duration.
+func Sleep(d Duration) {
+//line time_utils/time_utils.gala:451
+	time.Sleep(d.ToGoDuration())
+}
+
+//line time_utils/time_utils.gala:453
+
+// After returns the instant after the given duration from now.
+func After(d Duration) Instant {
+//line time_utils/time_utils.gala:455
+	return Now().Plus(d)
+}
+
+//line time_utils/time_utils.gala:456
+
+// SinceNow is the time since the instant: positive if it is in the past.
+func (i Instant) SinceNow() Duration {
+//line time_utils/time_utils.gala:458
+	return Now().Since(i)
+}
+
+//line time_utils/time_utils.gala:459
+
+// UntilNow is the time left until the instant: negative if it is in the past.
+func (i Instant) UntilNow() Duration {
+//line time_utils/time_utils.gala:461
+	return Now().Until(i)
+}
+
+//line time_utils/time_utils.gala:464
 
 // InstantComponents extracts year, month, day, hour, minute, second.
 type InstantComponents struct {
@@ -747,13 +1070,13 @@ func (s InstantComponents) Equal(other InstantComponents) bool {
 	return true
 }
 
-//line time_utils/time_utils.gala:318
+//line time_utils/time_utils.gala:468
 func (c InstantComponents) Unapply(i Instant) Option[Tuple6[int, int, int, int, int, int]] {
-//line time_utils/time_utils.gala:319
+//line time_utils/time_utils.gala:469
 	return Some[Tuple6[int, int, int, int, int, int]]{}.Apply(Tuple6[int, int, int, int, int, int]{V1: NewImmutable(i.Year()), V2: NewImmutable(i.Month()), V3: NewImmutable(i.Day()), V4: NewImmutable(i.Hour()), V5: NewImmutable(i.Minute()), V6: NewImmutable(i.Second())})
 }
 
-//line time_utils/time_utils.gala:321
+//line time_utils/time_utils.gala:471
 
 // DateOnly extracts just year, month, day.
 type DateOnly struct {
@@ -766,13 +1089,13 @@ func (s DateOnly) Equal(other DateOnly) bool {
 	return true
 }
 
-//line time_utils/time_utils.gala:325
+//line time_utils/time_utils.gala:475
 func (d DateOnly) Unapply(i Instant) Option[Tuple3[int, int, int]] {
-//line time_utils/time_utils.gala:326
+//line time_utils/time_utils.gala:476
 	return Some[Tuple3[int, int, int]]{}.Apply(Tuple3[int, int, int]{V1: NewImmutable(i.Year()), V2: NewImmutable(i.Month()), V3: NewImmutable(i.Day())})
 }
 
-//line time_utils/time_utils.gala:328
+//line time_utils/time_utils.gala:478
 
 // TimeOnly extracts just hour, minute, second.
 type TimeOnly struct {
@@ -785,9 +1108,9 @@ func (s TimeOnly) Equal(other TimeOnly) bool {
 	return true
 }
 
-//line time_utils/time_utils.gala:332
+//line time_utils/time_utils.gala:482
 func (t TimeOnly) Unapply(i Instant) Option[Tuple3[int, int, int]] {
-//line time_utils/time_utils.gala:333
+//line time_utils/time_utils.gala:483
 	return Some[Tuple3[int, int, int]]{}.Apply(Tuple3[int, int, int]{V1: NewImmutable(i.Hour()), V2: NewImmutable(i.Minute()), V3: NewImmutable(i.Second())})
 }
 
@@ -845,12 +1168,14 @@ type StructMeta_Instant struct {
 }
 
 func (_ StructMeta_Instant) NumFields() int {
-	return 1
+	return 2
 }
 func (_ StructMeta_Instant) FieldName(i int) string {
 	switch i {
 	case 0:
-		return "nanos"
+		return "sec"
+	case 1:
+		return "nsec"
 	default:
 		return ""
 	}
@@ -859,30 +1184,39 @@ func (_ StructMeta_Instant) EncodeFields(w FieldEncoder, t Instant, nameFn func(
 	w.WriteStartObject()
 	if !omitFn(0) {
 		w.WriteKey(nameFn(0))
-		w.WriteInt64(t.nanos.Get())
+		w.WriteInt64(t.sec.Get())
+	}
+	if !omitFn(1) {
+		w.WriteKey(nameFn(1))
+		w.WriteInt64(t.nsec.Get())
 	}
 	w.WriteEndObject()
 }
 func (_ StructMeta_Instant) DecodeFields(r FieldDecoder, lookup func(string) int, naming func(string) string) Instant {
 	panic("Instant has private fields and no `func (i Instant) Validate() Try[Instant]` method, so it cannot be decoded")
-	var _nanos int64
+	var _sec int64
+	var _nsec int64
 	r.StartObject()
 	for r.HasMoreFields() {
 		key := r.ReadKey()
 		switch lookup(key) {
 		case 0:
-			_nanos = r.ReadInt64()
+			_sec = r.ReadInt64()
+		case 1:
+			_nsec = r.ReadInt64()
 		default:
 			r.Skip()
 		}
 	}
 	r.EndObject()
-	return Instant{nanos: NewImmutable(_nanos)}
+	return Instant{sec: NewImmutable(_sec), nsec: NewImmutable(_nsec)}
 }
 func (_ StructMeta_Instant) FieldIsEmpty(t Instant, i int) bool {
 	switch i {
 	case 0:
-		return t.nanos.Get() == 0
+		return t.sec.Get() == 0
+	case 1:
+		return t.nsec.Get() == 0
 	}
 	return false
 }

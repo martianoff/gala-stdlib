@@ -28,11 +28,13 @@ func (p Process) ReadLineAsync() concurrent.Future[Try[string]] {
 	var onRead = func() {
 //line subprocess/async.gala:39
 		promise.Success(p.ReadLine())
+//line subprocess/async.gala:39
 	}
 //line subprocess/async.gala:40
 	var onPanic = func(r any) {
 //line subprocess/async.gala:40
 		promise.Failure(go_interop.PanicToError(r))
+//line subprocess/async.gala:40
 	}
 //line subprocess/async.gala:41
 	go_interop.SpawnWithRecover(onRead, onPanic)
@@ -54,11 +56,13 @@ func (p Process) ReadStderrLineAsync() concurrent.Future[Try[string]] {
 	var onRead = func() {
 //line subprocess/async.gala:52
 		promise.Success(p.ReadStderrLine())
+//line subprocess/async.gala:52
 	}
 //line subprocess/async.gala:53
 	var onPanic = func(r any) {
 //line subprocess/async.gala:53
 		promise.Failure(go_interop.PanicToError(r))
+//line subprocess/async.gala:53
 	}
 //line subprocess/async.gala:54
 	go_interop.SpawnWithRecover(onRead, onPanic)
@@ -81,11 +85,13 @@ func (p Process) WriteLineAsync(s string) concurrent.Future[Try[Void]] {
 	var onWrite = func() {
 //line subprocess/async.gala:66
 		promise.Success(p.WriteLine(s))
+//line subprocess/async.gala:66
 	}
 //line subprocess/async.gala:67
 	var onPanic = func(r any) {
 //line subprocess/async.gala:67
 		promise.Failure(go_interop.PanicToError(r))
+//line subprocess/async.gala:67
 	}
 //line subprocess/async.gala:68
 	go_interop.SpawnWithRecover(onWrite, onPanic)
@@ -106,11 +112,13 @@ func (p Process) CloseStdinAsync() concurrent.Future[Try[Void]] {
 	var onClose = func() {
 //line subprocess/async.gala:78
 		promise.Success(p.CloseStdin())
+//line subprocess/async.gala:78
 	}
 //line subprocess/async.gala:79
 	var onPanic = func(r any) {
 //line subprocess/async.gala:79
 		promise.Failure(go_interop.PanicToError(r))
+//line subprocess/async.gala:79
 	}
 //line subprocess/async.gala:80
 	go_interop.SpawnWithRecover(onClose, onPanic)
@@ -174,6 +182,7 @@ func (p Process) KillAfter(d Duration) KillTimer {
 //line subprocess/async.gala:115
 			p.Kill()
 		}
+//line subprocess/async.gala:117
 	}
 //line subprocess/async.gala:118
 	go_interop.Spawn(watch)

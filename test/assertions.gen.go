@@ -4,299 +4,325 @@ package test
 
 import "fmt"
 import "go.gala.fyi/stdlib/std"
-import "strings"
+import (
+	"math"
+	"reflect"
+	"strings"
+)
 
-//line test/assertions.gala:10
+//line test/assertions.gala:12
 
 // Eq asserts that actual equals expected.
 func Eq[V any](t T, actual V, expected V) T {
-//line test/assertions.gala:13
+//line test/assertions.gala:15
 	if !std.Equal(actual, expected) {
-//line test/assertions.gala:14
+//line test/assertions.gala:16
 		return t.Error(fmt.Sprintf("expected %v, got %v", std.Printed(expected), std.Printed(actual)))
 	}
-//line test/assertions.gala:16
+//line test/assertions.gala:18
 	return t
 }
 
-//line test/assertions.gala:18
+//line test/assertions.gala:20
 
 // NotEq asserts that actual does not equal expected.
 func NotEq[V any](t T, actual V, expected V) T {
-//line test/assertions.gala:21
+//line test/assertions.gala:23
 	if std.Equal(actual, expected) {
-//line test/assertions.gala:22
+//line test/assertions.gala:24
 		return t.Error(fmt.Sprintf("expected value different from %v", std.Printed(expected)))
 	}
-//line test/assertions.gala:24
+//line test/assertions.gala:26
 	return t
 }
 
-//line test/assertions.gala:26
+//line test/assertions.gala:28
 
 // EqMsg asserts that actual equals expected with a custom message.
 func EqMsg[V any](t T, actual V, expected V, msg string) T {
-//line test/assertions.gala:29
+//line test/assertions.gala:31
 	if !std.Equal(actual, expected) {
-//line test/assertions.gala:30
+//line test/assertions.gala:32
 		return t.Error(fmt.Sprintf("%s: expected %v, got %v", msg, std.Printed(expected), std.Printed(actual)))
 	}
-//line test/assertions.gala:32
+//line test/assertions.gala:34
 	return t
 }
 
-//line test/assertions.gala:34
+//line test/assertions.gala:36
 
 // IsNil asserts that the value is nil.
 func IsNil(t T, value any) T {
-//line test/assertions.gala:37
+//line test/assertions.gala:39
 	if value != nil {
-//line test/assertions.gala:38
+//line test/assertions.gala:40
 		return t.Error(fmt.Sprintf("expected nil, got %v", std.Printed(value)))
 	}
-//line test/assertions.gala:40
+//line test/assertions.gala:42
 	return t
 }
 
-//line test/assertions.gala:42
+//line test/assertions.gala:44
 
 // NotNil asserts that the value is not nil.
 func NotNil(t T, value any) T {
-//line test/assertions.gala:45
+//line test/assertions.gala:47
 	if value == nil {
-//line test/assertions.gala:46
+//line test/assertions.gala:48
 		return t.Error("expected non-nil, got nil")
 	}
-//line test/assertions.gala:48
+//line test/assertions.gala:50
 	return t
 }
 
-//line test/assertions.gala:54
+//line test/assertions.gala:56
 
 // IsTrue asserts that condition is true.
 func IsTrue(t T, condition bool) T {
-//line test/assertions.gala:57
+//line test/assertions.gala:59
 	if !condition {
-//line test/assertions.gala:58
+//line test/assertions.gala:60
 		return t.Error("expected true, got false")
 	}
-//line test/assertions.gala:60
+//line test/assertions.gala:62
 	return t
 }
 
-//line test/assertions.gala:62
+//line test/assertions.gala:64
 
 // IsFalse asserts that condition is false.
 func IsFalse(t T, condition bool) T {
-//line test/assertions.gala:65
+//line test/assertions.gala:67
 	if condition {
-//line test/assertions.gala:66
+//line test/assertions.gala:68
 		return t.Error("expected false, got true")
 	}
-//line test/assertions.gala:68
+//line test/assertions.gala:70
 	return t
 }
 
-//line test/assertions.gala:74
+//line test/assertions.gala:76
 
-// Greater asserts that a > b.
-func Greater[V any](t T, a V, b V) T {
-//line test/assertions.gala:77
-	if std.CompareValues(a, b) <= 0 {
-//line test/assertions.gala:78
-		return t.Error(fmt.Sprintf("expected %v > %v", std.Printed(a), std.Printed(b)))
-	}
+// unordered reports whether a or b is a float NaN, also of a named or opaque
+// float type. Sorting puts a NaN first, but no NaN is <, >, <= or >= anything,
+// so every ordering assertion fails on one, as the operators do.
+func unordered[V any](a V, b V) bool {
 //line test/assertions.gala:80
-	return t
+	return isNaN(a) || isNaN(b)
 }
 
 //line test/assertions.gala:82
+func isNaN(v any) bool {
+//line test/assertions.gala:83
+	var rv = reflect.ValueOf(v)
+//line test/assertions.gala:84
+	var kind = rv.Kind()
+//line test/assertions.gala:85
+	return (kind == reflect.Float64 || kind == reflect.Float32) && math.IsNaN(rv.Float())
+}
+
+//line test/assertions.gala:87
+
+// Greater asserts that a > b.
+func Greater[V any](t T, a V, b V) T {
+//line test/assertions.gala:90
+	if unordered(a, b) || std.CompareValues(a, b) <= 0 {
+//line test/assertions.gala:91
+		return t.Error(fmt.Sprintf("expected %v > %v", std.Printed(a), std.Printed(b)))
+	}
+//line test/assertions.gala:93
+	return t
+}
+
+//line test/assertions.gala:95
 
 // GreaterOrEq asserts that a >= b.
 func GreaterOrEq[V any](t T, a V, b V) T {
-//line test/assertions.gala:85
-	if std.CompareValues(a, b) < 0 {
-//line test/assertions.gala:86
+//line test/assertions.gala:98
+	if unordered(a, b) || std.CompareValues(a, b) < 0 {
+//line test/assertions.gala:99
 		return t.Error(fmt.Sprintf("expected %v >= %v", std.Printed(a), std.Printed(b)))
 	}
-//line test/assertions.gala:88
+//line test/assertions.gala:101
 	return t
 }
 
-//line test/assertions.gala:90
+//line test/assertions.gala:103
 
 // Less asserts that a < b.
 func Less[V any](t T, a V, b V) T {
-//line test/assertions.gala:93
-	if std.CompareValues(a, b) >= 0 {
-//line test/assertions.gala:94
+//line test/assertions.gala:106
+	if unordered(a, b) || std.CompareValues(a, b) >= 0 {
+//line test/assertions.gala:107
 		return t.Error(fmt.Sprintf("expected %v < %v", std.Printed(a), std.Printed(b)))
 	}
-//line test/assertions.gala:96
+//line test/assertions.gala:109
 	return t
 }
 
-//line test/assertions.gala:98
+//line test/assertions.gala:111
 
 // LessOrEq asserts that a <= b.
 func LessOrEq[V any](t T, a V, b V) T {
-//line test/assertions.gala:101
-	if std.CompareValues(a, b) > 0 {
-//line test/assertions.gala:102
+//line test/assertions.gala:114
+	if unordered(a, b) || std.CompareValues(a, b) > 0 {
+//line test/assertions.gala:115
 		return t.Error(fmt.Sprintf("expected %v <= %v", std.Printed(a), std.Printed(b)))
 	}
-//line test/assertions.gala:104
+//line test/assertions.gala:117
 	return t
 }
 
-//line test/assertions.gala:110
+//line test/assertions.gala:123
 
 // Contains asserts that haystack contains needle.
 func Contains(t T, haystack string, needle string) T {
-//line test/assertions.gala:113
+//line test/assertions.gala:126
 	if !strings.Contains(haystack, needle) {
-//line test/assertions.gala:114
+//line test/assertions.gala:127
 		return t.Error(fmt.Sprintf("expected %q to contain %q", haystack, needle))
 	}
-//line test/assertions.gala:116
+//line test/assertions.gala:129
 	return t
 }
 
-//line test/assertions.gala:118
+//line test/assertions.gala:131
 
 // NotContains asserts that haystack does not contain needle.
 func NotContains(t T, haystack string, needle string) T {
-//line test/assertions.gala:121
+//line test/assertions.gala:134
 	if strings.Contains(haystack, needle) {
-//line test/assertions.gala:122
+//line test/assertions.gala:135
 		return t.Error(fmt.Sprintf("expected %q to not contain %q", haystack, needle))
 	}
-//line test/assertions.gala:124
+//line test/assertions.gala:137
 	return t
 }
 
-//line test/assertions.gala:126
+//line test/assertions.gala:139
 
 // HasPrefix asserts that s starts with prefix.
 func HasPrefix(t T, s string, prefix string) T {
-//line test/assertions.gala:129
+//line test/assertions.gala:142
 	if !strings.HasPrefix(s, prefix) {
-//line test/assertions.gala:130
+//line test/assertions.gala:143
 		return t.Error(fmt.Sprintf("expected %q to have prefix %q", s, prefix))
 	}
-//line test/assertions.gala:132
+//line test/assertions.gala:145
 	return t
 }
 
-//line test/assertions.gala:134
+//line test/assertions.gala:147
 
 // HasSuffix asserts that s ends with suffix.
 func HasSuffix(t T, s string, suffix string) T {
-//line test/assertions.gala:137
+//line test/assertions.gala:150
 	if !strings.HasSuffix(s, suffix) {
-//line test/assertions.gala:138
+//line test/assertions.gala:151
 		return t.Error(fmt.Sprintf("expected %q to have suffix %q", s, suffix))
 	}
-//line test/assertions.gala:140
+//line test/assertions.gala:153
 	return t
 }
 
-//line test/assertions.gala:146
+//line test/assertions.gala:159
 
 // IsSome asserts that the Option is Some (defined).
 func IsSome[V any](t T, opt std.Option[V]) T {
-//line test/assertions.gala:149
+//line test/assertions.gala:162
 	if opt.IsEmpty() {
-//line test/assertions.gala:150
+//line test/assertions.gala:163
 		return t.Error("expected Some, got None")
 	}
-//line test/assertions.gala:152
+//line test/assertions.gala:165
 	return t
 }
 
-//line test/assertions.gala:154
+//line test/assertions.gala:167
 
 // IsNone asserts that the Option is None (empty).
 func IsNone[V any](t T, opt std.Option[V]) T {
-//line test/assertions.gala:157
+//line test/assertions.gala:170
 	if opt.IsDefined() {
-//line test/assertions.gala:158
+//line test/assertions.gala:171
 		return t.Error(fmt.Sprintf("expected None, got Some(%v)", std.Printed(opt.Get())))
 	}
-//line test/assertions.gala:160
+//line test/assertions.gala:173
 	return t
 }
 
-//line test/assertions.gala:166
+//line test/assertions.gala:179
 
 // IsSuccess asserts that the Try is Success.
 func IsSuccess[V any](t T, tr std.Try[V]) T {
-//line test/assertions.gala:169
+//line test/assertions.gala:182
 	if tr.IsFailure() {
-//line test/assertions.gala:170
+//line test/assertions.gala:183
 		return t.Error(fmt.Sprintf("expected Success, got Failure(%v)", tr.GetError()))
 	}
-//line test/assertions.gala:172
+//line test/assertions.gala:185
 	return t
 }
 
-//line test/assertions.gala:174
+//line test/assertions.gala:187
 
 // IsFailure asserts that the Try is Failure.
 func IsFailure[V any](t T, tr std.Try[V]) T {
-//line test/assertions.gala:177
+//line test/assertions.gala:190
 	if tr.IsSuccess() {
-//line test/assertions.gala:178
+//line test/assertions.gala:191
 		return t.Error(fmt.Sprintf("expected Failure, got Success(%v)", std.Printed(tr.Get())))
 	}
-//line test/assertions.gala:180
+//line test/assertions.gala:193
 	return t
 }
 
-//line test/assertions.gala:186
+//line test/assertions.gala:199
 
 // Panics asserts that the function panics.
 func Panics(t T, f func()) T {
-//line test/assertions.gala:189
+//line test/assertions.gala:202
 	var result = std.Try[bool]{}.Apply(func() bool {
-//line test/assertions.gala:190
+//line test/assertions.gala:203
 		f()
-//line test/assertions.gala:191
+//line test/assertions.gala:204
 		return true
+//line test/assertions.gala:205
 	})
-//line test/assertions.gala:193
+//line test/assertions.gala:206
 	if result.IsSuccess() {
-//line test/assertions.gala:194
+//line test/assertions.gala:207
 		return t.Error("expected panic but none occurred")
 	}
-//line test/assertions.gala:196
+//line test/assertions.gala:209
 	return t
 }
 
-//line test/assertions.gala:198
+//line test/assertions.gala:211
 
 // NotPanics asserts that the function does not panic.
 func NotPanics(t T, f func()) T {
-//line test/assertions.gala:201
+//line test/assertions.gala:214
 	var result = std.Try[bool]{}.Apply(func() bool {
-//line test/assertions.gala:202
+//line test/assertions.gala:215
 		f()
-//line test/assertions.gala:203
+//line test/assertions.gala:216
 		return true
+//line test/assertions.gala:217
 	})
-//line test/assertions.gala:205
+//line test/assertions.gala:218
 	if result.IsFailure() {
-//line test/assertions.gala:206
+//line test/assertions.gala:219
 		return t.Error(fmt.Sprintf("expected no panic but got: %v", result.GetError()))
 	}
-//line test/assertions.gala:208
+//line test/assertions.gala:221
 	return t
 }
 
-//line test/assertions.gala:214
+//line test/assertions.gala:227
 
 // Fail unconditionally fails the test with the given message.
 func Fail(t T, msg string) T {
-//line test/assertions.gala:216
+//line test/assertions.gala:229
 	return t.Error(msg)
 }

@@ -15,9 +15,10 @@ import (
 // Every List is either Cons (non-empty) or Nil (empty).
 // A List is empty exactly when its length is 0; only then is tail empty.
 //
-// tail is never reassigned. It is `var` so the generated Go holds the
-// OptionPtr itself rather than an Immutable of it, whose methods Go would
-// otherwise compile once more for every element type.
+// tail is `var` so the generated Go holds the OptionPtr itself rather than an
+// Immutable of it, whose methods Go would otherwise compile once more for every
+// element type. It is assigned only by mapPrefix, on a node mapPrefix has just
+// made and before any other code can see it; a list never changes once built.
 type List[T any] struct {
 	head   Immutable[T]
 	tail   OptionPtr[List[T]]
@@ -36,25 +37,25 @@ func (_ List[T]) IsList() bool {
 	return true
 }
 
-//line collection_immutable/list.gala:30
+//line collection_immutable/list.gala:31
 
 // Internal helper to create empty list
 func emptyList[T any]() List[T] {
-//line collection_immutable/list.gala:33
-	var zeroT T
 //line collection_immutable/list.gala:34
+	var zeroT T
+//line collection_immutable/list.gala:35
 	return List[T]{head: NewImmutable(zeroT), tail: EmptyOptionPtr[List[T]](), length: NewImmutable(0)}
 }
 
-//line collection_immutable/list.gala:36
+//line collection_immutable/list.gala:37
 
 // Internal helper to prepend element to list
 func consList[T any](head T, tail List[T]) List[T] {
-//line collection_immutable/list.gala:39
+//line collection_immutable/list.gala:40
 	return List[T]{head: NewImmutable(head), tail: SomePtr(&tail), length: NewImmutable(tail.length.Get() + 1)}
 }
 
-//line collection_immutable/list.gala:41
+//line collection_immutable/list.gala:42
 
 // Cons extractor for pattern matching on non-empty lists.
 // Generic type parameter T is inferred from the matched List[T] type.
@@ -76,18 +77,18 @@ func (_ Cons[T]) IsCons() bool {
 	return true
 }
 
-//line collection_immutable/list.gala:45
-func (c Cons[T]) Unapply(l List[T]) Option[Tuple[T, List[T]]] {
 //line collection_immutable/list.gala:46
-	if l.IsEmpty() {
+func (c Cons[T]) Unapply(l List[T]) Option[Tuple[T, List[T]]] {
 //line collection_immutable/list.gala:47
+	if l.IsEmpty() {
+//line collection_immutable/list.gala:48
 		return None[Tuple[T, List[T]]]{}.Apply()
 	}
-//line collection_immutable/list.gala:49
+//line collection_immutable/list.gala:50
 	return Some[Tuple[T, List[T]]]{}.Apply(Tuple[T, List[T]]{V1: NewImmutable(l.Head()), V2: NewImmutable(l.Tail())})
 }
 
-//line collection_immutable/list.gala:51
+//line collection_immutable/list.gala:52
 
 // Nil extractor for pattern matching on empty lists.
 // Generic type parameter T is inferred from the matched List[T] type.
@@ -109,616 +110,710 @@ func (_ Nil[T]) IsNil() bool {
 	return true
 }
 
-//line collection_immutable/list.gala:55
-func (n Nil[T]) Unapply(l List[T]) Option[bool] {
 //line collection_immutable/list.gala:56
-	if l.IsEmpty() {
+func (n Nil[T]) Unapply(l List[T]) Option[bool] {
 //line collection_immutable/list.gala:57
+	if l.IsEmpty() {
+//line collection_immutable/list.gala:58
 		return Some[bool]{}.Apply(true)
 	}
-//line collection_immutable/list.gala:59
+//line collection_immutable/list.gala:60
 	return None[bool]{}.Apply()
 }
 
-//line collection_immutable/list.gala:61
+//line collection_immutable/list.gala:70
+
+// shortListLength is the longest list Filter, Collect, TakeWhile and FoldRight
+// handle by recursion, their fastest form on a short list (one walk, no buffer).
+// Their recursion is therefore at most this deep; a longer list takes the loop.
+var shortListLength = NewImmutable(512)
+
+//line collection_immutable/list.gala:75
+
+// mapPrefix returns f applied to the first n elements of l, in order, followed
+// by rest, which is shared. n must be between 1 and l's length. Like consing
+// n elements onto rest, it makes n heap allocations (n-1 nodes and a copy of
+// rest's first node; the first node is returned by value) and no other storage.
+func mapPrefix[T any, U any](l List[T], n int, f func(T) U, rest List[U]) List[U] {
+//line collection_immutable/list.gala:81
+	var result = List[U]{head: NewImmutable(f(l.head.Get())), tail: EmptyOptionPtr[List[U]](), length: NewImmutable(n + rest.length.Get())}
+//line collection_immutable/list.gala:86
+	var last = &result
+//line collection_immutable/list.gala:87
+	var current = *l.tail.Get()
+//line collection_immutable/list.gala:88
+	for i := 1; i < n; i++ {
+//line collection_immutable/list.gala:89
+		var node = List[U]{head: NewImmutable(f(current.head.Get())), tail: EmptyOptionPtr[List[U]](), length: NewImmutable(n - i + rest.length.Get())}
+//line collection_immutable/list.gala:94
+		last.tail = SomePtr(&node)
+//line collection_immutable/list.gala:95
+		last = &node
+//line collection_immutable/list.gala:96
+		current = *current.tail.Get()
+	}
+//line collection_immutable/list.gala:98
+	last.tail = SomePtr(&rest)
+//line collection_immutable/list.gala:99
+	return result
+}
+
+//line collection_immutable/list.gala:101
+
+// prependSlice returns rest with elements in front of it, in their order. O(m)
+// for m elements; rest is shared, not copied.
+func prependSlice[T any](elements []T, rest List[T]) List[T] {
+//line collection_immutable/list.gala:105
+	var result = rest
+//line collection_immutable/list.gala:106
+	for i := len(elements) - 1; i >= 0; i-- {
+//line collection_immutable/list.gala:107
+		result = consList(elements[i], result)
+	}
+//line collection_immutable/list.gala:109
+	return result
+}
+
+//line collection_immutable/list.gala:111
 
 // ListOf creates a List from variadic arguments.
 // Example: ListOf[int](1, 2, 3) creates List(1, 2, 3)
 func ListOf[T any](elements ...T) List[T] {
-//line collection_immutable/list.gala:65
-	var result = emptyList[T]()
-//line collection_immutable/list.gala:66
-	for i := len(elements) - 1; i >= 0; i-- {
-//line collection_immutable/list.gala:67
-		result = consList[T](elements[i], result)
-	}
-//line collection_immutable/list.gala:69
-	return result
-}
-
-//line collection_immutable/list.gala:71
-
-// ListFromSlice creates a List from a slice.
-func ListFromSlice[T any](elements []T) List[T] {
-//line collection_immutable/list.gala:74
-	var result = emptyList[T]()
-//line collection_immutable/list.gala:75
-	for i := len(elements) - 1; i >= 0; i-- {
-//line collection_immutable/list.gala:76
-		result = consList[T](elements[i], result)
-	}
-//line collection_immutable/list.gala:78
-	return result
-}
-
-//line collection_immutable/list.gala:80
-
-// EmptyList returns an empty list.
-func EmptyList[T any]() List[T] {
-//line collection_immutable/list.gala:82
-	return emptyList[T]()
-}
-
-//line collection_immutable/list.gala:83
-
-// IsEmpty returns true if the list is empty.
-func (l List[T]) IsEmpty() bool {
-//line collection_immutable/list.gala:85
-	return l.length.Get() == 0
-}
-
-//line collection_immutable/list.gala:86
-
-// NonEmpty returns true if the list is not empty.
-func (l List[T]) NonEmpty() bool {
-//line collection_immutable/list.gala:88
-	return l.length.Get() > 0
-}
-
-//line collection_immutable/list.gala:89
-
-// Head returns the first element of the list.
-// Panics if the list is empty.
-func (l List[T]) Head() T {
-//line collection_immutable/list.gala:93
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:94
-		panic("List.Head on empty list")
-	}
-//line collection_immutable/list.gala:96
-	return l.head.Get()
-}
-
-//line collection_immutable/list.gala:98
-
-// HeadOption returns the first element wrapped in Option.
-func (l List[T]) HeadOption() Option[T] {
-//line collection_immutable/list.gala:101
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:102
-		return None[T]{}.Apply()
-	}
-//line collection_immutable/list.gala:104
-	return Some[T]{}.Apply(l.head.Get())
-}
-
-//line collection_immutable/list.gala:106
-
-// Tail returns all elements except the first.
-// Panics if the list is empty.
-func (l List[T]) Tail() List[T] {
-//line collection_immutable/list.gala:110
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:111
-		panic("List.Tail on empty list")
-	}
-//line collection_immutable/list.gala:113
-	return *l.tail.Get()
+//line collection_immutable/list.gala:114
+	return prependSlice(elements, emptyList[T]())
 }
 
 //line collection_immutable/list.gala:115
 
+// ListFromSlice creates a List from a slice.
+func ListFromSlice[T any](elements []T) List[T] {
+//line collection_immutable/list.gala:117
+	return prependSlice(elements, emptyList[T]())
+}
+
+//line collection_immutable/list.gala:118
+
+// EmptyList returns an empty list.
+func EmptyList[T any]() List[T] {
+//line collection_immutable/list.gala:120
+	return emptyList[T]()
+}
+
+//line collection_immutable/list.gala:121
+
+// IsEmpty returns true if the list is empty.
+func (l List[T]) IsEmpty() bool {
+//line collection_immutable/list.gala:123
+	return l.length.Get() == 0
+}
+
+//line collection_immutable/list.gala:124
+
+// NonEmpty returns true if the list is not empty.
+func (l List[T]) NonEmpty() bool {
+//line collection_immutable/list.gala:126
+	return l.length.Get() > 0
+}
+
+//line collection_immutable/list.gala:127
+
+// Head returns the first element of the list.
+// Panics if the list is empty.
+func (l List[T]) Head() T {
+//line collection_immutable/list.gala:131
+	if l.length.Get() == 0 {
+//line collection_immutable/list.gala:132
+		panic("List.Head on empty list")
+	}
+//line collection_immutable/list.gala:134
+	return l.head.Get()
+}
+
+//line collection_immutable/list.gala:136
+
+// HeadOption returns the first element wrapped in Option.
+func (l List[T]) HeadOption() Option[T] {
+//line collection_immutable/list.gala:139
+	if l.length.Get() == 0 {
+//line collection_immutable/list.gala:140
+		return None[T]{}.Apply()
+	}
+//line collection_immutable/list.gala:142
+	return Some[T]{}.Apply(l.head.Get())
+}
+
+//line collection_immutable/list.gala:144
+
+// Tail returns all elements except the first.
+// Panics if the list is empty.
+func (l List[T]) Tail() List[T] {
+//line collection_immutable/list.gala:148
+	if l.length.Get() == 0 {
+//line collection_immutable/list.gala:149
+		panic("List.Tail on empty list")
+	}
+//line collection_immutable/list.gala:151
+	return *l.tail.Get()
+}
+
+//line collection_immutable/list.gala:153
+
 // TailOption returns the tail wrapped in Option.
 func List_TailOption[T any](l List[T]) Option[List[T]] {
-//line collection_immutable/list.gala:118
+//line collection_immutable/list.gala:156
 	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:119
+//line collection_immutable/list.gala:157
 		return None[List[T]]{}.Apply()
 	}
-//line collection_immutable/list.gala:121
+//line collection_immutable/list.gala:159
 	return Some[List[T]]{}.Apply(*l.tail.Get())
 }
 
-//line collection_immutable/list.gala:123
+//line collection_immutable/list.gala:161
 
 // Length returns the number of elements in the list. O(1) - cached.
 func (l List[T]) Length() int {
-//line collection_immutable/list.gala:125
+//line collection_immutable/list.gala:163
 	return l.length.Get()
 }
 
-//line collection_immutable/list.gala:126
+//line collection_immutable/list.gala:164
 
 // Size is an alias for Length.
 func (l List[T]) Size() int {
-//line collection_immutable/list.gala:128
+//line collection_immutable/list.gala:166
 	return l.length.Get()
 }
 
-//line collection_immutable/list.gala:129
+//line collection_immutable/list.gala:167
 
 // Equal reports whether other holds Equal elements in the same order.
 func (l List[T]) Equal(other List[T]) bool {
-//line collection_immutable/list.gala:132
+//line collection_immutable/list.gala:170
 	if l.length.Get() != other.length.Get() {
-//line collection_immutable/list.gala:133
+//line collection_immutable/list.gala:171
 		return false
 	}
-//line collection_immutable/list.gala:135
+//line collection_immutable/list.gala:173
 	var a = l
-//line collection_immutable/list.gala:136
+//line collection_immutable/list.gala:174
 	var b = other
-//line collection_immutable/list.gala:137
+//line collection_immutable/list.gala:175
 	for a.length.Get() > 0 {
-//line collection_immutable/list.gala:138
+//line collection_immutable/list.gala:176
 		if !Equal(a.head.Get(), b.head.Get()) {
-//line collection_immutable/list.gala:139
+//line collection_immutable/list.gala:177
 			return false
 		}
-//line collection_immutable/list.gala:141
+//line collection_immutable/list.gala:179
 		a = *a.tail.Get()
-//line collection_immutable/list.gala:142
+//line collection_immutable/list.gala:180
 		b = *b.tail.Get()
 	}
-//line collection_immutable/list.gala:144
+//line collection_immutable/list.gala:182
 	return true
 }
 
-//line collection_immutable/list.gala:146
+//line collection_immutable/list.gala:184
 
 // Hash hashes the elements in order (std.Hashable), so a List can be a
 // HashSet element or a HashMap key. Each element must be a primitive or
 // Hashable, as a HashSet element must. It visits every element: it is O(n),
 // and not cached.
 func (l List[T]) Hash() uint32 {
-//line collection_immutable/list.gala:151
+//line collection_immutable/list.gala:189
 	return List_FoldLeft(l, HashInt(int64(l.length.Get())), func(h uint32, elem T) uint32 {
-//line collection_immutable/list.gala:151
+//line collection_immutable/list.gala:189
 		return HashCombine(h, HashOf(elem))
+//line collection_immutable/list.gala:189
 	})
 }
 
-//line collection_immutable/list.gala:152
+//line collection_immutable/list.gala:190
 
 // Prepend adds an element to the front of the list. O(1).
 func (l List[T]) Prepend(elem T) List[T] {
-//line collection_immutable/list.gala:154
+//line collection_immutable/list.gala:192
 	return consList[T](elem, l)
 }
 
-//line collection_immutable/list.gala:155
+//line collection_immutable/list.gala:193
 
 // PrependAll prepends all elements from another list. O(m) where m is other's length.
 func (l List[T]) PrependAll(other List[T]) List[T] {
-//line collection_immutable/list.gala:158
+//line collection_immutable/list.gala:196
 	if other.length.Get() == 0 {
-//line collection_immutable/list.gala:159
+//line collection_immutable/list.gala:197
 		return l
 	}
-//line collection_immutable/list.gala:162
+//line collection_immutable/list.gala:200
 	var result = l
-//line collection_immutable/list.gala:163
+//line collection_immutable/list.gala:201
 	var stack = emptyList[T]()
-//line collection_immutable/list.gala:164
+//line collection_immutable/list.gala:202
 	var current = other
-//line collection_immutable/list.gala:165
+//line collection_immutable/list.gala:203
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:166
+//line collection_immutable/list.gala:204
 		stack = consList[T](current.head.Get(), stack)
-//line collection_immutable/list.gala:167
+//line collection_immutable/list.gala:205
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:169
+//line collection_immutable/list.gala:207
 	for stack.length.Get() > 0 {
-//line collection_immutable/list.gala:170
+//line collection_immutable/list.gala:208
 		result = result.Prepend(stack.head.Get())
-//line collection_immutable/list.gala:171
+//line collection_immutable/list.gala:209
 		stack = *stack.tail.Get()
 	}
-//line collection_immutable/list.gala:173
+//line collection_immutable/list.gala:211
 	return result
 }
 
-//line collection_immutable/list.gala:175
+//line collection_immutable/list.gala:213
 
 // Append adds an element to the end of the list. O(n).
 func (l List[T]) Append(elem T) List[T] {
-//line collection_immutable/list.gala:177
+//line collection_immutable/list.gala:215
 	return l.AppendAll(consList[T](elem, emptyList[T]()))
 }
 
-//line collection_immutable/list.gala:178
+//line collection_immutable/list.gala:216
 
 // AppendAll appends all elements from another list. O(n).
 func (l List[T]) AppendAll(other List[T]) List[T] {
-//line collection_immutable/list.gala:181
+//line collection_immutable/list.gala:219
 	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:182
+//line collection_immutable/list.gala:220
 		return other
 	}
-//line collection_immutable/list.gala:184
+//line collection_immutable/list.gala:222
 	if other.length.Get() == 0 {
-//line collection_immutable/list.gala:185
+//line collection_immutable/list.gala:223
 		return l
 	}
-//line collection_immutable/list.gala:188
+//line collection_immutable/list.gala:226
 	var stack = emptyList[T]()
-//line collection_immutable/list.gala:189
+//line collection_immutable/list.gala:227
 	var current = l
-//line collection_immutable/list.gala:190
+//line collection_immutable/list.gala:228
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:191
+//line collection_immutable/list.gala:229
 		stack = consList[T](current.head.Get(), stack)
-//line collection_immutable/list.gala:192
+//line collection_immutable/list.gala:230
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:194
+//line collection_immutable/list.gala:232
 	var result = other
-//line collection_immutable/list.gala:195
+//line collection_immutable/list.gala:233
 	for stack.length.Get() > 0 {
-//line collection_immutable/list.gala:196
+//line collection_immutable/list.gala:234
 		result = consList[T](stack.head.Get(), result)
-//line collection_immutable/list.gala:197
+//line collection_immutable/list.gala:235
 		stack = *stack.tail.Get()
 	}
-//line collection_immutable/list.gala:199
+//line collection_immutable/list.gala:237
 	return result
 }
 
-//line collection_immutable/list.gala:201
+//line collection_immutable/list.gala:239
 
 // Get returns the element at the given index. O(n).
 // Panics if index is out of bounds.
 func (l List[T]) Get(index int) T {
-//line collection_immutable/list.gala:205
+//line collection_immutable/list.gala:243
 	if (index < 0) || (index >= l.length.Get()) {
-//line collection_immutable/list.gala:206
+//line collection_immutable/list.gala:244
 		panic(fmt.Sprintf("List.Get: index %d out of bounds [0, %d)", index, l.length.Get()))
 	}
-//line collection_immutable/list.gala:208
+//line collection_immutable/list.gala:246
 	var current = l
-//line collection_immutable/list.gala:209
+//line collection_immutable/list.gala:247
 	for i := 0; i < index; i++ {
-//line collection_immutable/list.gala:210
+//line collection_immutable/list.gala:248
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:212
+//line collection_immutable/list.gala:250
 	return current.head.Get()
 }
 
-//line collection_immutable/list.gala:214
+//line collection_immutable/list.gala:252
 
 // GetOption returns the element at index wrapped in Option.
 func List_GetOption[T any](l List[T], index int) Option[T] {
-//line collection_immutable/list.gala:217
+//line collection_immutable/list.gala:255
 	if (index < 0) || (index >= l.length.Get()) {
-//line collection_immutable/list.gala:218
+//line collection_immutable/list.gala:256
 		return None[T]{}.Apply()
 	}
-//line collection_immutable/list.gala:220
+//line collection_immutable/list.gala:258
 	return Some[T]{}.Apply(l.Get(index))
 }
 
-//line collection_immutable/list.gala:222
+//line collection_immutable/list.gala:260
 
 // Updated returns a new list with element at index replaced. O(n).
 func (l List[T]) Updated(index int, elem T) List[T] {
-//line collection_immutable/list.gala:225
+//line collection_immutable/list.gala:263
 	if (index < 0) || (index >= l.length.Get()) {
-//line collection_immutable/list.gala:226
+//line collection_immutable/list.gala:264
 		panic(fmt.Sprintf("List.Updated: index %d out of bounds [0, %d)", index, l.length.Get()))
 	}
-//line collection_immutable/list.gala:228
-	if index == 0 {
-//line collection_immutable/list.gala:229
-		return consList[T](elem, *l.tail.Get())
+//line collection_immutable/list.gala:267
+	var updated = consList(elem, *l.Drop(index).tail.Get())
+//line collection_immutable/list.gala:268
+	{
+//line collection_immutable/list.gala:268
+		if index == 0 {
+//line collection_immutable/list.gala:268
+			return updated
+		} else {
+//line collection_immutable/list.gala:268
+			return mapPrefix(l, index, func(x T) T {
+//line collection_immutable/list.gala:268
+				return x
+			}, updated)
+		}
+//line collection_immutable/list.gala:268
 	}
-//line collection_immutable/list.gala:231
-	return consList[T](l.head.Get(), l.tail.Get().Updated(index-1, elem))
 }
 
-//line collection_immutable/list.gala:233
+//line collection_immutable/list.gala:270
 
 // Last returns the last element of the list. O(n).
 // Panics if the list is empty.
 func (l List[T]) Last() T {
-//line collection_immutable/list.gala:237
+//line collection_immutable/list.gala:274
 	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:238
+//line collection_immutable/list.gala:275
 		panic("List.Last on empty list")
 	}
-//line collection_immutable/list.gala:240
+//line collection_immutable/list.gala:277
 	var current = l
-//line collection_immutable/list.gala:241
+//line collection_immutable/list.gala:278
 	var next = *current.tail.Get()
-//line collection_immutable/list.gala:242
+//line collection_immutable/list.gala:279
 	for next.length.Get() > 0 {
-//line collection_immutable/list.gala:243
+//line collection_immutable/list.gala:280
 		current = next
-//line collection_immutable/list.gala:244
+//line collection_immutable/list.gala:281
 		next = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:246
-	return current.head.Get()
-}
-
-//line collection_immutable/list.gala:248
-
-// LastOption returns the last element wrapped in Option.
-func (l List[T]) LastOption() Option[T] {
-//line collection_immutable/list.gala:251
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:252
-		return None[T]{}.Apply()
-	}
-//line collection_immutable/list.gala:254
-	return Some[T]{}.Apply(l.Last())
-}
-
-//line collection_immutable/list.gala:256
-
-// Init returns all elements except the last. O(n).
-// Panics if the list is empty.
-func (l List[T]) Init() List[T] {
-//line collection_immutable/list.gala:260
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:261
-		panic("List.Init on empty list")
-	}
-//line collection_immutable/list.gala:263
-	var tail = *l.tail.Get()
-//line collection_immutable/list.gala:264
-	if tail.length.Get() == 0 {
-//line collection_immutable/list.gala:265
-		return emptyList[T]()
-	}
-//line collection_immutable/list.gala:267
-	return consList[T](l.head.Get(), tail.Init())
-}
-
-//line collection_immutable/list.gala:269
-
-// Take returns the first n elements. O(n).
-func (l List[T]) Take(n int) List[T] {
-//line collection_immutable/list.gala:272
-	if n <= 0 || l.length.Get() == 0 {
-//line collection_immutable/list.gala:273
-		return emptyList[T]()
-	}
-//line collection_immutable/list.gala:275
-	return consList[T](l.head.Get(), l.tail.Get().Take(n-1))
-}
-
-//line collection_immutable/list.gala:277
-
-// Drop returns all elements except the first n. O(n).
-func (l List[T]) Drop(n int) List[T] {
-//line collection_immutable/list.gala:280
-	if n <= 0 || l.length.Get() == 0 {
-//line collection_immutable/list.gala:281
-		return l
-	}
 //line collection_immutable/list.gala:283
-	return l.tail.Get().Drop(n - 1)
+	return current.head.Get()
 }
 
 //line collection_immutable/list.gala:285
 
-// TakeWhile returns the longest prefix of elements that satisfy the predicate.
-func (l List[T]) TakeWhile(p func(T) bool) List[T] {
+// LastOption returns the last element wrapped in Option.
+func (l List[T]) LastOption() Option[T] {
 //line collection_immutable/list.gala:288
-	if l.length.Get() == 0 || !p(l.head.Get()) {
+	if l.length.Get() == 0 {
 //line collection_immutable/list.gala:289
-		return emptyList[T]()
+		return None[T]{}.Apply()
 	}
 //line collection_immutable/list.gala:291
-	return consList[T](l.head.Get(), l.tail.Get().TakeWhile(p))
+	return Some[T]{}.Apply(l.Last())
 }
 
 //line collection_immutable/list.gala:293
 
-// DropWhile drops the longest prefix of elements that satisfy the predicate.
-func (l List[T]) DropWhile(p func(T) bool) List[T] {
-//line collection_immutable/list.gala:296
-	if l.length.Get() == 0 || !p(l.head.Get()) {
+// Init returns all elements except the last. O(n).
+// Panics if the list is empty.
+func (l List[T]) Init() List[T] {
 //line collection_immutable/list.gala:297
+	if l.length.Get() == 0 {
+//line collection_immutable/list.gala:298
+		panic("List.Init on empty list")
+	}
+//line collection_immutable/list.gala:300
+	return l.Take(l.length.Get() - 1)
+}
+
+//line collection_immutable/list.gala:302
+
+// Take returns the first n elements. O(n).
+func (l List[T]) Take(n int) List[T] {
+//line collection_immutable/list.gala:305
+	if n <= 0 {
+//line collection_immutable/list.gala:306
+		return emptyList[T]()
+	}
+//line collection_immutable/list.gala:308
+	if n >= l.length.Get() {
+//line collection_immutable/list.gala:309
 		return l
 	}
-//line collection_immutable/list.gala:299
-	return l.tail.Get().DropWhile(p)
+//line collection_immutable/list.gala:311
+	return mapPrefix(l, n, func(x T) T {
+//line collection_immutable/list.gala:311
+		return x
+	}, emptyList[T]())
 }
 
-//line collection_immutable/list.gala:301
+//line collection_immutable/list.gala:313
 
-// Contains checks if the list contains the given element. O(n).
-func (l List[T]) Contains(elem T) bool {
-//line collection_immutable/list.gala:304
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:305
-		return false
-	}
-//line collection_immutable/list.gala:307
-	if Equal(l.head.Get(), elem) {
-//line collection_immutable/list.gala:308
-		return true
-	}
-//line collection_immutable/list.gala:310
-	return l.tail.Get().Contains(elem)
-}
-
-//line collection_immutable/list.gala:312
-
-// IndexOf returns the index of the first occurrence of elem, or -1 if not found. O(n).
-func (l List[T]) IndexOf(elem T) int {
-//line collection_immutable/list.gala:315
-	var current = l
+// Drop returns all elements except the first n. O(n).
+func (l List[T]) Drop(n int) List[T] {
 //line collection_immutable/list.gala:316
-	for i := 0; current.length.Get() > 0; i++ {
+	var current = l
 //line collection_immutable/list.gala:317
-		if Equal(current.head.Get(), elem) {
+	for i := 0; i < n && current.length.Get() > 0; i++ {
 //line collection_immutable/list.gala:318
-			return i
-		}
-//line collection_immutable/list.gala:320
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:322
-	return -1
+//line collection_immutable/list.gala:320
+	return current
 }
 
-//line collection_immutable/list.gala:324
+//line collection_immutable/list.gala:322
 
-// LastIndexOf returns the index of the last occurrence of elem, or -1 if not found. O(n).
-func (l List[T]) LastIndexOf(elem T) int {
-//line collection_immutable/list.gala:327
-	var result = -1
-//line collection_immutable/list.gala:328
-	var current = l
+// TakeWhile returns the longest prefix of elements that satisfy the predicate.
+func (l List[T]) TakeWhile(p func(T) bool) List[T] {
+//line collection_immutable/list.gala:325
+	if l.length.Get() <= shortListLength.Get() {
+//line collection_immutable/list.gala:326
+		return takeWhileRec(l, p)
+	}
 //line collection_immutable/list.gala:329
-	for i := 0; current.length.Get() > 0; i++ {
+	var n = 0
 //line collection_immutable/list.gala:330
-		if Equal(current.head.Get(), elem) {
+	var current = l
 //line collection_immutable/list.gala:331
-			result = i
-		}
+	for current.length.Get() > 0 && p(current.head.Get()) {
+//line collection_immutable/list.gala:332
+		n = n + 1
 //line collection_immutable/list.gala:333
 		current = *current.tail.Get()
 	}
 //line collection_immutable/list.gala:335
-	return result
+	return l.Take(n)
 }
 
 //line collection_immutable/list.gala:337
 
+// DropWhile drops the longest prefix of elements that satisfy the predicate.
+func (l List[T]) DropWhile(p func(T) bool) List[T] {
+//line collection_immutable/list.gala:340
+	var current = l
+//line collection_immutable/list.gala:341
+	for current.length.Get() > 0 && p(current.head.Get()) {
+//line collection_immutable/list.gala:342
+		current = *current.tail.Get()
+	}
+//line collection_immutable/list.gala:344
+	return current
+}
+
+//line collection_immutable/list.gala:346
+
+// Contains checks if the list contains the given element. O(n).
+func (l List[T]) Contains(elem T) bool {
+//line collection_immutable/list.gala:348
+	return l.IndexOf(elem) >= 0
+}
+
+//line collection_immutable/list.gala:349
+
+// IndexOf returns the index of the first occurrence of elem, or -1 if not found. O(n).
+func (l List[T]) IndexOf(elem T) int {
+//line collection_immutable/list.gala:352
+	var current = l
+//line collection_immutable/list.gala:353
+	for i := 0; current.length.Get() > 0; i++ {
+//line collection_immutable/list.gala:354
+		if Equal(current.head.Get(), elem) {
+//line collection_immutable/list.gala:355
+			return i
+		}
+//line collection_immutable/list.gala:357
+		current = *current.tail.Get()
+	}
+//line collection_immutable/list.gala:359
+	return -1
+}
+
+//line collection_immutable/list.gala:361
+
+// LastIndexOf returns the index of the last occurrence of elem, or -1 if not found. O(n).
+func (l List[T]) LastIndexOf(elem T) int {
+//line collection_immutable/list.gala:364
+	var result = -1
+//line collection_immutable/list.gala:365
+	var current = l
+//line collection_immutable/list.gala:366
+	for i := 0; current.length.Get() > 0; i++ {
+//line collection_immutable/list.gala:367
+		if Equal(current.head.Get(), elem) {
+//line collection_immutable/list.gala:368
+			result = i
+		}
+//line collection_immutable/list.gala:370
+		current = *current.tail.Get()
+	}
+//line collection_immutable/list.gala:372
+	return result
+}
+
+//line collection_immutable/list.gala:374
+
 // Reverse returns a new list with elements in reverse order. O(n).
 func (l List[T]) Reverse() List[T] {
-//line collection_immutable/list.gala:340
+//line collection_immutable/list.gala:377
 	return List_FoldLeft[List[T], T](l, emptyList[T](), func(acc List[T], elem T) List[T] {
-//line collection_immutable/list.gala:340
+//line collection_immutable/list.gala:377
 		return consList[T](elem, acc)
 	})
 }
 
-//line collection_immutable/list.gala:342
+//line collection_immutable/list.gala:379
 
 // Map applies a function to each element and returns a new list.
 func List_Map[U any, T any](l List[T], f func(T) U) List[U] {
-//line collection_immutable/list.gala:345
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:346
-		return emptyList[U]()
+//line collection_immutable/list.gala:382
+	{
+//line collection_immutable/list.gala:382
+		if l.length.Get() == 0 {
+//line collection_immutable/list.gala:382
+			return emptyList[U]()
+		} else {
+//line collection_immutable/list.gala:382
+			return mapPrefix(l, l.length.Get(), f, emptyList[U]())
+		}
+//line collection_immutable/list.gala:382
 	}
-//line collection_immutable/list.gala:348
-	var tail = *l.tail.Get()
-//line collection_immutable/list.gala:349
-	return consList[U](f(l.head.Get()), List_Map[U, T](tail, f))
 }
 
-//line collection_immutable/list.gala:351
+//line collection_immutable/list.gala:383
 
 // FlatMap applies a function that returns a list to each element and flattens the result.
 func List_FlatMap[U any, T any](l List[T], f func(T) List[U]) List[U] {
-//line collection_immutable/list.gala:354
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:355
-		return emptyList[U]()
+//line collection_immutable/list.gala:388
+	var flat []U
+//line collection_immutable/list.gala:389
+	var last = emptyList[U]()
+//line collection_immutable/list.gala:390
+	var current = l
+//line collection_immutable/list.gala:391
+	for current.length.Get() > 0 {
+//line collection_immutable/list.gala:392
+		var next = f(current.head.Get())
+//line collection_immutable/list.gala:393
+		if next.length.Get() > 0 {
+//line collection_immutable/list.gala:394
+			var inner = last
+//line collection_immutable/list.gala:395
+			for inner.length.Get() > 0 {
+//line collection_immutable/list.gala:396
+				flat = go_interop.SliceAppend(flat, inner.head.Get())
+//line collection_immutable/list.gala:397
+				inner = *inner.tail.Get()
+			}
+//line collection_immutable/list.gala:399
+			last = next
+		}
+//line collection_immutable/list.gala:401
+		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:357
-	var tail = *l.tail.Get()
-//line collection_immutable/list.gala:358
-	return f(l.head.Get()).AppendAll(List_FlatMap[U, T](tail, f))
+//line collection_immutable/list.gala:403
+	return prependSlice(flat, last)
 }
 
-//line collection_immutable/list.gala:360
+//line collection_immutable/list.gala:405
 
 // Collect applies a partial function to each element and collects the results.
 // Elements for which the function returns None are filtered out.
 func List_Collect[U any, T any](l List[T], pf func(T) Option[U]) List[U] {
-//line collection_immutable/list.gala:364
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:365
-		return emptyList[U]()
+//line collection_immutable/list.gala:409
+	if l.length.Get() <= shortListLength.Get() {
+//line collection_immutable/list.gala:410
+		return collectRec(l, pf)
 	}
-//line collection_immutable/list.gala:367
-	var tail = *l.tail.Get()
-//line collection_immutable/list.gala:368
-	{
-//line collection_immutable/list.gala:368
-		_subj := pf(l.head.Get())
-		{
-			_tmp_1 := _unapply_Some_0c4cbba6(_subj)
-			_tmp_2 := _tmp_1.IsDefined()
-			_tmp_3 := _tmp_1.Value.Get()
-			_ = _tmp_3
-			_tmp_v := _tmp_3
-			if _tmp_2 {
-				v := _tmp_v
-//line collection_immutable/list.gala:369
-				return consList[U](v, List_Collect[U, T](tail, pf))
-			} else {
-				_tmp_4 := _unapply_None_0c4cbba6(_subj)
-				if _tmp_4 {
-//line collection_immutable/list.gala:370
-					return List_Collect[U, T](tail, pf)
+//line collection_immutable/list.gala:412
+	var collected []U
+//line collection_immutable/list.gala:413
+	var current = l
+//line collection_immutable/list.gala:414
+	for current.length.Get() > 0 {
+//line collection_immutable/list.gala:415
+		func() {
+//line collection_immutable/list.gala:415
+			_subj := pf(current.head.Get())
+			{
+				_tmp_1 := _unapply_Some_0c4cbba6(_subj)
+				_tmp_2 := _tmp_1.IsDefined()
+				_tmp_3 := _tmp_1.Value.Get()
+				_ = _tmp_3
+				_tmp_v := _tmp_3
+				if _tmp_2 {
+					v := _tmp_v
+					collected = go_interop.SliceAppend(collected, v)
 				} else {
-					panic("unreachable")
+					_tmp_4 := _unapply_None_0c4cbba6(_subj)
+					if _tmp_4 {
+					} else {
+						panic("unreachable")
+					}
 				}
 			}
-		}
-//line collection_immutable/list.gala:371
+		}()
+//line collection_immutable/list.gala:419
+		current = *current.tail.Get()
 	}
+//line collection_immutable/list.gala:421
+	return prependSlice(EvalOperand(collected), emptyList[U]())
 }
 
-//line collection_immutable/list.gala:373
+//line collection_immutable/list.gala:423
 
 // Concat returns a new list containing all elements of this list followed by
 // all elements of other, as AppendAll does. O(n) where n = this length: other
 // is shared, not copied.
 func (l List[T]) Concat(other List[T]) List[T] {
-//line collection_immutable/list.gala:377
+//line collection_immutable/list.gala:427
 	return l.AppendAll(other)
 }
 
-//line collection_immutable/list.gala:378
+//line collection_immutable/list.gala:428
 
 // Filter returns a new list with only elements that satisfy the predicate.
 func (l List[T]) Filter(p func(T) bool) List[T] {
-//line collection_immutable/list.gala:381
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:382
-		return emptyList[T]()
+//line collection_immutable/list.gala:431
+	if l.length.Get() <= shortListLength.Get() {
+//line collection_immutable/list.gala:432
+		return filterRec(l, p)
 	}
-//line collection_immutable/list.gala:384
-	if p(l.head.Get()) {
-//line collection_immutable/list.gala:385
-		return consList[T](l.head.Get(), l.tail.Get().Filter(p))
+//line collection_immutable/list.gala:434
+	var kept []T
+//line collection_immutable/list.gala:435
+	var current = l
+//line collection_immutable/list.gala:436
+	for current.length.Get() > 0 {
+//line collection_immutable/list.gala:437
+		if p(current.head.Get()) {
+//line collection_immutable/list.gala:438
+			kept = go_interop.SliceAppend(kept, current.head.Get())
+		}
+//line collection_immutable/list.gala:440
+		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:387
-	return l.tail.Get().Filter(p)
+//line collection_immutable/list.gala:442
+	return prependSlice(kept, emptyList[T]())
 }
 
-//line collection_immutable/list.gala:389
+//line collection_immutable/list.gala:444
 
 // FilterNot returns a new list with elements that do not satisfy the predicate.
 func (l List[T]) FilterNot(p func(T) bool) List[T] {
-//line collection_immutable/list.gala:391
+//line collection_immutable/list.gala:446
 	return l.Filter(func(elem T) bool {
-//line collection_immutable/list.gala:391
+//line collection_immutable/list.gala:446
 		return !p(elem)
+//line collection_immutable/list.gala:446
 	})
 }
 
-//line collection_immutable/list.gala:392
+//line collection_immutable/list.gala:447
 
 // Partition splits the list into two lists based on a predicate. O(n).
 //
@@ -727,312 +822,357 @@ func (l List[T]) FilterNot(p func(T) bool) List[T] {
 // version traverses once, prepending matches to `left` and non-matches to
 // `right`, then reverses both for order preservation (still O(n)).
 func (l List[T]) Partition(p func(T) bool) Tuple[List[T], List[T]] {
-//line collection_immutable/list.gala:400
+//line collection_immutable/list.gala:455
 	var left = emptyList[T]()
-//line collection_immutable/list.gala:401
+//line collection_immutable/list.gala:456
 	var right = emptyList[T]()
-//line collection_immutable/list.gala:402
+//line collection_immutable/list.gala:457
 	var current = l
-//line collection_immutable/list.gala:403
+//line collection_immutable/list.gala:458
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:404
+//line collection_immutable/list.gala:459
 		if p(current.head.Get()) {
-//line collection_immutable/list.gala:405
+//line collection_immutable/list.gala:460
 			left = EvalOperand(left).Prepend(current.head.Get())
 		} else {
-//line collection_immutable/list.gala:407
+//line collection_immutable/list.gala:462
 			right = EvalOperand(right).Prepend(current.head.Get())
 		}
-//line collection_immutable/list.gala:409
+//line collection_immutable/list.gala:464
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:411
+//line collection_immutable/list.gala:466
 	return Tuple[List[T], List[T]]{V1: NewImmutable(left.Reverse()), V2: NewImmutable(right.Reverse())}
 }
 
-//line collection_immutable/list.gala:413
+//line collection_immutable/list.gala:468
 
 // FoldLeft applies a binary operator from left to right.
 func List_FoldLeft[U any, T any](l List[T], initial U, f func(U, T) U) U {
-//line collection_immutable/list.gala:416
+//line collection_immutable/list.gala:471
 	var acc = initial
-//line collection_immutable/list.gala:417
+//line collection_immutable/list.gala:472
 	var current = l
-//line collection_immutable/list.gala:418
+//line collection_immutable/list.gala:473
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:419
+//line collection_immutable/list.gala:474
 		acc = f(acc, current.head.Get())
-//line collection_immutable/list.gala:420
+//line collection_immutable/list.gala:475
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:422
+//line collection_immutable/list.gala:477
 	return acc
 }
 
-//line collection_immutable/list.gala:424
+//line collection_immutable/list.gala:479
 
 // FoldRight applies a binary operator from right to left.
 func List_FoldRight[U any, T any](l List[T], initial U, f func(T, U) U) U {
-//line collection_immutable/list.gala:427
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:428
-		return initial
+//line collection_immutable/list.gala:482
+	if l.length.Get() <= shortListLength.Get() {
+//line collection_immutable/list.gala:483
+		return foldRightRec(l, initial, f)
 	}
-//line collection_immutable/list.gala:430
-	var tail = *l.tail.Get()
-//line collection_immutable/list.gala:431
-	return f(l.head.Get(), List_FoldRight[U, T](tail, initial, f))
+//line collection_immutable/list.gala:485
+	var elements = go_interop.SliceWithSize[T](l.length.Get())
+//line collection_immutable/list.gala:486
+	var current = l
+//line collection_immutable/list.gala:487
+	for i := 0; current.length.Get() > 0; i++ {
+//line collection_immutable/list.gala:488
+		NewImmutable(elements).Get()[i] = current.head.Get()
+//line collection_immutable/list.gala:489
+		current = *current.tail.Get()
+	}
+//line collection_immutable/list.gala:491
+	var acc = initial
+//line collection_immutable/list.gala:492
+	for i := len(elements) - 1; i >= 0; i-- {
+//line collection_immutable/list.gala:493
+		acc = f(elements[i], acc)
+	}
+//line collection_immutable/list.gala:495
+	return acc
 }
 
-//line collection_immutable/list.gala:433
+//line collection_immutable/list.gala:497
+
+// foldRightRec is FoldRight for a list of at most shortListLength elements.
+func foldRightRec[T any, U any](l List[T], initial U, f func(T, U) U) U {
+//line collection_immutable/list.gala:500
+	{
+//line collection_immutable/list.gala:500
+		if l.length.Get() == 0 {
+//line collection_immutable/list.gala:500
+			return initial
+		} else {
+//line collection_immutable/list.gala:500
+			return f(l.head.Get(), foldRightRec(*l.tail.Get(), initial, f))
+		}
+//line collection_immutable/list.gala:500
+	}
+}
+
+//line collection_immutable/list.gala:501
 
 // Reduce applies a binary operator from left to right, starting with the first element.
 // Panics if the list is empty.
 func (l List[T]) Reduce(f func(T, T) T) T {
-//line collection_immutable/list.gala:437
+//line collection_immutable/list.gala:505
 	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:438
+//line collection_immutable/list.gala:506
 		panic("List.Reduce on empty list")
 	}
-//line collection_immutable/list.gala:440
+//line collection_immutable/list.gala:508
 	var tail = *l.tail.Get()
-//line collection_immutable/list.gala:441
+//line collection_immutable/list.gala:509
 	return List_FoldLeft[T, T](tail, l.head.Get(), f)
 }
 
-//line collection_immutable/list.gala:443
+//line collection_immutable/list.gala:511
 
 // ReduceOption is like Reduce but returns None for empty list.
 func List_ReduceOption[T any](l List[T], f func(T, T) T) Option[T] {
-//line collection_immutable/list.gala:446
+//line collection_immutable/list.gala:514
 	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:447
+//line collection_immutable/list.gala:515
 		return None[T]{}.Apply()
 	}
-//line collection_immutable/list.gala:449
+//line collection_immutable/list.gala:517
 	return Some[T]{}.Apply(l.Reduce(f))
 }
 
-//line collection_immutable/list.gala:451
+//line collection_immutable/list.gala:519
 
 // ForEach applies a function to each element for side effects.
 func (l List[T]) ForEach(f func(T)) {
-//line collection_immutable/list.gala:454
+//line collection_immutable/list.gala:522
 	var current = l
-//line collection_immutable/list.gala:455
+//line collection_immutable/list.gala:523
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:456
+//line collection_immutable/list.gala:524
 		f(current.head.Get())
-//line collection_immutable/list.gala:457
+//line collection_immutable/list.gala:525
 		current = *current.tail.Get()
 	}
 }
 
-//line collection_immutable/list.gala:460
+//line collection_immutable/list.gala:528
 
 // Exists returns true if any element satisfies the predicate.
 func (l List[T]) Exists(p func(T) bool) bool {
-//line collection_immutable/list.gala:463
+//line collection_immutable/list.gala:531
 	var current = l
-//line collection_immutable/list.gala:464
+//line collection_immutable/list.gala:532
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:465
+//line collection_immutable/list.gala:533
 		if p(current.head.Get()) {
-//line collection_immutable/list.gala:466
+//line collection_immutable/list.gala:534
 			return true
 		}
-//line collection_immutable/list.gala:468
+//line collection_immutable/list.gala:536
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:470
+//line collection_immutable/list.gala:538
 	return false
 }
 
-//line collection_immutable/list.gala:472
+//line collection_immutable/list.gala:540
 
 // ForAll returns true if all elements satisfy the predicate.
 func (l List[T]) ForAll(p func(T) bool) bool {
-//line collection_immutable/list.gala:475
+//line collection_immutable/list.gala:543
 	var current = l
-//line collection_immutable/list.gala:476
+//line collection_immutable/list.gala:544
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:477
+//line collection_immutable/list.gala:545
 		if !p(current.head.Get()) {
-//line collection_immutable/list.gala:478
+//line collection_immutable/list.gala:546
 			return false
 		}
-//line collection_immutable/list.gala:480
+//line collection_immutable/list.gala:548
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:482
+//line collection_immutable/list.gala:550
 	return true
 }
 
-//line collection_immutable/list.gala:484
+//line collection_immutable/list.gala:552
 
 // Find returns the first element that satisfies the predicate.
 func (l List[T]) Find(p func(T) bool) Option[T] {
-//line collection_immutable/list.gala:487
+//line collection_immutable/list.gala:555
 	var current = l
-//line collection_immutable/list.gala:488
+//line collection_immutable/list.gala:556
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:489
+//line collection_immutable/list.gala:557
 		if p(current.head.Get()) {
-//line collection_immutable/list.gala:490
+//line collection_immutable/list.gala:558
 			return Some[T]{}.Apply(current.head.Get())
 		}
-//line collection_immutable/list.gala:492
+//line collection_immutable/list.gala:560
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:494
+//line collection_immutable/list.gala:562
 	return None[T]{}.Apply()
 }
 
-//line collection_immutable/list.gala:496
+//line collection_immutable/list.gala:564
 
 // Count returns the number of elements satisfying the predicate.
 func (l List[T]) Count(p func(T) bool) int {
-//line collection_immutable/list.gala:499
+//line collection_immutable/list.gala:567
 	return List_FoldLeft[int, T](l, 0, func(acc int, elem T) int {
-//line collection_immutable/list.gala:500
+//line collection_immutable/list.gala:568
 		if p(elem) {
-//line collection_immutable/list.gala:501
+//line collection_immutable/list.gala:569
 			return acc + 1
 		}
-//line collection_immutable/list.gala:503
+//line collection_immutable/list.gala:571
 		return acc
 	})
 }
 
-//line collection_immutable/list.gala:506
+//line collection_immutable/list.gala:574
 
 // Zip combines two lists into a list of tuples. Result length is the minimum of both.
 func List_Zip[U any, T any](l List[T], other List[U]) List[Tuple[T, U]] {
-//line collection_immutable/list.gala:509
-	if l.length.Get() == 0 || other.length.Get() == 0 {
-//line collection_immutable/list.gala:510
+//line collection_immutable/list.gala:577
+	var n = func() int {
+//line collection_immutable/list.gala:577
+		if l.length.Get() < other.length.Get() {
+//line collection_immutable/list.gala:577
+			return l.length.Get()
+		} else {
+//line collection_immutable/list.gala:577
+			return other.length.Get()
+		}
+//line collection_immutable/list.gala:577
+	}()
+//line collection_immutable/list.gala:578
+	if n == 0 {
+//line collection_immutable/list.gala:579
 		return emptyList[Tuple[T, U]]()
 	}
-//line collection_immutable/list.gala:512
-	var pair = Tuple[T, U]{V1: NewImmutable(l.head.Get()), V2: NewImmutable(other.head.Get())}
-//line collection_immutable/list.gala:513
-	var lTail = *l.tail.Get()
-//line collection_immutable/list.gala:514
-	var otherTail = *other.tail.Get()
-//line collection_immutable/list.gala:515
-	return consList[Tuple[T, U]](pair, List_Zip[U, T](lTail, otherTail))
+//line collection_immutable/list.gala:581
+	var b = other
+//line collection_immutable/list.gala:582
+	return mapPrefix(l, n, func(a T) Tuple[T, U] {
+//line collection_immutable/list.gala:583
+		var pair = Tuple[T, U]{V1: NewImmutable(a), V2: NewImmutable(b.head.Get())}
+//line collection_immutable/list.gala:584
+		b = *b.tail.Get()
+//line collection_immutable/list.gala:585
+		return pair
+	}, emptyList[Tuple[T, U]]())
 }
 
-//line collection_immutable/list.gala:517
+//line collection_immutable/list.gala:588
 
 // ZipWithIndex pairs each element with its index.
 func List_ZipWithIndex[T any](l List[T]) List[Tuple[T, int]] {
-//line collection_immutable/list.gala:520
+//line collection_immutable/list.gala:591
 	var result = emptyList[Tuple[T, int]]()
-//line collection_immutable/list.gala:521
+//line collection_immutable/list.gala:592
 	var current = l
-//line collection_immutable/list.gala:522
+//line collection_immutable/list.gala:593
 	for i := 0; current.length.Get() > 0; i++ {
-//line collection_immutable/list.gala:523
+//line collection_immutable/list.gala:594
 		result = consList[Tuple[T, int]](Tuple[T, int]{V1: NewImmutable(current.head.Get()), V2: NewImmutable(i)}, result)
-//line collection_immutable/list.gala:524
+//line collection_immutable/list.gala:595
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:526
+//line collection_immutable/list.gala:597
 	return result.Reverse()
 }
 
-//line collection_immutable/list.gala:528
+//line collection_immutable/list.gala:599
 
 // Distinct returns a new list with duplicate elements removed, keeping the first
 // occurrence of each element in its original position (like Array.Distinct).
 // Elements are compared with Equal: through a HashSet when T is a primitive
 // type (a number, string or bool), and against each kept element otherwise.
 func (l List[T]) Distinct() List[T] {
-//line collection_immutable/list.gala:535
-	var isFirst = firstOccurrence[T]()
-//line collection_immutable/list.gala:537
-	var kept = emptyList[T]()
-//line collection_immutable/list.gala:538
-	var current = l
-//line collection_immutable/list.gala:539
-	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:540
-		if isFirst(current.head.Get()) {
-//line collection_immutable/list.gala:541
-			kept = consList[T](current.head.Get(), kept)
-		}
-//line collection_immutable/list.gala:543
-		current = *current.tail.Get()
-	}
-//line collection_immutable/list.gala:545
-	return kept.Reverse()
+//line collection_immutable/list.gala:604
+	return l.Filter(firstOccurrence[T]())
 }
 
-//line collection_immutable/list.gala:547
+//line collection_immutable/list.gala:605
 
 // SplitAt splits the list at the given index.
 func (l List[T]) SplitAt(n int) Tuple[List[T], List[T]] {
-//line collection_immutable/list.gala:549
+//line collection_immutable/list.gala:607
 	return Tuple[List[T], List[T]]{V1: NewImmutable(l.Take(n)), V2: NewImmutable(l.Drop(n))}
 }
 
-//line collection_immutable/list.gala:550
+//line collection_immutable/list.gala:608
 
 // Slice returns elements from index start (inclusive) to end (exclusive).
-// Out-of-range bounds are clamped to [0, Length()], as for Array.Slice.
+// Out-of-range bounds are clamped to [0, Length()], as for Array.Slice, and an
+// empty range is empty: tested before `end - from`, which overflows for an end
+// far below start.
 func (l List[T]) Slice(start int, end int) List[T] {
-//line collection_immutable/list.gala:554
+//line collection_immutable/list.gala:614
 	var from = func() int {
-//line collection_immutable/list.gala:554
+//line collection_immutable/list.gala:614
 		if start < 0 {
-//line collection_immutable/list.gala:554
+//line collection_immutable/list.gala:614
 			return 0
 		} else {
-//line collection_immutable/list.gala:554
+//line collection_immutable/list.gala:614
 			return start
 		}
-//line collection_immutable/list.gala:554
+//line collection_immutable/list.gala:614
 	}()
-//line collection_immutable/list.gala:555
-	return l.Drop(from).Take(end - from)
+//line collection_immutable/list.gala:615
+	{
+//line collection_immutable/list.gala:615
+		if from >= end {
+//line collection_immutable/list.gala:615
+			return emptyList[T]()
+		} else {
+//line collection_immutable/list.gala:615
+			return l.Drop(from).Take(end - from)
+		}
+//line collection_immutable/list.gala:615
+	}
 }
 
-//line collection_immutable/list.gala:557
+//line collection_immutable/list.gala:617
 
 // Span splits the list into a prefix/suffix pair according to a predicate.
 // The first element contains the longest prefix of elements that satisfy p. O(n).
 func (l List[T]) Span(p func(T) bool) Tuple[List[T], List[T]] {
-//line collection_immutable/list.gala:562
+//line collection_immutable/list.gala:622
 	var reversedPrefix = emptyList[T]()
-//line collection_immutable/list.gala:563
+//line collection_immutable/list.gala:623
 	var current = l
-//line collection_immutable/list.gala:564
+//line collection_immutable/list.gala:624
 	for current.length.Get() > 0 && p(current.head.Get()) {
-//line collection_immutable/list.gala:565
+//line collection_immutable/list.gala:625
 		reversedPrefix = consList[T](current.head.Get(), reversedPrefix)
-//line collection_immutable/list.gala:566
+//line collection_immutable/list.gala:626
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:569
+//line collection_immutable/list.gala:629
 	return Tuple[List[T], List[T]]{V1: NewImmutable(reversedPrefix.Reverse()), V2: NewImmutable(current)}
 }
 
-//line collection_immutable/list.gala:571
+//line collection_immutable/list.gala:631
 
 // PartitionMap applies a function to each element and partitions results into Left and Right. O(n).
 func List_PartitionMap[A any, B any, T any](l List[T], f func(T) Either[A, B]) Tuple[List[A], List[B]] {
-//line collection_immutable/list.gala:575
+//line collection_immutable/list.gala:635
 	var lefts = emptyList[A]()
-//line collection_immutable/list.gala:576
+//line collection_immutable/list.gala:636
 	var rights = emptyList[B]()
-//line collection_immutable/list.gala:577
+//line collection_immutable/list.gala:637
 	var current = l
-//line collection_immutable/list.gala:578
+//line collection_immutable/list.gala:638
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:579
+//line collection_immutable/list.gala:639
 		func() {
-//line collection_immutable/list.gala:579
+//line collection_immutable/list.gala:639
 			_subj := f(current.head.Get())
 			{
 				_tmp_5 := _unapply_Left_0c4cbba6(_subj)
@@ -1058,239 +1198,321 @@ func List_PartitionMap[A any, B any, T any](l List[T], f func(T) Either[A, B]) T
 				}
 			}
 		}()
-//line collection_immutable/list.gala:583
+//line collection_immutable/list.gala:643
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:585
+//line collection_immutable/list.gala:645
 	return Tuple[List[A], List[B]]{V1: NewImmutable(lefts.Reverse()), V2: NewImmutable(rights.Reverse())}
 }
 
-//line collection_immutable/list.gala:587
+//line collection_immutable/list.gala:647
 
 // GroupBy partitions this list into a map of lists according to a discriminator function.
 // Each group keeps the input order. f runs once per element, in order. O(n).
 func List_GroupBy[K comparable, T any](l List[T], f func(T) K) map[K]List[T] {
-//line collection_immutable/list.gala:590
+//line collection_immutable/list.gala:650
 	return List_GroupMap(l, f, func(elem T) T {
-//line collection_immutable/list.gala:590
+//line collection_immutable/list.gala:650
 		return elem
+//line collection_immutable/list.gala:650
 	})
 }
 
-//line collection_immutable/list.gala:591
+//line collection_immutable/list.gala:651
 
 // GroupMap partitions elements and maps values according to discriminator and value functions.
 // Each group keeps the input order. key and value run once per element, in order. O(n).
 func List_GroupMap[K comparable, V any, T any](l List[T], key func(T) K, value func(T) V) map[K]List[V] {
-//line collection_immutable/list.gala:597
-	var result = go_interop.MapEmpty[K, List[V]]()
-//line collection_immutable/list.gala:598
-	var current = l
-//line collection_immutable/list.gala:599
-	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:600
-		var elem = current.head.Get()
-//line collection_immutable/list.gala:601
-		var k = key(elem)
-//line collection_immutable/list.gala:602
-		var group = result[k]
-//line collection_immutable/list.gala:603
-		result[k] = consList[V](value(elem), group)
-//line collection_immutable/list.gala:604
-		current = *current.tail.Get()
-	}
-//line collection_immutable/list.gala:606
-	for k, group := range result {
-//line collection_immutable/list.gala:607
-		result[k] = group.Reverse()
-	}
-//line collection_immutable/list.gala:609
-	return result
-}
-
-//line collection_immutable/list.gala:611
-
-// GroupMapReduce partitions elements, maps values, and reduces them with a combining function.
-func List_GroupMapReduce[K comparable, V any, T any](l List[T], key func(T) K, value func(T) V, reduce func(V, V) V) map[K]V {
-//line collection_immutable/list.gala:614
-	var result = go_interop.MapEmpty[K, V]()
-//line collection_immutable/list.gala:615
-	var seen = go_interop.MapEmpty[K, bool]()
-//line collection_immutable/list.gala:616
-	var current = l
-//line collection_immutable/list.gala:617
-	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:618
-		var elem = current.head.Get()
-//line collection_immutable/list.gala:619
-		var k = key(elem)
-//line collection_immutable/list.gala:620
-		var v = value(elem)
-//line collection_immutable/list.gala:621
-		if seen[k] {
-//line collection_immutable/list.gala:622
-			result[k] = reduce(result[k], v)
-		} else {
-//line collection_immutable/list.gala:624
-			result[k] = v
-//line collection_immutable/list.gala:625
-			seen[k] = true
-		}
-//line collection_immutable/list.gala:627
-		current = *current.tail.Get()
-	}
-//line collection_immutable/list.gala:629
-	return result
-}
-
-//line collection_immutable/list.gala:631
-
-// Flatten flattens a list of lists.
-func Flatten[T any](ll List[List[T]]) List[T] {
-//line collection_immutable/list.gala:634
-	if ll.length.Get() == 0 {
-//line collection_immutable/list.gala:635
-		return emptyList[T]()
-	}
-//line collection_immutable/list.gala:637
-	return ll.head.Get().AppendAll(Flatten[T](*ll.tail.Get()))
-}
-
-//line collection_immutable/list.gala:639
-
-// ToGoSlice converts the list to a Go slice.
-func (l List[T]) ToGoSlice() []T {
-//line collection_immutable/list.gala:642
-	var result []T
-//line collection_immutable/list.gala:643
-	var current = l
-//line collection_immutable/list.gala:644
-	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:645
-		result = go_interop.SliceAppend(result, current.head.Get())
-//line collection_immutable/list.gala:646
-		current = *current.tail.Get()
-	}
-//line collection_immutable/list.gala:648
-	return result
-}
-
-//line collection_immutable/list.gala:650
-
-// String returns a string representation of the list.
-func (l List[T]) String() string {
-//line collection_immutable/list.gala:653
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:654
-		return "List()"
-	}
-//line collection_immutable/list.gala:656
-	var result = "List("
 //line collection_immutable/list.gala:657
-	var current = l
+	var result = go_interop.MapEmpty[K, List[V]]()
 //line collection_immutable/list.gala:658
-	var first = true
+	var current = l
 //line collection_immutable/list.gala:659
 	for current.length.Get() > 0 {
 //line collection_immutable/list.gala:660
-		if !first {
+		var elem = current.head.Get()
 //line collection_immutable/list.gala:661
-			result = result + ", "
-		}
+		var k = key(elem)
+//line collection_immutable/list.gala:662
+		var group = result[k]
 //line collection_immutable/list.gala:663
-		result = result + fmt.Sprintf("%v", Printed(current.head.Get()))
+		result[k] = consList[V](value(elem), group)
 //line collection_immutable/list.gala:664
 		current = *current.tail.Get()
-//line collection_immutable/list.gala:665
-		first = false
 	}
+//line collection_immutable/list.gala:666
+	for k, group := range result {
 //line collection_immutable/list.gala:667
-	return result + ")"
-}
-
+		result[k] = group.Reverse()
+	}
 //line collection_immutable/list.gala:669
-
-// MkString joins elements into a string with separator.
-func (l List[T]) MkString(sep string) string {
-//line collection_immutable/list.gala:672
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:673
-		return ""
-	}
-//line collection_immutable/list.gala:675
-	var result = ""
-//line collection_immutable/list.gala:676
-	var current = l
-//line collection_immutable/list.gala:677
-	var first = true
-//line collection_immutable/list.gala:678
-	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:679
-		if !first {
-//line collection_immutable/list.gala:680
-			result = result + sep
-		}
-//line collection_immutable/list.gala:682
-		result = result + fmt.Sprintf("%v", Printed(current.head.Get()))
-//line collection_immutable/list.gala:683
-		current = *current.tail.Get()
-//line collection_immutable/list.gala:684
-		first = false
-	}
-//line collection_immutable/list.gala:686
 	return result
 }
 
-//line collection_immutable/list.gala:688
+//line collection_immutable/list.gala:671
+
+// GroupMapReduce partitions elements, maps values, and reduces them with a combining function.
+func List_GroupMapReduce[K comparable, V any, T any](l List[T], key func(T) K, value func(T) V, reduce func(V, V) V) map[K]V {
+//line collection_immutable/list.gala:674
+	var result = go_interop.MapEmpty[K, V]()
+//line collection_immutable/list.gala:675
+	var seen = go_interop.MapEmpty[K, bool]()
+//line collection_immutable/list.gala:676
+	var current = l
+//line collection_immutable/list.gala:677
+	for current.length.Get() > 0 {
+//line collection_immutable/list.gala:678
+		var elem = current.head.Get()
+//line collection_immutable/list.gala:679
+		var k = key(elem)
+//line collection_immutable/list.gala:680
+		var v = value(elem)
+//line collection_immutable/list.gala:681
+		if seen[k] {
+//line collection_immutable/list.gala:682
+			result[k] = reduce(result[k], v)
+		} else {
+//line collection_immutable/list.gala:684
+			result[k] = v
+//line collection_immutable/list.gala:685
+			seen[k] = true
+		}
+//line collection_immutable/list.gala:687
+		current = *current.tail.Get()
+	}
+//line collection_immutable/list.gala:689
+	return result
+}
+
+//line collection_immutable/list.gala:691
+
+// Flatten flattens a list of lists.
+func Flatten[T any](ll List[List[T]]) List[T] {
+//line collection_immutable/list.gala:693
+	return List_FlatMap(ll, func(inner List[T]) List[T] {
+//line collection_immutable/list.gala:693
+		return inner
+//line collection_immutable/list.gala:693
+	})
+}
+
+//line collection_immutable/list.gala:694
+
+// ToGoSlice converts the list to a Go slice.
+func (l List[T]) ToGoSlice() []T {
+//line collection_immutable/list.gala:697
+	var result []T
+//line collection_immutable/list.gala:698
+	var current = l
+//line collection_immutable/list.gala:699
+	for current.length.Get() > 0 {
+//line collection_immutable/list.gala:700
+		result = go_interop.SliceAppend(result, current.head.Get())
+//line collection_immutable/list.gala:701
+		current = *current.tail.Get()
+	}
+//line collection_immutable/list.gala:703
+	return result
+}
+
+//line collection_immutable/list.gala:705
+
+// String returns a string representation of the list.
+func (l List[T]) String() string {
+//line collection_immutable/list.gala:708
+	if l.length.Get() == 0 {
+//line collection_immutable/list.gala:709
+		return "List()"
+	}
+//line collection_immutable/list.gala:711
+	var result = "List("
+//line collection_immutable/list.gala:712
+	var current = l
+//line collection_immutable/list.gala:713
+	var first = true
+//line collection_immutable/list.gala:714
+	for current.length.Get() > 0 {
+//line collection_immutable/list.gala:715
+		if !first {
+//line collection_immutable/list.gala:716
+			result = result + ", "
+		}
+//line collection_immutable/list.gala:718
+		result = result + fmt.Sprintf("%v", Printed(current.head.Get()))
+//line collection_immutable/list.gala:719
+		current = *current.tail.Get()
+//line collection_immutable/list.gala:720
+		first = false
+	}
+//line collection_immutable/list.gala:722
+	return result + ")"
+}
+
+//line collection_immutable/list.gala:724
+
+// MkString joins elements into a string with separator.
+func (l List[T]) MkString(sep string) string {
+//line collection_immutable/list.gala:727
+	if l.length.Get() == 0 {
+//line collection_immutable/list.gala:728
+		return ""
+	}
+//line collection_immutable/list.gala:730
+	var result = ""
+//line collection_immutable/list.gala:731
+	var current = l
+//line collection_immutable/list.gala:732
+	var first = true
+//line collection_immutable/list.gala:733
+	for current.length.Get() > 0 {
+//line collection_immutable/list.gala:734
+		if !first {
+//line collection_immutable/list.gala:735
+			result = result + sep
+		}
+//line collection_immutable/list.gala:737
+		result = result + fmt.Sprintf("%v", Printed(current.head.Get()))
+//line collection_immutable/list.gala:738
+		current = *current.tail.Get()
+//line collection_immutable/list.gala:739
+		first = false
+	}
+//line collection_immutable/list.gala:741
+	return result
+}
+
+//line collection_immutable/list.gala:743
 
 // ToArray converts the list to an Array.
 func List_ToArray[T any](l List[T]) Array[T] {
-//line collection_immutable/list.gala:691
+//line collection_immutable/list.gala:746
 	var builder = newArrayBuilder[T]()
-//line collection_immutable/list.gala:692
+//line collection_immutable/list.gala:747
 	var current = l
-//line collection_immutable/list.gala:693
+//line collection_immutable/list.gala:748
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:694
+//line collection_immutable/list.gala:749
 		EvalOperand(builder).Add(current.head.Get())
-//line collection_immutable/list.gala:695
+//line collection_immutable/list.gala:750
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:697
+//line collection_immutable/list.gala:752
 	return arrayBuilder_Result[T](builder)
 }
 
-//line collection_immutable/list.gala:701
+//line collection_immutable/list.gala:756
 
 // Sorted returns a new list with elements sorted in natural order.
 func (l List[T]) Sorted() List[T] {
-//line collection_immutable/list.gala:703
+//line collection_immutable/list.gala:758
 	return Array_ToList[T](List_ToArray[T](l).Sorted())
 }
 
-//line collection_immutable/list.gala:704
+//line collection_immutable/list.gala:759
 
 // SortWith returns a new list sorted using the given comparison function.
 func (l List[T]) SortWith(less func(T, T) bool) List[T] {
-//line collection_immutable/list.gala:706
+//line collection_immutable/list.gala:761
 	return Array_ToList[T](List_ToArray[T](l).SortWith(less))
 }
 
-//line collection_immutable/list.gala:707
+//line collection_immutable/list.gala:762
 
 // SortBy returns a new list sorted by a key extracted from each element.
 func List_SortBy[K comparable, T any](l List[T], f func(T) K) List[T] {
-//line collection_immutable/list.gala:709
+//line collection_immutable/list.gala:764
 	return Array_ToList[T](Array_SortBy(List_ToArray[T](l), f))
 }
 
-//line collection_immutable/list.gala:710
+//line collection_immutable/list.gala:765
 
 // SeqDrop implements the Seq interface for sequence pattern matching.
 // Returns the list with the first n elements removed.
 func (l List[T]) SeqDrop(n int) any {
-//line collection_immutable/list.gala:713
+//line collection_immutable/list.gala:768
 	return l.Drop(n)
+}
+
+//line collection_immutable/list.gala:769
+
+// takeWhileRec is TakeWhile for a list of at most shortListLength elements.
+func takeWhileRec[T any](l List[T], p func(T) bool) List[T] {
+//line collection_immutable/list.gala:772
+	{
+//line collection_immutable/list.gala:772
+		if l.length.Get() == 0 || !p(l.head.Get()) {
+//line collection_immutable/list.gala:772
+			return emptyList[T]()
+		} else {
+//line collection_immutable/list.gala:773
+			return consList(l.head.Get(), takeWhileRec(*l.tail.Get(), p))
+		}
+//line collection_immutable/list.gala:773
+	}
+}
+
+//line collection_immutable/list.gala:774
+
+// filterRec is Filter for a list of at most shortListLength elements.
+func filterRec[T any](l List[T], p func(T) bool) List[T] {
+//line collection_immutable/list.gala:777
+	if l.length.Get() == 0 {
+//line collection_immutable/list.gala:778
+		return l
+	}
+//line collection_immutable/list.gala:780
+	var tail = *l.tail.Get()
+//line collection_immutable/list.gala:781
+	{
+//line collection_immutable/list.gala:781
+		if p(l.head.Get()) {
+//line collection_immutable/list.gala:781
+			return consList(l.head.Get(), filterRec(tail, p))
+		} else {
+//line collection_immutable/list.gala:781
+			return filterRec(tail, p)
+		}
+//line collection_immutable/list.gala:781
+	}
+}
+
+//line collection_immutable/list.gala:783
+
+// collectRec is Collect for a list of at most shortListLength elements.
+func collectRec[T any, U any](l List[T], pf func(T) Option[U]) List[U] {
+//line collection_immutable/list.gala:786
+	if l.length.Get() == 0 {
+//line collection_immutable/list.gala:787
+		return emptyList[U]()
+	}
+//line collection_immutable/list.gala:789
+	var tail = *l.tail.Get()
+//line collection_immutable/list.gala:790
+	{
+//line collection_immutable/list.gala:790
+		_subj := pf(l.head.Get())
+		{
+			_tmp_11 := _unapply_Some_0c4cbba6(_subj)
+			_tmp_12 := _tmp_11.IsDefined()
+			_tmp_13 := _tmp_11.Value.Get()
+			_ = _tmp_13
+			_tmp_v := _tmp_13
+			if _tmp_12 {
+				v := _tmp_v
+//line collection_immutable/list.gala:791
+				return consList(v, collectRec(tail, pf))
+			} else {
+				_tmp_14 := _unapply_None_0c4cbba6(_subj)
+				if _tmp_14 {
+//line collection_immutable/list.gala:792
+					return collectRec(tail, pf)
+				} else {
+					panic("unreachable")
+				}
+			}
+		}
+//line collection_immutable/list.gala:793
+	}
 }
 func _unapply_Some_0c4cbba6[_T0 any](v Option[_T0]) Option[_T0] {
 	return Some[_T0]{}.Unapply(v)

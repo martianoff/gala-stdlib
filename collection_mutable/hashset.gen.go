@@ -524,6 +524,7 @@ func (s *HashSet[T]) SymmetricDiff(other *HashSet[T]) *HashSet[T] {
 		}
 //line collection_mutable/hashset.gala:286
 		return acc
+//line collection_mutable/hashset.gala:287
 	})
 //line collection_mutable/hashset.gala:288
 	return HashSet_FoldLeft[*HashSet[T], T](other, fromS, func(acc *HashSet[T], elem T) *HashSet[T] {
@@ -631,6 +632,7 @@ func (s *HashSet[T]) IntersectInPlace(other *HashSet[T]) {
 //line collection_mutable/hashset.gala:327
 			toRemove = go_interop.SliceAppend(toRemove, elem)
 		}
+//line collection_mutable/hashset.gala:329
 	})
 //line collection_mutable/hashset.gala:330
 	s.RemoveAll(toRemove)
@@ -703,6 +705,7 @@ func (s *HashSet[T]) FilterNot(p func(T) bool) *HashSet[T] {
 	return s.Filter(func(elem T) bool {
 //line collection_mutable/hashset.gala:365
 		return !p(elem)
+//line collection_mutable/hashset.gala:365
 	})
 }
 
@@ -726,6 +729,7 @@ func HashSet_Collect[U any, T comparable](s *HashSet[T], pf func(T) Option[U]) *
 //line collection_mutable/hashset.gala:375
 			result.Append(opt.Get())
 		}
+//line collection_mutable/hashset.gala:377
 	})
 //line collection_mutable/hashset.gala:378
 	return result
@@ -752,6 +756,7 @@ func (s *HashSet[T]) Partition(p func(T) bool) Tuple[*HashSet[T], *HashSet[T]] {
 //line collection_mutable/hashset.gala:389
 			right.Add(elem)
 		}
+//line collection_mutable/hashset.gala:391
 	})
 //line collection_mutable/hashset.gala:392
 	return Tuple[*HashSet[T], *HashSet[T]]{V1: NewImmutable(left), V2: NewImmutable(right)}
@@ -802,6 +807,7 @@ func HashSet_FoldLeft[U any, T comparable](s *HashSet[T], initial U, f func(U, T
 	s.ForEach(func(elem T) {
 //line collection_mutable/hashset.gala:417
 		acc = f(acc, elem)
+//line collection_mutable/hashset.gala:418
 	})
 //line collection_mutable/hashset.gala:419
 	return acc
@@ -836,6 +842,7 @@ func (s *HashSet[T]) Reduce(f func(T, T) T) T {
 //line collection_mutable/hashset.gala:435
 			acc = f(acc, elem)
 		}
+//line collection_mutable/hashset.gala:437
 	})
 //line collection_mutable/hashset.gala:438
 	return acc
@@ -949,6 +956,7 @@ func (s *HashSet[T]) Head() T {
 //line collection_mutable/hashset.gala:494
 			found = true
 		}
+//line collection_mutable/hashset.gala:496
 	})
 //line collection_mutable/hashset.gala:497
 	return result
@@ -983,6 +991,7 @@ func (s *HashSet[T]) ToGoSlice() []T {
 	s.ForEach(func(elem T) {
 //line collection_mutable/hashset.gala:514
 		result = go_interop.SliceAppend(result, elem)
+//line collection_mutable/hashset.gala:515
 	})
 //line collection_mutable/hashset.gala:516
 	return result
@@ -1001,6 +1010,7 @@ func HashSet_ToArray[T comparable](s *HashSet[T]) *Array[T] {
 	s.ForEach(func(elem T) {
 //line collection_mutable/hashset.gala:523
 		result.Append(elem)
+//line collection_mutable/hashset.gala:524
 	})
 //line collection_mutable/hashset.gala:525
 	return result
@@ -1019,6 +1029,7 @@ func HashSet_ToList[T comparable](s *HashSet[T]) *List[T] {
 	s.ForEach(func(elem T) {
 //line collection_mutable/hashset.gala:532
 		result.Append(elem)
+//line collection_mutable/hashset.gala:533
 	})
 //line collection_mutable/hashset.gala:534
 	return result
@@ -1037,6 +1048,7 @@ func (s *HashSet[T]) Clone() *HashSet[T] {
 	s.ForEach(func(elem T) {
 //line collection_mutable/hashset.gala:541
 		result.Add(elem)
+//line collection_mutable/hashset.gala:542
 	})
 //line collection_mutable/hashset.gala:543
 	return result
@@ -1069,6 +1081,7 @@ func (s *HashSet[T]) String() string {
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
 //line collection_mutable/hashset.gala:558
 		first = false
+//line collection_mutable/hashset.gala:559
 	})
 //line collection_mutable/hashset.gala:560
 	return result + ")"
@@ -1101,6 +1114,7 @@ func (s *HashSet[T]) MkString(sep string) string {
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
 //line collection_mutable/hashset.gala:575
 		first = false
+//line collection_mutable/hashset.gala:576
 	})
 //line collection_mutable/hashset.gala:577
 	return result

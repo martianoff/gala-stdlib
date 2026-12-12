@@ -2,6 +2,7 @@
 
 package json
 
+import "fmt"
 import "go.gala.fyi/stdlib/std"
 import . "go.gala.fyi/stdlib/collection_immutable"
 
@@ -92,49 +93,61 @@ func (s KeysConfig) Unapply(v any) (std.Immutable[Array[string]], std.Immutable[
 //line json/helpers.gala:42
 
 // BuildKeys computes serialization keys from metadata, naming, and config.
+// It panics when two fields that are not omitted get the same key, naming
+// both fields and the key: they would be written twice, and decoding would
+// give both values to one field and leave the other empty. Codec(...) and
+// each builder step build the keys, so the step that makes two keys clash
+// panics; Rename or Omit one of the fields before it, for instance
+// Codec[T](AsIs()).Rename("UserId", "user_id_2").Naming(SnakeCase()).
 func BuildKeys(numFields int, fieldName func(int) string, naming Naming, config KeyConfig) KeysConfig {
-//line json/helpers.gala:45
-	var keys = EmptyArray[string]()
-//line json/helpers.gala:46
-	var reverseKeys = EmptyHashMap[string, string]()
-//line json/helpers.gala:47
-	var omitIfEmpty = EmptyArray[bool]()
-//line json/helpers.gala:48
-	var i = 0
-//line json/helpers.gala:49
-	for i < numFields {
-//line json/helpers.gala:50
-		var name = fieldName(i)
 //line json/helpers.gala:51
-		if config.Omits.Get().Contains(name) {
+	var keys = EmptyArray[string]()
 //line json/helpers.gala:52
-			keys = keys.Append("")
+	var reverseKeys = EmptyHashMap[string, string]()
 //line json/helpers.gala:53
+	var omitIfEmpty = EmptyArray[bool]()
+//line json/helpers.gala:54
+	var i = 0
+//line json/helpers.gala:55
+	for i < numFields {
+//line json/helpers.gala:56
+		var name = fieldName(i)
+//line json/helpers.gala:57
+		if config.Omits.Get().Contains(name) {
+//line json/helpers.gala:58
+			keys = keys.Append("")
+//line json/helpers.gala:59
 			omitIfEmpty = omitIfEmpty.Append(false)
 		} else {
-//line json/helpers.gala:55
+//line json/helpers.gala:61
 			var renamed = config.Renames.Get().Get(name)
-//line json/helpers.gala:56
+//line json/helpers.gala:62
 			var key = renamed.GetOrElse(ApplyNaming(name, naming))
-//line json/helpers.gala:57
+//line json/helpers.gala:63
+			reverseKeys.Get(key).ForEach(func(other string) {
+//line json/helpers.gala:64
+				panic(fmt.Sprintf("json: fields %s and %s both map to the key \"%s\"; Rename or Omit one of them first", other, name, key))
+//line json/helpers.gala:64
+			})
+//line json/helpers.gala:65
 			keys = keys.Append(key)
-//line json/helpers.gala:58
+//line json/helpers.gala:66
 			reverseKeys = reverseKeys.Put(key, name)
-//line json/helpers.gala:59
+//line json/helpers.gala:67
 			omitIfEmpty = std.EvalOperand(omitIfEmpty).Append(config.OmitEmpties.Get().Contains(name))
 		}
-//line json/helpers.gala:61
+//line json/helpers.gala:69
 		i = i + 1
 	}
-//line json/helpers.gala:63
+//line json/helpers.gala:71
 	return KeysConfig{Keys: std.NewImmutable(keys), ReverseKeys: std.NewImmutable(reverseKeys), OmitIfEmpty: std.NewImmutable(omitIfEmpty)}
 }
 
-//line json/helpers.gala:65
+//line json/helpers.gala:73
 
 // BuildKeysSimple computes keys with a naming strategy and no overrides.
 func BuildKeysSimple(numFields int, fieldName func(int) string, naming Naming) KeysConfig {
-//line json/helpers.gala:68
+//line json/helpers.gala:76
 	return BuildKeys(numFields, fieldName, naming, NewKeyConfig())
 }
 

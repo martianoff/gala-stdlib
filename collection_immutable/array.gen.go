@@ -1043,6 +1043,7 @@ func (a Array[T]) consolidateWithPrefix(newPrefix []T) Array[T] {
 //line collection_immutable/array.gala:638
 			builder.Add(getFromNode[T](EvalOperand(root), EvalOperand(i), a.depth.Get()))
 		}
+//line collection_immutable/array.gala:640
 	})
 //line collection_immutable/array.gala:642
 	return arrayBuilder_Result[T](builder)
@@ -1366,6 +1367,7 @@ func (a Array[T]) FilterNot(p func(T) bool) Array[T] {
 	return a.Filter(func(elem T) bool {
 //line collection_immutable/array.gala:833
 		return !p(elem)
+//line collection_immutable/array.gala:833
 	})
 }
 
@@ -1973,6 +1975,7 @@ func (a Array[T]) Sorted() Array[T] {
 	go_interop.SliceSortStable(elements, func(i int, j int) int {
 //line collection_immutable/array.gala:1152
 		return CompareValues(elements[i], elements[j])
+//line collection_immutable/array.gala:1152
 	})
 //line collection_immutable/array.gala:1153
 	return arrayFromOwnedSlice(elements)
@@ -1996,6 +1999,7 @@ func (a Array[T]) SortWith(less func(T, T) bool) Array[T] {
 	go_interop.SliceSortStable(elements, func(i int, j int) int {
 //line collection_immutable/array.gala:1165
 		return lessToCompare(less, elements[i], elements[j])
+//line collection_immutable/array.gala:1165
 	})
 //line collection_immutable/array.gala:1166
 	return arrayFromOwnedSlice(elements)
@@ -2026,6 +2030,7 @@ func Array_SortBy[K comparable, T any](a Array[T], f func(T) K) Array[T] {
 	go_interop.SliceSortStable(elements, func(i int, j int) int {
 //line collection_immutable/array.gala:1182
 		return CompareValues(keys[i], keys[j])
+//line collection_immutable/array.gala:1182
 	})
 //line collection_immutable/array.gala:1183
 	return arrayFromOwnedSlice(elements)
@@ -2042,6 +2047,15 @@ func (a Array[T]) SeqDrop(n int) any {
 
 //line collection_immutable/array.gala:1189
 
+// emptiable is a collection that tells whether it is empty, whatever its
+// element type: what an extractor of `any` reads of an `Array[_]`, whose
+// element type it does not know.
+type emptiable interface {
+	IsEmpty() bool
+}
+
+//line collection_immutable/array.gala:1196
+
 // ArrayEmpty extractor for pattern matching
 type ArrayEmpty struct {
 }
@@ -2053,32 +2067,48 @@ func (s ArrayEmpty) Equal(other ArrayEmpty) bool {
 	return true
 }
 
-//line collection_immutable/array.gala:1192
+//line collection_immutable/array.gala:1199
 func (ae ArrayEmpty) Unapply(a any) Option[bool] {
-//line collection_immutable/array.gala:1192
+//line collection_immutable/array.gala:1199
 	{
-//line collection_immutable/array.gala:1192
+//line collection_immutable/array.gala:1199
 		_subj := a
 		{
-			_tmp_arr, _tmp_12 := As[Array[any]](_subj)
-			var _tmp_13 bool
-			if _tmp_12 {
+			_tmp_13, _tmp_12 := AsInstance[ArrayInstance](_subj)
+			_tmp_arr := any(_tmp_13)
+			if _tmp_12 && _tmp_13.IsArray() {
 				arr := _tmp_arr
-				_tmp_13 = arr.length.Get() == 0
-			}
-			if _tmp_13 {
-//line collection_immutable/array.gala:1193
-				return Some[bool]{}.Apply(true)
+//line collection_immutable/array.gala:1200
+				{
+//line collection_immutable/array.gala:1200
+					_subj := arr
+					{
+						_tmp_e, _tmp_14 := As[emptiable](_subj)
+						var _tmp_15 bool
+						if _tmp_14 {
+							e := _tmp_e
+							_tmp_15 = e.IsEmpty()
+						}
+						if _tmp_15 {
+//line collection_immutable/array.gala:1201
+							return Some[bool]{}.Apply(true)
+						} else {
+//line collection_immutable/array.gala:1202
+							return None[bool]{}.Apply()
+						}
+					}
+//line collection_immutable/array.gala:1203
+				}
 			} else {
-//line collection_immutable/array.gala:1194
+//line collection_immutable/array.gala:1204
 				return None[bool]{}.Apply()
 			}
 		}
-//line collection_immutable/array.gala:1195
+//line collection_immutable/array.gala:1205
 	}
 }
 
-//line collection_immutable/array.gala:1196
+//line collection_immutable/array.gala:1206
 
 // ArrayNonEmpty extractor for pattern matching
 type ArrayNonEmpty struct {
@@ -2091,29 +2121,44 @@ func (s ArrayNonEmpty) Equal(other ArrayNonEmpty) bool {
 	return true
 }
 
-//line collection_immutable/array.gala:1199
+//line collection_immutable/array.gala:1209
 func (ane ArrayNonEmpty) Unapply(a any) Option[any] {
-//line collection_immutable/array.gala:1199
+//line collection_immutable/array.gala:1209
 	{
-//line collection_immutable/array.gala:1199
+//line collection_immutable/array.gala:1209
 		_subj := a
 		{
-			_tmp_arr, _tmp_14 := As[Array[any]](_subj)
-			var _tmp_15 bool
-			if _tmp_14 {
+			_tmp_17, _tmp_16 := AsInstance[ArrayInstance](_subj)
+			_tmp_arr := any(_tmp_17)
+			if _tmp_16 && _tmp_17.IsArray() {
 				arr := _tmp_arr
-				_tmp_15 = arr.length.Get() > 0
-			}
-			if _tmp_15 {
-				arr := _tmp_arr
-//line collection_immutable/array.gala:1200
-				return Some[any]{}.Apply(arr)
+//line collection_immutable/array.gala:1210
+				{
+//line collection_immutable/array.gala:1210
+					_subj := arr
+					{
+						_tmp_e, _tmp_18 := As[emptiable](_subj)
+						var _tmp_19 bool
+						if _tmp_18 {
+							e := _tmp_e
+							_tmp_19 = !e.IsEmpty()
+						}
+						if _tmp_19 {
+//line collection_immutable/array.gala:1211
+							return Some[any]{}.Apply(arr)
+						} else {
+//line collection_immutable/array.gala:1212
+							return None[any]{}.Apply()
+						}
+					}
+//line collection_immutable/array.gala:1213
+				}
 			} else {
-//line collection_immutable/array.gala:1201
+//line collection_immutable/array.gala:1214
 				return None[any]{}.Apply()
 			}
 		}
-//line collection_immutable/array.gala:1202
+//line collection_immutable/array.gala:1215
 	}
 }
 func _unapply_Left_2e41107b[_T0 any, _T1 any](v Either[_T0, _T1]) Option[_T0] {

@@ -470,6 +470,7 @@ func HashMap_ContainsAllKeys[K comparable, V any](m *HashMap[K, V], keys *Array[
 //line collection_mutable/hashmap.gala:248
 			result = false
 		}
+//line collection_mutable/hashmap.gala:250
 	})
 //line collection_mutable/hashmap.gala:251
 	return result
@@ -603,6 +604,7 @@ func HashMap_Collect[U any, K comparable, V any](m *HashMap[K, V], pf func(K, V)
 //line collection_mutable/hashmap.gala:322
 			result.Append(opt.Get())
 		}
+//line collection_mutable/hashmap.gala:324
 	})
 //line collection_mutable/hashmap.gala:325
 	return result
@@ -659,6 +661,7 @@ func (m *HashMap[K, V]) FilterInPlace(p func(K, V) bool) {
 		}
 //line collection_mutable/hashmap.gala:354
 		return acc
+//line collection_mutable/hashmap.gala:355
 	})
 //line collection_mutable/hashmap.gala:356
 	HashMap_RemoveAllKeys[K, V](m, toRemove)
@@ -700,6 +703,7 @@ func HashMap_FoldLeftKV[U any, K comparable, V any](m *HashMap[K, V], initial U,
 	m.ForEachKV(func(k K, v V) {
 //line collection_mutable/hashmap.gala:377
 		acc = f(acc, k, v)
+//line collection_mutable/hashmap.gala:378
 	})
 //line collection_mutable/hashmap.gala:379
 	return acc
@@ -859,6 +863,7 @@ func (m *HashMap[K, V]) ToGoMap() map[K]V {
 	m.ForEachKV(func(k K, v V) {
 //line collection_mutable/hashmap.gala:466
 		go_interop.MapPut[K, V](result, k, v)
+//line collection_mutable/hashmap.gala:467
 	})
 //line collection_mutable/hashmap.gala:468
 	return result
@@ -939,6 +944,7 @@ func (m *HashMap[K, V]) String() string {
 		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
 //line collection_mutable/hashmap.gala:507
 		first = false
+//line collection_mutable/hashmap.gala:508
 	})
 //line collection_mutable/hashmap.gala:509
 	return result + ")"
@@ -971,6 +977,7 @@ func (m *HashMap[K, V]) MkString(sep string) string {
 		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
 //line collection_mutable/hashmap.gala:524
 		first = false
+//line collection_mutable/hashmap.gala:525
 	})
 //line collection_mutable/hashmap.gala:526
 	return result
@@ -998,6 +1005,7 @@ func HashMap_Sorted[K comparable, V any](m *HashMap[K, V]) *Array[Tuple[K, V]] {
 	return Array_SortBy(HashMap_ToArray[K, V](m), func(entry Tuple[K, V]) K {
 //line collection_mutable/hashmap.gala:535
 		return entry.V1.Get()
+//line collection_mutable/hashmap.gala:535
 	})
 }
 

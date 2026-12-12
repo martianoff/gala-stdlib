@@ -565,24 +565,14 @@ func treeSetCompareFloat64sAny(a float64, vb any) int {
 //line collection_mutable/treeset.gala:150
 	}()
 //line collection_mutable/treeset.gala:151
-	if a < b {
-//line collection_mutable/treeset.gala:151
-		return -1
-	}
-//line collection_mutable/treeset.gala:152
-	if a > b {
-//line collection_mutable/treeset.gala:152
-		return 1
-	}
-//line collection_mutable/treeset.gala:153
-	return 0
+	return CompareFloat(a, b)
 }
 
-//line collection_mutable/treeset.gala:156
+//line collection_mutable/treeset.gala:154
 func treeSetCompareFloat32sAny(a float32, vb any) int {
-//line collection_mutable/treeset.gala:157
+//line collection_mutable/treeset.gala:155
 	var b = func() float32 {
-//line collection_mutable/treeset.gala:157
+//line collection_mutable/treeset.gala:155
 		_subj := vb
 		var _tmp_54 float32
 		_tmp_51 := 0
@@ -599,34 +589,24 @@ func treeSetCompareFloat32sAny(a float32, vb any) int {
 			_tmp_bf, _tmp_50 := _tmp_54, _tmp_51 == 1
 			if _tmp_50 {
 				bf := _tmp_bf
-//line collection_mutable/treeset.gala:157
+//line collection_mutable/treeset.gala:155
 				return bf
 			} else {
-//line collection_mutable/treeset.gala:157
+//line collection_mutable/treeset.gala:155
 				return float32(0)
 			}
 		}
-//line collection_mutable/treeset.gala:157
+//line collection_mutable/treeset.gala:155
 	}()
-//line collection_mutable/treeset.gala:158
-	if a < b {
-//line collection_mutable/treeset.gala:158
-		return -1
-	}
-//line collection_mutable/treeset.gala:159
-	if a > b {
-//line collection_mutable/treeset.gala:159
-		return 1
-	}
-//line collection_mutable/treeset.gala:160
-	return 0
+//line collection_mutable/treeset.gala:156
+	return CompareFloat(float64(a), float64(b))
 }
 
-//line collection_mutable/treeset.gala:163
+//line collection_mutable/treeset.gala:159
 func treeSetCompareUintsAny(a uint, vb any) int {
-//line collection_mutable/treeset.gala:164
+//line collection_mutable/treeset.gala:160
 	var b = func() uint {
-//line collection_mutable/treeset.gala:164
+//line collection_mutable/treeset.gala:160
 		_subj := vb
 		var _tmp_59 uint
 		_tmp_56 := 0
@@ -643,34 +623,34 @@ func treeSetCompareUintsAny(a uint, vb any) int {
 			_tmp_bu, _tmp_55 := _tmp_59, _tmp_56 == 1
 			if _tmp_55 {
 				bu := _tmp_bu
-//line collection_mutable/treeset.gala:164
+//line collection_mutable/treeset.gala:160
 				return bu
 			} else {
-//line collection_mutable/treeset.gala:164
+//line collection_mutable/treeset.gala:160
 				return uint(0)
 			}
 		}
-//line collection_mutable/treeset.gala:164
+//line collection_mutable/treeset.gala:160
 	}()
-//line collection_mutable/treeset.gala:165
+//line collection_mutable/treeset.gala:161
 	if a < b {
-//line collection_mutable/treeset.gala:165
+//line collection_mutable/treeset.gala:161
 		return -1
 	}
-//line collection_mutable/treeset.gala:166
+//line collection_mutable/treeset.gala:162
 	if a > b {
-//line collection_mutable/treeset.gala:166
+//line collection_mutable/treeset.gala:162
 		return 1
 	}
-//line collection_mutable/treeset.gala:167
+//line collection_mutable/treeset.gala:163
 	return 0
 }
 
-//line collection_mutable/treeset.gala:170
+//line collection_mutable/treeset.gala:166
 func treeSetCompareUint64sAny(a uint64, vb any) int {
-//line collection_mutable/treeset.gala:171
+//line collection_mutable/treeset.gala:167
 	var b = func() uint64 {
-//line collection_mutable/treeset.gala:171
+//line collection_mutable/treeset.gala:167
 		_subj := vb
 		var _tmp_64 uint64
 		_tmp_61 := 0
@@ -687,34 +667,34 @@ func treeSetCompareUint64sAny(a uint64, vb any) int {
 			_tmp_bu, _tmp_60 := _tmp_64, _tmp_61 == 1
 			if _tmp_60 {
 				bu := _tmp_bu
-//line collection_mutable/treeset.gala:171
+//line collection_mutable/treeset.gala:167
 				return bu
 			} else {
-//line collection_mutable/treeset.gala:171
+//line collection_mutable/treeset.gala:167
 				return uint64(0)
 			}
 		}
-//line collection_mutable/treeset.gala:171
+//line collection_mutable/treeset.gala:167
 	}()
-//line collection_mutable/treeset.gala:172
+//line collection_mutable/treeset.gala:168
 	if a < b {
-//line collection_mutable/treeset.gala:172
+//line collection_mutable/treeset.gala:168
 		return -1
 	}
-//line collection_mutable/treeset.gala:173
+//line collection_mutable/treeset.gala:169
 	if a > b {
-//line collection_mutable/treeset.gala:173
+//line collection_mutable/treeset.gala:169
 		return 1
 	}
-//line collection_mutable/treeset.gala:174
+//line collection_mutable/treeset.gala:170
 	return 0
 }
 
-//line collection_mutable/treeset.gala:177
+//line collection_mutable/treeset.gala:173
 func treeSetCompareUint32sAny(a uint32, vb any) int {
-//line collection_mutable/treeset.gala:178
+//line collection_mutable/treeset.gala:174
 	var b = func() uint32 {
-//line collection_mutable/treeset.gala:178
+//line collection_mutable/treeset.gala:174
 		_subj := vb
 		var _tmp_69 uint32
 		_tmp_66 := 0
@@ -731,34 +711,34 @@ func treeSetCompareUint32sAny(a uint32, vb any) int {
 			_tmp_bu, _tmp_65 := _tmp_69, _tmp_66 == 1
 			if _tmp_65 {
 				bu := _tmp_bu
-//line collection_mutable/treeset.gala:178
+//line collection_mutable/treeset.gala:174
 				return bu
 			} else {
-//line collection_mutable/treeset.gala:178
+//line collection_mutable/treeset.gala:174
 				return uint32(0)
 			}
 		}
-//line collection_mutable/treeset.gala:178
+//line collection_mutable/treeset.gala:174
 	}()
-//line collection_mutable/treeset.gala:179
+//line collection_mutable/treeset.gala:175
 	if a < b {
-//line collection_mutable/treeset.gala:179
+//line collection_mutable/treeset.gala:175
 		return -1
 	}
-//line collection_mutable/treeset.gala:180
+//line collection_mutable/treeset.gala:176
 	if a > b {
-//line collection_mutable/treeset.gala:180
+//line collection_mutable/treeset.gala:176
 		return 1
 	}
-//line collection_mutable/treeset.gala:181
+//line collection_mutable/treeset.gala:177
 	return 0
 }
 
-//line collection_mutable/treeset.gala:184
+//line collection_mutable/treeset.gala:180
 func treeSetCompareUint16sAny(a uint16, vb any) int {
-//line collection_mutable/treeset.gala:185
+//line collection_mutable/treeset.gala:181
 	var b = func() uint16 {
-//line collection_mutable/treeset.gala:185
+//line collection_mutable/treeset.gala:181
 		_subj := vb
 		var _tmp_74 uint16
 		_tmp_71 := 0
@@ -775,34 +755,34 @@ func treeSetCompareUint16sAny(a uint16, vb any) int {
 			_tmp_bu, _tmp_70 := _tmp_74, _tmp_71 == 1
 			if _tmp_70 {
 				bu := _tmp_bu
-//line collection_mutable/treeset.gala:185
+//line collection_mutable/treeset.gala:181
 				return bu
 			} else {
-//line collection_mutable/treeset.gala:185
+//line collection_mutable/treeset.gala:181
 				return uint16(0)
 			}
 		}
-//line collection_mutable/treeset.gala:185
+//line collection_mutable/treeset.gala:181
 	}()
-//line collection_mutable/treeset.gala:186
+//line collection_mutable/treeset.gala:182
 	if a < b {
-//line collection_mutable/treeset.gala:186
+//line collection_mutable/treeset.gala:182
 		return -1
 	}
-//line collection_mutable/treeset.gala:187
+//line collection_mutable/treeset.gala:183
 	if a > b {
-//line collection_mutable/treeset.gala:187
+//line collection_mutable/treeset.gala:183
 		return 1
 	}
-//line collection_mutable/treeset.gala:188
+//line collection_mutable/treeset.gala:184
 	return 0
 }
 
-//line collection_mutable/treeset.gala:191
+//line collection_mutable/treeset.gala:187
 func treeSetCompareUint8sAny(a uint8, vb any) int {
-//line collection_mutable/treeset.gala:192
+//line collection_mutable/treeset.gala:188
 	var b = func() uint8 {
-//line collection_mutable/treeset.gala:192
+//line collection_mutable/treeset.gala:188
 		_subj := vb
 		var _tmp_79 uint8
 		_tmp_76 := 0
@@ -819,44 +799,44 @@ func treeSetCompareUint8sAny(a uint8, vb any) int {
 			_tmp_bu, _tmp_75 := _tmp_79, _tmp_76 == 1
 			if _tmp_75 {
 				bu := _tmp_bu
-//line collection_mutable/treeset.gala:192
+//line collection_mutable/treeset.gala:188
 				return bu
 			} else {
-//line collection_mutable/treeset.gala:192
+//line collection_mutable/treeset.gala:188
 				return uint8(0)
 			}
 		}
-//line collection_mutable/treeset.gala:192
+//line collection_mutable/treeset.gala:188
 	}()
-//line collection_mutable/treeset.gala:193
+//line collection_mutable/treeset.gala:189
 	if a < b {
-//line collection_mutable/treeset.gala:193
+//line collection_mutable/treeset.gala:189
 		return -1
 	}
-//line collection_mutable/treeset.gala:194
+//line collection_mutable/treeset.gala:190
 	if a > b {
-//line collection_mutable/treeset.gala:194
+//line collection_mutable/treeset.gala:190
 		return 1
 	}
-//line collection_mutable/treeset.gala:195
+//line collection_mutable/treeset.gala:191
 	return 0
 }
 
-//line collection_mutable/treeset.gala:198
+//line collection_mutable/treeset.gala:194
 func treeSetPanicNotOrdered(v any) int {
-//line collection_mutable/treeset.gala:199
+//line collection_mutable/treeset.gala:195
 	panic(fmt.Sprintf("TreeSet: type %T must implement std.Ordered interface", v))
 }
 
-//line collection_mutable/treeset.gala:201
+//line collection_mutable/treeset.gala:197
 
 // isRedTreeSetNode checks if a node is red (empty nodes are black).
 func isRedTreeSetNode[T comparable](tree OptionPtr[treeSetNode[T]]) bool {
-//line collection_mutable/treeset.gala:204
+//line collection_mutable/treeset.gala:200
 	return tree.IsDefined() && tree.Get().color == mutableTreeRed.Get()
 }
 
-//line collection_mutable/treeset.gala:207
+//line collection_mutable/treeset.gala:203
 
 // Contains checks if the set contains the given element. O(log n).
 // It walks the tree itself: findNode is too large to inline.
@@ -864,31 +844,31 @@ func (s *TreeSet[T]) Contains(elem T) bool {
 	if s == nil {
 		panic("TreeSet.Contains: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:211
+//line collection_mutable/treeset.gala:207
 	var current = s.root
-//line collection_mutable/treeset.gala:212
+//line collection_mutable/treeset.gala:208
 	for current.IsDefined() {
-//line collection_mutable/treeset.gala:213
+//line collection_mutable/treeset.gala:209
 		var node = current.Get()
-//line collection_mutable/treeset.gala:214
+//line collection_mutable/treeset.gala:210
 		var cmp = treeSetCompare[T](elem, node.value)
-//line collection_mutable/treeset.gala:215
+//line collection_mutable/treeset.gala:211
 		if cmp < 0 {
-//line collection_mutable/treeset.gala:216
+//line collection_mutable/treeset.gala:212
 			current = node.left
 		} else if cmp > 0 {
-//line collection_mutable/treeset.gala:218
+//line collection_mutable/treeset.gala:214
 			current = node.right
 		} else {
-//line collection_mutable/treeset.gala:220
+//line collection_mutable/treeset.gala:216
 			return true
 		}
 	}
-//line collection_mutable/treeset.gala:223
+//line collection_mutable/treeset.gala:219
 	return false
 }
 
-//line collection_mutable/treeset.gala:227
+//line collection_mutable/treeset.gala:223
 
 // Add adds an element to the set. O(log n).
 // Returns true if the element was added (not already present).
@@ -896,149 +876,149 @@ func (s *TreeSet[T]) Add(elem T) bool {
 	if s == nil {
 		panic("TreeSet.Add: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:231
+//line collection_mutable/treeset.gala:227
 	if s.root.IsEmpty() {
-//line collection_mutable/treeset.gala:232
+//line collection_mutable/treeset.gala:228
 		s.root = SomePtr(&treeSetNode[T]{value: elem, color: mutableTreeBlack.Get()})
-//line collection_mutable/treeset.gala:233
+//line collection_mutable/treeset.gala:229
 		s.size = 1
-//line collection_mutable/treeset.gala:234
+//line collection_mutable/treeset.gala:230
 		return true
 	}
-//line collection_mutable/treeset.gala:238
+//line collection_mutable/treeset.gala:234
 	var parent = s.root.Get()
-//line collection_mutable/treeset.gala:239
+//line collection_mutable/treeset.gala:235
 	var cmp = 0
-//line collection_mutable/treeset.gala:240
+//line collection_mutable/treeset.gala:236
 	for {
-//line collection_mutable/treeset.gala:241
+//line collection_mutable/treeset.gala:237
 		cmp = treeSetCompare[T](elem, parent.value)
-//line collection_mutable/treeset.gala:242
+//line collection_mutable/treeset.gala:238
 		if cmp == 0 {
-//line collection_mutable/treeset.gala:243
+//line collection_mutable/treeset.gala:239
 			return false
 		}
-//line collection_mutable/treeset.gala:245
+//line collection_mutable/treeset.gala:241
 		var next = func() OptionPtr[treeSetNode[T]] {
-//line collection_mutable/treeset.gala:245
+//line collection_mutable/treeset.gala:241
 			if cmp < 0 {
-//line collection_mutable/treeset.gala:245
+//line collection_mutable/treeset.gala:241
 				return parent.left
 			} else {
-//line collection_mutable/treeset.gala:245
+//line collection_mutable/treeset.gala:241
 				return parent.right
 			}
-//line collection_mutable/treeset.gala:245
+//line collection_mutable/treeset.gala:241
 		}()
-//line collection_mutable/treeset.gala:246
+//line collection_mutable/treeset.gala:242
 		if next.IsEmpty() {
-//line collection_mutable/treeset.gala:247
+//line collection_mutable/treeset.gala:243
 			break
 		}
-//line collection_mutable/treeset.gala:249
+//line collection_mutable/treeset.gala:245
 		parent = next.Get()
 	}
-//line collection_mutable/treeset.gala:253
+//line collection_mutable/treeset.gala:249
 	var newNode = &treeSetNode[T]{value: elem, parent: SomePtr(parent), color: mutableTreeRed.Get()}
-//line collection_mutable/treeset.gala:254
+//line collection_mutable/treeset.gala:250
 	if cmp < 0 {
-//line collection_mutable/treeset.gala:255
+//line collection_mutable/treeset.gala:251
 		parent.left = SomePtr(newNode)
 	} else {
-//line collection_mutable/treeset.gala:257
+//line collection_mutable/treeset.gala:253
 		parent.right = SomePtr(newNode)
 	}
-//line collection_mutable/treeset.gala:259
+//line collection_mutable/treeset.gala:255
 	s.size++
-//line collection_mutable/treeset.gala:262
+//line collection_mutable/treeset.gala:258
 	s.fixAfterInsert(newNode)
-//line collection_mutable/treeset.gala:263
+//line collection_mutable/treeset.gala:259
 	return true
 }
 
-//line collection_mutable/treeset.gala:265
+//line collection_mutable/treeset.gala:261
 
 // fixAfterInsert rebalances the tree after insertion. A red node is never the
 // root, so a node whose parent is red has a grandparent.
 func (s *TreeSet[T]) fixAfterInsert(node *treeSetNode[T]) {
-//line collection_mutable/treeset.gala:269
+//line collection_mutable/treeset.gala:265
 	for isRedTreeSetNode[T](node.parent) {
-//line collection_mutable/treeset.gala:270
+//line collection_mutable/treeset.gala:266
 		var parent = node.parent.Get()
-//line collection_mutable/treeset.gala:271
+//line collection_mutable/treeset.gala:267
 		var grand = parent.parent.Get()
-//line collection_mutable/treeset.gala:272
+//line collection_mutable/treeset.gala:268
 		if grand.left.Equal(node.parent) {
-//line collection_mutable/treeset.gala:273
+//line collection_mutable/treeset.gala:269
 			var uncle = grand.right
-//line collection_mutable/treeset.gala:274
+//line collection_mutable/treeset.gala:270
 			if isRedTreeSetNode[T](uncle) {
-//line collection_mutable/treeset.gala:276
+//line collection_mutable/treeset.gala:272
 				parent.color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:277
+//line collection_mutable/treeset.gala:273
 				uncle.Get().color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:278
+//line collection_mutable/treeset.gala:274
 				grand.color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:279
+//line collection_mutable/treeset.gala:275
 				node = grand
 			} else {
-//line collection_mutable/treeset.gala:281
+//line collection_mutable/treeset.gala:277
 				if parent.right.Equal(SomePtr(node)) {
-//line collection_mutable/treeset.gala:283
+//line collection_mutable/treeset.gala:279
 					node = parent
-//line collection_mutable/treeset.gala:284
+//line collection_mutable/treeset.gala:280
 					s.rotateLeft(node)
 				}
-//line collection_mutable/treeset.gala:287
+//line collection_mutable/treeset.gala:283
 				var p = node.parent.Get()
-//line collection_mutable/treeset.gala:288
+//line collection_mutable/treeset.gala:284
 				p.color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:289
+//line collection_mutable/treeset.gala:285
 				var g = p.parent.Get()
-//line collection_mutable/treeset.gala:290
+//line collection_mutable/treeset.gala:286
 				g.color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:291
+//line collection_mutable/treeset.gala:287
 				s.rotateRight(g)
 			}
 		} else {
-//line collection_mutable/treeset.gala:294
+//line collection_mutable/treeset.gala:290
 			var uncle = grand.left
-//line collection_mutable/treeset.gala:295
+//line collection_mutable/treeset.gala:291
 			if isRedTreeSetNode[T](uncle) {
-//line collection_mutable/treeset.gala:297
+//line collection_mutable/treeset.gala:293
 				parent.color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:298
+//line collection_mutable/treeset.gala:294
 				uncle.Get().color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:299
+//line collection_mutable/treeset.gala:295
 				grand.color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:300
+//line collection_mutable/treeset.gala:296
 				node = grand
 			} else {
-//line collection_mutable/treeset.gala:302
+//line collection_mutable/treeset.gala:298
 				if parent.left.Equal(SomePtr(node)) {
-//line collection_mutable/treeset.gala:304
+//line collection_mutable/treeset.gala:300
 					node = parent
-//line collection_mutable/treeset.gala:305
+//line collection_mutable/treeset.gala:301
 					s.rotateRight(node)
 				}
-//line collection_mutable/treeset.gala:308
+//line collection_mutable/treeset.gala:304
 				var p = node.parent.Get()
-//line collection_mutable/treeset.gala:309
+//line collection_mutable/treeset.gala:305
 				p.color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:310
+//line collection_mutable/treeset.gala:306
 				var g = p.parent.Get()
-//line collection_mutable/treeset.gala:311
+//line collection_mutable/treeset.gala:307
 				g.color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:312
+//line collection_mutable/treeset.gala:308
 				s.rotateLeft(g)
 			}
 		}
 	}
-//line collection_mutable/treeset.gala:316
+//line collection_mutable/treeset.gala:312
 	s.root.Get().color = mutableTreeBlack.Get()
 }
 
-//line collection_mutable/treeset.gala:318
+//line collection_mutable/treeset.gala:314
 
 // replaceChild points whatever pointed at old (its parent, or the root) at
 // replacement instead.
@@ -1049,86 +1029,86 @@ func TreeSet_replaceChild[T comparable](s *TreeSet[T], old *treeSetNode[T], repl
 	if old == nil {
 		panic("TreeSet.replaceChild: parameter old is a Ptr[collection_mutable.treeSetNode[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:322
+//line collection_mutable/treeset.gala:318
 	if old.parent.IsEmpty() {
-//line collection_mutable/treeset.gala:323
+//line collection_mutable/treeset.gala:319
 		s.root = replacement
-//line collection_mutable/treeset.gala:324
+//line collection_mutable/treeset.gala:320
 		return
 	}
-//line collection_mutable/treeset.gala:326
+//line collection_mutable/treeset.gala:322
 	var parent = old.parent.Get()
-//line collection_mutable/treeset.gala:327
+//line collection_mutable/treeset.gala:323
 	if parent.left.Equal(SomePtr(old)) {
-//line collection_mutable/treeset.gala:328
+//line collection_mutable/treeset.gala:324
 		parent.left = replacement
 	} else {
-//line collection_mutable/treeset.gala:330
+//line collection_mutable/treeset.gala:326
 		parent.right = replacement
 	}
 }
 
-//line collection_mutable/treeset.gala:333
+//line collection_mutable/treeset.gala:329
 
 // rotateLeft performs a left rotation. x has a right child.
 func (s *TreeSet[T]) rotateLeft(x *treeSetNode[T]) {
-//line collection_mutable/treeset.gala:336
+//line collection_mutable/treeset.gala:332
 	var y = x.right.Get()
-//line collection_mutable/treeset.gala:337
+//line collection_mutable/treeset.gala:333
 	x.right = y.left
-//line collection_mutable/treeset.gala:338
+//line collection_mutable/treeset.gala:334
 	if y.left.IsDefined() {
-//line collection_mutable/treeset.gala:339
+//line collection_mutable/treeset.gala:335
 		y.left.Get().parent = SomePtr(x)
 	}
-//line collection_mutable/treeset.gala:341
+//line collection_mutable/treeset.gala:337
 	y.parent = x.parent
-//line collection_mutable/treeset.gala:342
+//line collection_mutable/treeset.gala:338
 	TreeSet_replaceChild[T](s, x, SomePtr(y))
-//line collection_mutable/treeset.gala:343
+//line collection_mutable/treeset.gala:339
 	y.left = SomePtr(x)
-//line collection_mutable/treeset.gala:344
+//line collection_mutable/treeset.gala:340
 	x.parent = SomePtr(y)
 }
 
-//line collection_mutable/treeset.gala:346
+//line collection_mutable/treeset.gala:342
 
 // rotateRight performs a right rotation. x has a left child.
 func (s *TreeSet[T]) rotateRight(x *treeSetNode[T]) {
-//line collection_mutable/treeset.gala:349
+//line collection_mutable/treeset.gala:345
 	var y = x.left.Get()
-//line collection_mutable/treeset.gala:350
+//line collection_mutable/treeset.gala:346
 	x.left = y.right
-//line collection_mutable/treeset.gala:351
+//line collection_mutable/treeset.gala:347
 	if y.right.IsDefined() {
-//line collection_mutable/treeset.gala:352
+//line collection_mutable/treeset.gala:348
 		y.right.Get().parent = SomePtr(x)
 	}
-//line collection_mutable/treeset.gala:354
+//line collection_mutable/treeset.gala:350
 	y.parent = x.parent
-//line collection_mutable/treeset.gala:355
+//line collection_mutable/treeset.gala:351
 	TreeSet_replaceChild[T](s, x, SomePtr(y))
-//line collection_mutable/treeset.gala:356
+//line collection_mutable/treeset.gala:352
 	y.right = SomePtr(x)
-//line collection_mutable/treeset.gala:357
+//line collection_mutable/treeset.gala:353
 	x.parent = SomePtr(y)
 }
 
-//line collection_mutable/treeset.gala:359
+//line collection_mutable/treeset.gala:355
 
 // AddAll adds all elements from a slice.
 func (s *TreeSet[T]) AddAll(elements []T) {
 	if s == nil {
 		panic("TreeSet.AddAll: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:362
+//line collection_mutable/treeset.gala:358
 	for i := 0; i < len(elements); i++ {
-//line collection_mutable/treeset.gala:363
+//line collection_mutable/treeset.gala:359
 		s.Add(elements[i])
 	}
 }
 
-//line collection_mutable/treeset.gala:366
+//line collection_mutable/treeset.gala:362
 
 // AddFrom adds all elements from another TreeSet.
 func (s *TreeSet[T]) AddFrom(other *TreeSet[T]) {
@@ -1138,14 +1118,14 @@ func (s *TreeSet[T]) AddFrom(other *TreeSet[T]) {
 	if other == nil {
 		panic("TreeSet.AddFrom: parameter other is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:369
+//line collection_mutable/treeset.gala:365
 	other.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:370
+//line collection_mutable/treeset.gala:366
 		s.Add(elem)
 	})
 }
 
-//line collection_mutable/treeset.gala:373
+//line collection_mutable/treeset.gala:369
 
 // Remove removes an element from the set. O(log n).
 // Returns true if the element was removed (was present).
@@ -1153,260 +1133,260 @@ func (s *TreeSet[T]) Remove(elem T) bool {
 	if s == nil {
 		panic("TreeSet.Remove: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:377
+//line collection_mutable/treeset.gala:373
 	var found = TreeSet_findNode[T](s, elem)
-//line collection_mutable/treeset.gala:378
+//line collection_mutable/treeset.gala:374
 	if found.IsEmpty() {
-//line collection_mutable/treeset.gala:379
+//line collection_mutable/treeset.gala:375
 		return false
 	}
-//line collection_mutable/treeset.gala:381
+//line collection_mutable/treeset.gala:377
 	s.deleteNode(found.Get())
-//line collection_mutable/treeset.gala:382
+//line collection_mutable/treeset.gala:378
 	s.size--
-//line collection_mutable/treeset.gala:383
+//line collection_mutable/treeset.gala:379
 	return true
 }
 
-//line collection_mutable/treeset.gala:385
+//line collection_mutable/treeset.gala:381
 
 // findNode finds the node containing the element.
 func TreeSet_findNode[T comparable](s *TreeSet[T], elem T) OptionPtr[treeSetNode[T]] {
 	if s == nil {
 		panic("TreeSet.findNode: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:388
+//line collection_mutable/treeset.gala:384
 	var current = s.root
-//line collection_mutable/treeset.gala:389
+//line collection_mutable/treeset.gala:385
 	for current.IsDefined() {
-//line collection_mutable/treeset.gala:390
+//line collection_mutable/treeset.gala:386
 		var node = current.Get()
-//line collection_mutable/treeset.gala:391
+//line collection_mutable/treeset.gala:387
 		var cmp = treeSetCompare[T](elem, node.value)
-//line collection_mutable/treeset.gala:392
+//line collection_mutable/treeset.gala:388
 		if cmp < 0 {
-//line collection_mutable/treeset.gala:393
+//line collection_mutable/treeset.gala:389
 			current = node.left
 		} else if cmp > 0 {
-//line collection_mutable/treeset.gala:395
+//line collection_mutable/treeset.gala:391
 			current = node.right
 		} else {
-//line collection_mutable/treeset.gala:397
+//line collection_mutable/treeset.gala:393
 			return current
 		}
 	}
-//line collection_mutable/treeset.gala:400
+//line collection_mutable/treeset.gala:396
 	return current
 }
 
-//line collection_mutable/treeset.gala:402
+//line collection_mutable/treeset.gala:398
 
 // deleteNode removes a node from the tree.
 func (s *TreeSet[T]) deleteNode(node *treeSetNode[T]) {
-//line collection_mutable/treeset.gala:406
+//line collection_mutable/treeset.gala:402
 	if node.left.IsDefined() && node.right.IsDefined() {
-//line collection_mutable/treeset.gala:407
+//line collection_mutable/treeset.gala:403
 		var successor = s.minNode(node.right.Get())
-//line collection_mutable/treeset.gala:408
+//line collection_mutable/treeset.gala:404
 		node.value = successor.value
-//line collection_mutable/treeset.gala:409
+//line collection_mutable/treeset.gala:405
 		node = successor
 	}
-//line collection_mutable/treeset.gala:413
+//line collection_mutable/treeset.gala:409
 	var child = func() OptionPtr[treeSetNode[T]] {
-//line collection_mutable/treeset.gala:413
+//line collection_mutable/treeset.gala:409
 		if node.left.IsDefined() {
-//line collection_mutable/treeset.gala:413
+//line collection_mutable/treeset.gala:409
 			return node.left
 		} else {
-//line collection_mutable/treeset.gala:413
+//line collection_mutable/treeset.gala:409
 			return node.right
 		}
-//line collection_mutable/treeset.gala:413
+//line collection_mutable/treeset.gala:409
 	}()
-//line collection_mutable/treeset.gala:415
+//line collection_mutable/treeset.gala:411
 	if child.IsDefined() {
-//line collection_mutable/treeset.gala:416
+//line collection_mutable/treeset.gala:412
 		child.Get().parent = node.parent
-//line collection_mutable/treeset.gala:417
+//line collection_mutable/treeset.gala:413
 		TreeSet_replaceChild[T](s, node, child)
-//line collection_mutable/treeset.gala:418
+//line collection_mutable/treeset.gala:414
 		if node.color == mutableTreeBlack.Get() {
-//line collection_mutable/treeset.gala:419
+//line collection_mutable/treeset.gala:415
 			s.fixAfterDelete(child.Get())
 		}
 	} else if node.parent.IsEmpty() {
-//line collection_mutable/treeset.gala:422
+//line collection_mutable/treeset.gala:418
 		s.root = EmptyOptionPtr[treeSetNode[T]]()
 	} else {
-//line collection_mutable/treeset.gala:425
+//line collection_mutable/treeset.gala:421
 		if node.color == mutableTreeBlack.Get() {
-//line collection_mutable/treeset.gala:426
+//line collection_mutable/treeset.gala:422
 			s.fixAfterDelete(node)
 		}
-//line collection_mutable/treeset.gala:428
+//line collection_mutable/treeset.gala:424
 		TreeSet_replaceChild[T](s, EvalOperand(node), EmptyOptionPtr[treeSetNode[T]]())
 	}
 }
 
-//line collection_mutable/treeset.gala:431
+//line collection_mutable/treeset.gala:427
 
 // fixAfterDelete rebalances the tree after deletion. Rotations on node's parent
 // or sibling keep node's parent link, so each pass reads it once.
 func (s *TreeSet[T]) fixAfterDelete(node *treeSetNode[T]) {
-//line collection_mutable/treeset.gala:435
+//line collection_mutable/treeset.gala:431
 	for node.parent.IsDefined() && node.color == mutableTreeBlack.Get() {
-//line collection_mutable/treeset.gala:436
+//line collection_mutable/treeset.gala:432
 		var parent = node.parent.Get()
-//line collection_mutable/treeset.gala:437
+//line collection_mutable/treeset.gala:433
 		if parent.left.Equal(SomePtr(node)) {
-//line collection_mutable/treeset.gala:438
+//line collection_mutable/treeset.gala:434
 			var sibling = parent.right
-//line collection_mutable/treeset.gala:439
+//line collection_mutable/treeset.gala:435
 			if isRedTreeSetNode[T](sibling) {
-//line collection_mutable/treeset.gala:440
+//line collection_mutable/treeset.gala:436
 				sibling.Get().color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:441
+//line collection_mutable/treeset.gala:437
 				parent.color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:442
+//line collection_mutable/treeset.gala:438
 				s.rotateLeft(parent)
-//line collection_mutable/treeset.gala:443
+//line collection_mutable/treeset.gala:439
 				sibling = parent.right
 			}
-//line collection_mutable/treeset.gala:446
+//line collection_mutable/treeset.gala:442
 			if sibling.IsEmpty() {
-//line collection_mutable/treeset.gala:447
+//line collection_mutable/treeset.gala:443
 				node = parent
 			} else if !isRedTreeSetNode[T](sibling.Get().left) && !isRedTreeSetNode[T](sibling.Get().right) {
-//line collection_mutable/treeset.gala:449
+//line collection_mutable/treeset.gala:445
 				sibling.Get().color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:450
+//line collection_mutable/treeset.gala:446
 				node = parent
 			} else {
-//line collection_mutable/treeset.gala:452
+//line collection_mutable/treeset.gala:448
 				if !isRedTreeSetNode[T](sibling.Get().right) {
-//line collection_mutable/treeset.gala:453
+//line collection_mutable/treeset.gala:449
 					var sib = sibling.Get()
-//line collection_mutable/treeset.gala:454
+//line collection_mutable/treeset.gala:450
 					if sib.left.IsDefined() {
-//line collection_mutable/treeset.gala:455
+//line collection_mutable/treeset.gala:451
 						sib.left.Get().color = mutableTreeBlack.Get()
 					}
-//line collection_mutable/treeset.gala:457
+//line collection_mutable/treeset.gala:453
 					sib.color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:458
+//line collection_mutable/treeset.gala:454
 					s.rotateRight(sib)
-//line collection_mutable/treeset.gala:459
+//line collection_mutable/treeset.gala:455
 					sibling = parent.right
 				}
-//line collection_mutable/treeset.gala:461
+//line collection_mutable/treeset.gala:457
 				if sibling.IsDefined() {
-//line collection_mutable/treeset.gala:462
+//line collection_mutable/treeset.gala:458
 					sibling.Get().color = parent.color
 				}
-//line collection_mutable/treeset.gala:464
+//line collection_mutable/treeset.gala:460
 				parent.color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:465
+//line collection_mutable/treeset.gala:461
 				if sibling.IsDefined() && sibling.Get().right.IsDefined() {
-//line collection_mutable/treeset.gala:466
+//line collection_mutable/treeset.gala:462
 					sibling.Get().right.Get().color = mutableTreeBlack.Get()
 				}
-//line collection_mutable/treeset.gala:468
+//line collection_mutable/treeset.gala:464
 				s.rotateLeft(parent)
-//line collection_mutable/treeset.gala:469
+//line collection_mutable/treeset.gala:465
 				node = s.root.Get()
 			}
 		} else {
-//line collection_mutable/treeset.gala:472
+//line collection_mutable/treeset.gala:468
 			var sibling = parent.left
-//line collection_mutable/treeset.gala:473
+//line collection_mutable/treeset.gala:469
 			if isRedTreeSetNode[T](sibling) {
-//line collection_mutable/treeset.gala:474
+//line collection_mutable/treeset.gala:470
 				sibling.Get().color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:475
+//line collection_mutable/treeset.gala:471
 				parent.color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:476
+//line collection_mutable/treeset.gala:472
 				s.rotateRight(parent)
-//line collection_mutable/treeset.gala:477
+//line collection_mutable/treeset.gala:473
 				sibling = parent.left
 			}
-//line collection_mutable/treeset.gala:480
+//line collection_mutable/treeset.gala:476
 			if sibling.IsEmpty() {
-//line collection_mutable/treeset.gala:481
+//line collection_mutable/treeset.gala:477
 				node = parent
 			} else if !isRedTreeSetNode[T](sibling.Get().right) && !isRedTreeSetNode[T](sibling.Get().left) {
-//line collection_mutable/treeset.gala:483
+//line collection_mutable/treeset.gala:479
 				sibling.Get().color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:484
+//line collection_mutable/treeset.gala:480
 				node = parent
 			} else {
-//line collection_mutable/treeset.gala:486
+//line collection_mutable/treeset.gala:482
 				if !isRedTreeSetNode[T](sibling.Get().left) {
-//line collection_mutable/treeset.gala:487
+//line collection_mutable/treeset.gala:483
 					var sib = sibling.Get()
-//line collection_mutable/treeset.gala:488
+//line collection_mutable/treeset.gala:484
 					if sib.right.IsDefined() {
-//line collection_mutable/treeset.gala:489
+//line collection_mutable/treeset.gala:485
 						sib.right.Get().color = mutableTreeBlack.Get()
 					}
-//line collection_mutable/treeset.gala:491
+//line collection_mutable/treeset.gala:487
 					sib.color = mutableTreeRed.Get()
-//line collection_mutable/treeset.gala:492
+//line collection_mutable/treeset.gala:488
 					s.rotateLeft(sib)
-//line collection_mutable/treeset.gala:493
+//line collection_mutable/treeset.gala:489
 					sibling = parent.left
 				}
-//line collection_mutable/treeset.gala:495
+//line collection_mutable/treeset.gala:491
 				if sibling.IsDefined() {
-//line collection_mutable/treeset.gala:496
+//line collection_mutable/treeset.gala:492
 					sibling.Get().color = parent.color
 				}
-//line collection_mutable/treeset.gala:498
+//line collection_mutable/treeset.gala:494
 				parent.color = mutableTreeBlack.Get()
-//line collection_mutable/treeset.gala:499
+//line collection_mutable/treeset.gala:495
 				if sibling.IsDefined() && sibling.Get().left.IsDefined() {
-//line collection_mutable/treeset.gala:500
+//line collection_mutable/treeset.gala:496
 					sibling.Get().left.Get().color = mutableTreeBlack.Get()
 				}
-//line collection_mutable/treeset.gala:502
+//line collection_mutable/treeset.gala:498
 				s.rotateRight(parent)
-//line collection_mutable/treeset.gala:503
+//line collection_mutable/treeset.gala:499
 				node = s.root.Get()
 			}
 		}
 	}
-//line collection_mutable/treeset.gala:507
+//line collection_mutable/treeset.gala:503
 	node.color = mutableTreeBlack.Get()
 }
 
-//line collection_mutable/treeset.gala:509
+//line collection_mutable/treeset.gala:505
 
 // RemoveAll removes all elements from a slice.
 func (s *TreeSet[T]) RemoveAll(elements []T) {
 	if s == nil {
 		panic("TreeSet.RemoveAll: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:512
+//line collection_mutable/treeset.gala:508
 	for i := 0; i < len(elements); i++ {
-//line collection_mutable/treeset.gala:513
+//line collection_mutable/treeset.gala:509
 		s.Remove(elements[i])
 	}
 }
 
-//line collection_mutable/treeset.gala:516
+//line collection_mutable/treeset.gala:512
 
 // Clear removes all elements. O(1).
 func (s *TreeSet[T]) Clear() {
 	if s == nil {
 		panic("TreeSet.Clear: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:519
+//line collection_mutable/treeset.gala:515
 	s.root = EmptyOptionPtr[treeSetNode[T]]()
-//line collection_mutable/treeset.gala:520
+//line collection_mutable/treeset.gala:516
 	s.size = 0
 }
 
-//line collection_mutable/treeset.gala:524
+//line collection_mutable/treeset.gala:520
 
 // Min returns the minimum element in the set. O(log n).
 // Panics if the set is empty.
@@ -1414,45 +1394,45 @@ func (s *TreeSet[T]) Min() T {
 	if s == nil {
 		panic("TreeSet.Min: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:528
+//line collection_mutable/treeset.gala:524
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:529
+//line collection_mutable/treeset.gala:525
 		panic("TreeSet.Min on empty set")
 	}
-//line collection_mutable/treeset.gala:531
+//line collection_mutable/treeset.gala:527
 	return s.minNode(s.root.Get()).value
 }
 
-//line collection_mutable/treeset.gala:533
+//line collection_mutable/treeset.gala:529
 
 // minNode finds the node with minimum value in subtree.
 func (s *TreeSet[T]) minNode(node *treeSetNode[T]) *treeSetNode[T] {
-//line collection_mutable/treeset.gala:536
+//line collection_mutable/treeset.gala:532
 	for node.left.IsDefined() {
-//line collection_mutable/treeset.gala:537
+//line collection_mutable/treeset.gala:533
 		node = node.left.Get()
 	}
-//line collection_mutable/treeset.gala:539
+//line collection_mutable/treeset.gala:535
 	return node
 }
 
-//line collection_mutable/treeset.gala:541
+//line collection_mutable/treeset.gala:537
 
 // MinOption returns the minimum element wrapped in Option. O(log n).
 func TreeSet_MinOption[T comparable](s *TreeSet[T]) Option[T] {
 	if s == nil {
 		panic("TreeSet.MinOption: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:544
+//line collection_mutable/treeset.gala:540
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:545
+//line collection_mutable/treeset.gala:541
 		return None[T]{}.Apply()
 	}
-//line collection_mutable/treeset.gala:547
+//line collection_mutable/treeset.gala:543
 	return Some[T]{}.Apply(s.Min())
 }
 
-//line collection_mutable/treeset.gala:549
+//line collection_mutable/treeset.gala:545
 
 // Max returns the maximum element in the set. O(log n).
 // Panics if the set is empty.
@@ -1460,45 +1440,45 @@ func (s *TreeSet[T]) Max() T {
 	if s == nil {
 		panic("TreeSet.Max: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:553
+//line collection_mutable/treeset.gala:549
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:554
+//line collection_mutable/treeset.gala:550
 		panic("TreeSet.Max on empty set")
 	}
-//line collection_mutable/treeset.gala:556
+//line collection_mutable/treeset.gala:552
 	return s.maxNode(s.root.Get()).value
 }
 
-//line collection_mutable/treeset.gala:558
+//line collection_mutable/treeset.gala:554
 
 // maxNode finds the node with maximum value in subtree.
 func (s *TreeSet[T]) maxNode(node *treeSetNode[T]) *treeSetNode[T] {
-//line collection_mutable/treeset.gala:561
+//line collection_mutable/treeset.gala:557
 	for node.right.IsDefined() {
-//line collection_mutable/treeset.gala:562
+//line collection_mutable/treeset.gala:558
 		node = node.right.Get()
 	}
-//line collection_mutable/treeset.gala:564
+//line collection_mutable/treeset.gala:560
 	return node
 }
 
-//line collection_mutable/treeset.gala:566
+//line collection_mutable/treeset.gala:562
 
 // MaxOption returns the maximum element wrapped in Option. O(log n).
 func TreeSet_MaxOption[T comparable](s *TreeSet[T]) Option[T] {
 	if s == nil {
 		panic("TreeSet.MaxOption: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:569
+//line collection_mutable/treeset.gala:565
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:570
+//line collection_mutable/treeset.gala:566
 		return None[T]{}.Apply()
 	}
-//line collection_mutable/treeset.gala:572
+//line collection_mutable/treeset.gala:568
 	return Some[T]{}.Apply(s.Max())
 }
 
-//line collection_mutable/treeset.gala:574
+//line collection_mutable/treeset.gala:570
 
 // PopMin removes and returns the minimum element. O(log n).
 // Panics if the set is empty.
@@ -1506,20 +1486,20 @@ func (s *TreeSet[T]) PopMin() T {
 	if s == nil {
 		panic("TreeSet.PopMin: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:578
+//line collection_mutable/treeset.gala:574
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:579
+//line collection_mutable/treeset.gala:575
 		panic("TreeSet.PopMin on empty set")
 	}
-//line collection_mutable/treeset.gala:581
+//line collection_mutable/treeset.gala:577
 	var minVal = s.Min()
-//line collection_mutable/treeset.gala:582
+//line collection_mutable/treeset.gala:578
 	s.Remove(minVal)
-//line collection_mutable/treeset.gala:583
+//line collection_mutable/treeset.gala:579
 	return minVal
 }
 
-//line collection_mutable/treeset.gala:585
+//line collection_mutable/treeset.gala:581
 
 // PopMax removes and returns the maximum element. O(log n).
 // Panics if the set is empty.
@@ -1527,20 +1507,20 @@ func (s *TreeSet[T]) PopMax() T {
 	if s == nil {
 		panic("TreeSet.PopMax: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:589
+//line collection_mutable/treeset.gala:585
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:590
+//line collection_mutable/treeset.gala:586
 		panic("TreeSet.PopMax on empty set")
 	}
-//line collection_mutable/treeset.gala:592
+//line collection_mutable/treeset.gala:588
 	var maxVal = s.Max()
-//line collection_mutable/treeset.gala:593
+//line collection_mutable/treeset.gala:589
 	s.Remove(maxVal)
-//line collection_mutable/treeset.gala:594
+//line collection_mutable/treeset.gala:590
 	return maxVal
 }
 
-//line collection_mutable/treeset.gala:598
+//line collection_mutable/treeset.gala:594
 
 // Union returns a new set containing all elements from both sets.
 func (s *TreeSet[T]) Union(other *TreeSet[T]) *TreeSet[T] {
@@ -1550,15 +1530,15 @@ func (s *TreeSet[T]) Union(other *TreeSet[T]) *TreeSet[T] {
 	if other == nil {
 		panic("TreeSet.Union: parameter other is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:601
+//line collection_mutable/treeset.gala:597
 	var result = s.Clone()
-//line collection_mutable/treeset.gala:602
+//line collection_mutable/treeset.gala:598
 	result.AddFrom(other)
-//line collection_mutable/treeset.gala:603
+//line collection_mutable/treeset.gala:599
 	return result
 }
 
-//line collection_mutable/treeset.gala:605
+//line collection_mutable/treeset.gala:601
 
 // Intersect returns a new set containing only elements present in both sets.
 func (s *TreeSet[T]) Intersect(other *TreeSet[T]) *TreeSet[T] {
@@ -1568,32 +1548,32 @@ func (s *TreeSet[T]) Intersect(other *TreeSet[T]) *TreeSet[T] {
 	if other == nil {
 		panic("TreeSet.Intersect: parameter other is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:609
+//line collection_mutable/treeset.gala:605
 	if s.Size() <= other.Size() {
-//line collection_mutable/treeset.gala:610
+//line collection_mutable/treeset.gala:606
 		return TreeSet_FoldLeft[*TreeSet[T], T](s, EmptyTreeSet[T](), func(acc *TreeSet[T], elem T) *TreeSet[T] {
-//line collection_mutable/treeset.gala:611
+//line collection_mutable/treeset.gala:607
 			if other.Contains(elem) {
-//line collection_mutable/treeset.gala:612
+//line collection_mutable/treeset.gala:608
 				acc.Add(elem)
 			}
-//line collection_mutable/treeset.gala:614
+//line collection_mutable/treeset.gala:610
 			return acc
 		})
 	}
-//line collection_mutable/treeset.gala:617
+//line collection_mutable/treeset.gala:613
 	return TreeSet_FoldLeft[*TreeSet[T], T](other, EmptyTreeSet[T](), func(acc *TreeSet[T], elem T) *TreeSet[T] {
-//line collection_mutable/treeset.gala:618
+//line collection_mutable/treeset.gala:614
 		if s.Contains(elem) {
-//line collection_mutable/treeset.gala:619
+//line collection_mutable/treeset.gala:615
 			acc.Add(elem)
 		}
-//line collection_mutable/treeset.gala:621
+//line collection_mutable/treeset.gala:617
 		return acc
 	})
 }
 
-//line collection_mutable/treeset.gala:624
+//line collection_mutable/treeset.gala:620
 
 // Diff returns a new set containing elements in this set but not in other.
 func (s *TreeSet[T]) Diff(other *TreeSet[T]) *TreeSet[T] {
@@ -1603,19 +1583,19 @@ func (s *TreeSet[T]) Diff(other *TreeSet[T]) *TreeSet[T] {
 	if other == nil {
 		panic("TreeSet.Diff: parameter other is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:627
+//line collection_mutable/treeset.gala:623
 	return TreeSet_FoldLeft[*TreeSet[T], T](s, EmptyTreeSet[T](), func(acc *TreeSet[T], elem T) *TreeSet[T] {
-//line collection_mutable/treeset.gala:628
+//line collection_mutable/treeset.gala:624
 		if !other.Contains(elem) {
-//line collection_mutable/treeset.gala:629
+//line collection_mutable/treeset.gala:625
 			acc.Add(elem)
 		}
-//line collection_mutable/treeset.gala:631
+//line collection_mutable/treeset.gala:627
 		return acc
 	})
 }
 
-//line collection_mutable/treeset.gala:634
+//line collection_mutable/treeset.gala:630
 
 // SubsetOf returns true if this set is a subset of other.
 func (s *TreeSet[T]) SubsetOf(other *TreeSet[T]) bool {
@@ -1625,19 +1605,19 @@ func (s *TreeSet[T]) SubsetOf(other *TreeSet[T]) bool {
 	if other == nil {
 		panic("TreeSet.SubsetOf: parameter other is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:637
+//line collection_mutable/treeset.gala:633
 	if s.Size() > other.Size() {
-//line collection_mutable/treeset.gala:638
+//line collection_mutable/treeset.gala:634
 		return false
 	}
-//line collection_mutable/treeset.gala:640
+//line collection_mutable/treeset.gala:636
 	return TreeSet_FoldLeft[bool, T](s, true, func(acc bool, elem T) bool {
-//line collection_mutable/treeset.gala:640
+//line collection_mutable/treeset.gala:636
 		return acc && other.Contains(elem)
 	})
 }
 
-//line collection_mutable/treeset.gala:642
+//line collection_mutable/treeset.gala:638
 
 // SupersetOf returns true if this set is a superset of other.
 func (s *TreeSet[T]) SupersetOf(other *TreeSet[T]) bool {
@@ -1647,11 +1627,11 @@ func (s *TreeSet[T]) SupersetOf(other *TreeSet[T]) bool {
 	if other == nil {
 		panic("TreeSet.SupersetOf: parameter other is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:644
+//line collection_mutable/treeset.gala:640
 	return other.SubsetOf(s)
 }
 
-//line collection_mutable/treeset.gala:647
+//line collection_mutable/treeset.gala:643
 
 // UnionInPlace adds all elements from other to this set.
 func (s *TreeSet[T]) UnionInPlace(other *TreeSet[T]) {
@@ -1661,11 +1641,11 @@ func (s *TreeSet[T]) UnionInPlace(other *TreeSet[T]) {
 	if other == nil {
 		panic("TreeSet.UnionInPlace: parameter other is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:650
+//line collection_mutable/treeset.gala:646
 	s.AddFrom(other)
 }
 
-//line collection_mutable/treeset.gala:652
+//line collection_mutable/treeset.gala:648
 
 // IntersectInPlace removes elements not in other.
 func (s *TreeSet[T]) IntersectInPlace(other *TreeSet[T]) {
@@ -1675,21 +1655,22 @@ func (s *TreeSet[T]) IntersectInPlace(other *TreeSet[T]) {
 	if other == nil {
 		panic("TreeSet.IntersectInPlace: parameter other is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:655
+//line collection_mutable/treeset.gala:651
 	var toRemove []T
-//line collection_mutable/treeset.gala:656
+//line collection_mutable/treeset.gala:652
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:657
+//line collection_mutable/treeset.gala:653
 		if !other.Contains(elem) {
-//line collection_mutable/treeset.gala:658
+//line collection_mutable/treeset.gala:654
 			toRemove = go_interop.SliceAppend(toRemove, elem)
 		}
+//line collection_mutable/treeset.gala:656
 	})
-//line collection_mutable/treeset.gala:661
+//line collection_mutable/treeset.gala:657
 	s.RemoveAll(toRemove)
 }
 
-//line collection_mutable/treeset.gala:663
+//line collection_mutable/treeset.gala:659
 
 // DiffInPlace removes elements that are in other.
 func (s *TreeSet[T]) DiffInPlace(other *TreeSet[T]) {
@@ -1699,269 +1680,274 @@ func (s *TreeSet[T]) DiffInPlace(other *TreeSet[T]) {
 	if other == nil {
 		panic("TreeSet.DiffInPlace: parameter other is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:666
+//line collection_mutable/treeset.gala:662
 	var toRemove []T
-//line collection_mutable/treeset.gala:667
+//line collection_mutable/treeset.gala:663
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:668
+//line collection_mutable/treeset.gala:664
 		if other.Contains(elem) {
-//line collection_mutable/treeset.gala:669
+//line collection_mutable/treeset.gala:665
 			toRemove = go_interop.SliceAppend(toRemove, elem)
 		}
+//line collection_mutable/treeset.gala:667
 	})
-//line collection_mutable/treeset.gala:672
+//line collection_mutable/treeset.gala:668
 	s.RemoveAll(toRemove)
 }
 
-//line collection_mutable/treeset.gala:676
+//line collection_mutable/treeset.gala:672
 
 // Range returns elements in the range [from, to] inclusive as a new TreeSet.
 func (s *TreeSet[T]) Range(from T, to T) *TreeSet[T] {
 	if s == nil {
 		panic("TreeSet.Range: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:679
+//line collection_mutable/treeset.gala:675
 	var result = EmptyTreeSet[T]()
-//line collection_mutable/treeset.gala:680
+//line collection_mutable/treeset.gala:676
 	TreeSet_rangeInOrder[T](s, s.root, from, to, func(elem T) {
-//line collection_mutable/treeset.gala:681
+//line collection_mutable/treeset.gala:677
 		result.Add(elem)
+//line collection_mutable/treeset.gala:678
 	})
-//line collection_mutable/treeset.gala:683
+//line collection_mutable/treeset.gala:679
 	return result
 }
 
-//line collection_mutable/treeset.gala:685
+//line collection_mutable/treeset.gala:681
 
 // rangeInOrder traverses nodes within the range in order.
 func TreeSet_rangeInOrder[T comparable](s *TreeSet[T], tree OptionPtr[treeSetNode[T]], from T, to T, f func(T)) {
 	if s == nil {
 		panic("TreeSet.rangeInOrder: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:688
+//line collection_mutable/treeset.gala:684
 	if tree.IsEmpty() {
-//line collection_mutable/treeset.gala:689
+//line collection_mutable/treeset.gala:685
 		return
 	}
-//line collection_mutable/treeset.gala:691
+//line collection_mutable/treeset.gala:687
 	var node = tree.Get()
-//line collection_mutable/treeset.gala:692
+//line collection_mutable/treeset.gala:688
 	var cmpFrom = treeSetCompare[T](node.value, from)
-//line collection_mutable/treeset.gala:693
+//line collection_mutable/treeset.gala:689
 	var cmpTo = treeSetCompare[T](node.value, to)
-//line collection_mutable/treeset.gala:695
+//line collection_mutable/treeset.gala:691
 	if cmpFrom > 0 {
-//line collection_mutable/treeset.gala:696
+//line collection_mutable/treeset.gala:692
 		TreeSet_rangeInOrder[T](s, node.left, from, to, f)
 	}
-//line collection_mutable/treeset.gala:698
+//line collection_mutable/treeset.gala:694
 	if cmpFrom >= 0 && cmpTo <= 0 {
-//line collection_mutable/treeset.gala:699
+//line collection_mutable/treeset.gala:695
 		f(node.value)
 	}
-//line collection_mutable/treeset.gala:701
+//line collection_mutable/treeset.gala:697
 	if cmpTo < 0 {
-//line collection_mutable/treeset.gala:702
+//line collection_mutable/treeset.gala:698
 		TreeSet_rangeInOrder[T](s, node.right, from, to, f)
 	}
 }
 
-//line collection_mutable/treeset.gala:705
+//line collection_mutable/treeset.gala:701
 
 // RangeFrom returns all elements >= from.
 func (s *TreeSet[T]) RangeFrom(from T) *TreeSet[T] {
 	if s == nil {
 		panic("TreeSet.RangeFrom: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:708
+//line collection_mutable/treeset.gala:704
 	var result = EmptyTreeSet[T]()
-//line collection_mutable/treeset.gala:709
+//line collection_mutable/treeset.gala:705
 	TreeSet_rangeFromInOrder[T](s, s.root, from, func(elem T) {
-//line collection_mutable/treeset.gala:710
+//line collection_mutable/treeset.gala:706
 		result.Add(elem)
+//line collection_mutable/treeset.gala:707
 	})
-//line collection_mutable/treeset.gala:712
+//line collection_mutable/treeset.gala:708
 	return result
 }
 
-//line collection_mutable/treeset.gala:714
+//line collection_mutable/treeset.gala:710
 
 // rangeFromInOrder traverses nodes >= from in order.
 func TreeSet_rangeFromInOrder[T comparable](s *TreeSet[T], tree OptionPtr[treeSetNode[T]], from T, f func(T)) {
 	if s == nil {
 		panic("TreeSet.rangeFromInOrder: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:717
+//line collection_mutable/treeset.gala:713
 	if tree.IsEmpty() {
-//line collection_mutable/treeset.gala:718
+//line collection_mutable/treeset.gala:714
 		return
 	}
-//line collection_mutable/treeset.gala:720
+//line collection_mutable/treeset.gala:716
 	var node = tree.Get()
-//line collection_mutable/treeset.gala:721
+//line collection_mutable/treeset.gala:717
 	var cmp = treeSetCompare[T](node.value, from)
-//line collection_mutable/treeset.gala:722
+//line collection_mutable/treeset.gala:718
 	if cmp > 0 {
-//line collection_mutable/treeset.gala:723
+//line collection_mutable/treeset.gala:719
 		TreeSet_rangeFromInOrder[T](s, node.left, from, f)
 	}
-//line collection_mutable/treeset.gala:725
+//line collection_mutable/treeset.gala:721
 	if cmp >= 0 {
-//line collection_mutable/treeset.gala:726
+//line collection_mutable/treeset.gala:722
 		f(node.value)
 	}
-//line collection_mutable/treeset.gala:728
+//line collection_mutable/treeset.gala:724
 	TreeSet_rangeFromInOrder[T](s, node.right, from, f)
 }
 
-//line collection_mutable/treeset.gala:730
+//line collection_mutable/treeset.gala:726
 
 // RangeTo returns all elements <= to.
 func (s *TreeSet[T]) RangeTo(to T) *TreeSet[T] {
 	if s == nil {
 		panic("TreeSet.RangeTo: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:733
+//line collection_mutable/treeset.gala:729
 	var result = EmptyTreeSet[T]()
-//line collection_mutable/treeset.gala:734
+//line collection_mutable/treeset.gala:730
 	TreeSet_rangeToInOrder[T](s, s.root, to, func(elem T) {
-//line collection_mutable/treeset.gala:735
+//line collection_mutable/treeset.gala:731
 		result.Add(elem)
+//line collection_mutable/treeset.gala:732
 	})
-//line collection_mutable/treeset.gala:737
+//line collection_mutable/treeset.gala:733
 	return result
 }
 
-//line collection_mutable/treeset.gala:739
+//line collection_mutable/treeset.gala:735
 
 // rangeToInOrder traverses nodes <= to in order.
 func TreeSet_rangeToInOrder[T comparable](s *TreeSet[T], tree OptionPtr[treeSetNode[T]], to T, f func(T)) {
 	if s == nil {
 		panic("TreeSet.rangeToInOrder: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:742
+//line collection_mutable/treeset.gala:738
 	if tree.IsEmpty() {
-//line collection_mutable/treeset.gala:743
+//line collection_mutable/treeset.gala:739
 		return
 	}
-//line collection_mutable/treeset.gala:745
+//line collection_mutable/treeset.gala:741
 	var node = tree.Get()
-//line collection_mutable/treeset.gala:746
+//line collection_mutable/treeset.gala:742
 	var cmp = treeSetCompare[T](node.value, to)
-//line collection_mutable/treeset.gala:747
+//line collection_mutable/treeset.gala:743
 	TreeSet_rangeToInOrder[T](s, node.left, to, f)
-//line collection_mutable/treeset.gala:748
+//line collection_mutable/treeset.gala:744
 	if cmp <= 0 {
-//line collection_mutable/treeset.gala:749
+//line collection_mutable/treeset.gala:745
 		f(node.value)
 	}
-//line collection_mutable/treeset.gala:751
+//line collection_mutable/treeset.gala:747
 	if cmp < 0 {
-//line collection_mutable/treeset.gala:752
+//line collection_mutable/treeset.gala:748
 		TreeSet_rangeToInOrder[T](s, node.right, to, f)
 	}
 }
 
-//line collection_mutable/treeset.gala:757
+//line collection_mutable/treeset.gala:753
 
 // ForEach applies a function to each element in sorted order.
 func (s *TreeSet[T]) ForEach(f func(T)) {
 	if s == nil {
 		panic("TreeSet.ForEach: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:760
+//line collection_mutable/treeset.gala:756
 	TreeSet_inOrder[T](s, s.root, f)
 }
 
-//line collection_mutable/treeset.gala:762
+//line collection_mutable/treeset.gala:758
 
 // inOrder traverses the tree in sorted order.
 func TreeSet_inOrder[T comparable](s *TreeSet[T], tree OptionPtr[treeSetNode[T]], f func(T)) {
 	if s == nil {
 		panic("TreeSet.inOrder: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:765
+//line collection_mutable/treeset.gala:761
 	if tree.IsEmpty() {
-//line collection_mutable/treeset.gala:766
+//line collection_mutable/treeset.gala:762
 		return
 	}
-//line collection_mutable/treeset.gala:768
+//line collection_mutable/treeset.gala:764
 	var node = tree.Get()
-//line collection_mutable/treeset.gala:769
+//line collection_mutable/treeset.gala:765
 	TreeSet_inOrder[T](s, node.left, f)
-//line collection_mutable/treeset.gala:770
+//line collection_mutable/treeset.gala:766
 	f(node.value)
-//line collection_mutable/treeset.gala:771
+//line collection_mutable/treeset.gala:767
 	TreeSet_inOrder[T](s, node.right, f)
 }
 
-//line collection_mutable/treeset.gala:773
+//line collection_mutable/treeset.gala:769
 
 // ForEachReverse applies a function to each element in reverse sorted order.
 func (s *TreeSet[T]) ForEachReverse(f func(T)) {
 	if s == nil {
 		panic("TreeSet.ForEachReverse: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:776
+//line collection_mutable/treeset.gala:772
 	TreeSet_reverseOrder[T](s, s.root, f)
 }
 
-//line collection_mutable/treeset.gala:778
+//line collection_mutable/treeset.gala:774
 
 // reverseOrder traverses the tree in reverse sorted order.
 func TreeSet_reverseOrder[T comparable](s *TreeSet[T], tree OptionPtr[treeSetNode[T]], f func(T)) {
 	if s == nil {
 		panic("TreeSet.reverseOrder: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:781
+//line collection_mutable/treeset.gala:777
 	if tree.IsEmpty() {
-//line collection_mutable/treeset.gala:782
+//line collection_mutable/treeset.gala:778
 		return
 	}
-//line collection_mutable/treeset.gala:784
+//line collection_mutable/treeset.gala:780
 	var node = tree.Get()
-//line collection_mutable/treeset.gala:785
+//line collection_mutable/treeset.gala:781
 	TreeSet_reverseOrder[T](s, node.right, f)
-//line collection_mutable/treeset.gala:786
+//line collection_mutable/treeset.gala:782
 	f(node.value)
-//line collection_mutable/treeset.gala:787
+//line collection_mutable/treeset.gala:783
 	TreeSet_reverseOrder[T](s, node.left, f)
 }
 
-//line collection_mutable/treeset.gala:791
+//line collection_mutable/treeset.gala:787
 
 // Filter returns a new TreeSet with only elements that satisfy the predicate.
 func (s *TreeSet[T]) Filter(p func(T) bool) *TreeSet[T] {
 	if s == nil {
 		panic("TreeSet.Filter: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:794
+//line collection_mutable/treeset.gala:790
 	return TreeSet_FoldLeft[*TreeSet[T], T](s, EmptyTreeSet[T](), func(acc *TreeSet[T], elem T) *TreeSet[T] {
-//line collection_mutable/treeset.gala:795
+//line collection_mutable/treeset.gala:791
 		if p(elem) {
-//line collection_mutable/treeset.gala:796
+//line collection_mutable/treeset.gala:792
 			acc.Add(elem)
 		}
-//line collection_mutable/treeset.gala:798
+//line collection_mutable/treeset.gala:794
 		return acc
 	})
 }
 
-//line collection_mutable/treeset.gala:801
+//line collection_mutable/treeset.gala:797
 
 // FilterNot returns a new TreeSet with elements that do not satisfy the predicate.
 func (s *TreeSet[T]) FilterNot(p func(T) bool) *TreeSet[T] {
 	if s == nil {
 		panic("TreeSet.FilterNot: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:803
+//line collection_mutable/treeset.gala:799
 	return s.Filter(func(elem T) bool {
-//line collection_mutable/treeset.gala:803
+//line collection_mutable/treeset.gala:799
 		return !p(elem)
+//line collection_mutable/treeset.gala:799
 	})
 }
 
-//line collection_mutable/treeset.gala:804
+//line collection_mutable/treeset.gala:800
 
 // Collect applies a partial function to each element and collects the results.
 // Elements for which the function returns None are filtered out.
@@ -1970,99 +1956,102 @@ func TreeSet_Collect[U any, T comparable](s *TreeSet[T], pf func(T) Option[U]) *
 	if s == nil {
 		panic("TreeSet.Collect: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:809
+//line collection_mutable/treeset.gala:805
 	var result = EmptyArray[U]()
-//line collection_mutable/treeset.gala:810
+//line collection_mutable/treeset.gala:806
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:811
+//line collection_mutable/treeset.gala:807
 		var opt = pf(elem)
-//line collection_mutable/treeset.gala:812
+//line collection_mutable/treeset.gala:808
 		if opt.IsDefined() {
-//line collection_mutable/treeset.gala:813
+//line collection_mutable/treeset.gala:809
 			result.Append(opt.Get())
 		}
+//line collection_mutable/treeset.gala:811
 	})
-//line collection_mutable/treeset.gala:816
+//line collection_mutable/treeset.gala:812
 	return result
 }
 
-//line collection_mutable/treeset.gala:818
+//line collection_mutable/treeset.gala:814
 
 // Partition splits the set into two sets based on a predicate.
 func (s *TreeSet[T]) Partition(p func(T) bool) Tuple[*TreeSet[T], *TreeSet[T]] {
 	if s == nil {
 		panic("TreeSet.Partition: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:821
+//line collection_mutable/treeset.gala:817
 	var left = EmptyTreeSet[T]()
-//line collection_mutable/treeset.gala:822
+//line collection_mutable/treeset.gala:818
 	var right = EmptyTreeSet[T]()
-//line collection_mutable/treeset.gala:823
+//line collection_mutable/treeset.gala:819
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:824
+//line collection_mutable/treeset.gala:820
 		if p(elem) {
-//line collection_mutable/treeset.gala:825
+//line collection_mutable/treeset.gala:821
 			left.Add(elem)
 		} else {
-//line collection_mutable/treeset.gala:827
+//line collection_mutable/treeset.gala:823
 			right.Add(elem)
 		}
+//line collection_mutable/treeset.gala:825
 	})
-//line collection_mutable/treeset.gala:830
+//line collection_mutable/treeset.gala:826
 	return Tuple[*TreeSet[T], *TreeSet[T]]{V1: NewImmutable(left), V2: NewImmutable(right)}
 }
 
-//line collection_mutable/treeset.gala:832
+//line collection_mutable/treeset.gala:828
 
 // Map applies a function to each element and returns a new set.
 func TreeSet_Map[U comparable, T comparable](s *TreeSet[T], f func(T) U) *TreeSet[U] {
 	if s == nil {
 		panic("TreeSet.Map: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:835
+//line collection_mutable/treeset.gala:831
 	return TreeSet_FoldLeft[*TreeSet[U], T](s, EmptyTreeSet[U](), func(acc *TreeSet[U], elem T) *TreeSet[U] {
-//line collection_mutable/treeset.gala:836
+//line collection_mutable/treeset.gala:832
 		acc.Add(f(elem))
-//line collection_mutable/treeset.gala:837
+//line collection_mutable/treeset.gala:833
 		return acc
 	})
 }
 
-//line collection_mutable/treeset.gala:840
+//line collection_mutable/treeset.gala:836
 
 // FlatMap applies a function that returns a set to each element and flattens.
 func TreeSet_FlatMap[U comparable, T comparable](s *TreeSet[T], f func(T) *TreeSet[U]) *TreeSet[U] {
 	if s == nil {
 		panic("TreeSet.FlatMap: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:843
+//line collection_mutable/treeset.gala:839
 	return TreeSet_FoldLeft[*TreeSet[U], T](s, EmptyTreeSet[U](), func(acc *TreeSet[U], elem T) *TreeSet[U] {
-//line collection_mutable/treeset.gala:844
+//line collection_mutable/treeset.gala:840
 		acc.AddFrom(f(elem))
-//line collection_mutable/treeset.gala:845
+//line collection_mutable/treeset.gala:841
 		return acc
 	})
 }
 
-//line collection_mutable/treeset.gala:850
+//line collection_mutable/treeset.gala:846
 
 // FoldLeft applies a binary operator from left to right (in sorted order).
 func TreeSet_FoldLeft[U any, T comparable](s *TreeSet[T], initial U, f func(U, T) U) U {
 	if s == nil {
 		panic("TreeSet.FoldLeft: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:853
+//line collection_mutable/treeset.gala:849
 	var acc = initial
-//line collection_mutable/treeset.gala:854
+//line collection_mutable/treeset.gala:850
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:855
+//line collection_mutable/treeset.gala:851
 		acc = f(acc, elem)
+//line collection_mutable/treeset.gala:852
 	})
-//line collection_mutable/treeset.gala:857
+//line collection_mutable/treeset.gala:853
 	return acc
 }
 
-//line collection_mutable/treeset.gala:859
+//line collection_mutable/treeset.gala:855
 
 // Reduce applies a binary operator, starting with the first element.
 // Panics if the set is empty.
@@ -2070,115 +2059,116 @@ func (s *TreeSet[T]) Reduce(f func(T, T) T) T {
 	if s == nil {
 		panic("TreeSet.Reduce: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:863
+//line collection_mutable/treeset.gala:859
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:864
+//line collection_mutable/treeset.gala:860
 		panic("TreeSet.Reduce on empty set")
 	}
-//line collection_mutable/treeset.gala:866
+//line collection_mutable/treeset.gala:862
 	var first = true
-//line collection_mutable/treeset.gala:867
+//line collection_mutable/treeset.gala:863
 	var acc T
-//line collection_mutable/treeset.gala:868
+//line collection_mutable/treeset.gala:864
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:869
+//line collection_mutable/treeset.gala:865
 		if first {
-//line collection_mutable/treeset.gala:870
+//line collection_mutable/treeset.gala:866
 			acc = elem
-//line collection_mutable/treeset.gala:871
+//line collection_mutable/treeset.gala:867
 			first = false
 		} else {
-//line collection_mutable/treeset.gala:873
+//line collection_mutable/treeset.gala:869
 			acc = f(acc, elem)
 		}
+//line collection_mutable/treeset.gala:871
 	})
-//line collection_mutable/treeset.gala:876
+//line collection_mutable/treeset.gala:872
 	return acc
 }
 
-//line collection_mutable/treeset.gala:878
+//line collection_mutable/treeset.gala:874
 
 // ReduceOption is like Reduce but returns None for empty set.
 func TreeSet_ReduceOption[T comparable](s *TreeSet[T], f func(T, T) T) Option[T] {
 	if s == nil {
 		panic("TreeSet.ReduceOption: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:881
+//line collection_mutable/treeset.gala:877
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:882
+//line collection_mutable/treeset.gala:878
 		return None[T]{}.Apply()
 	}
-//line collection_mutable/treeset.gala:884
+//line collection_mutable/treeset.gala:880
 	return Some[T]{}.Apply(s.Reduce(f))
 }
 
-//line collection_mutable/treeset.gala:888
+//line collection_mutable/treeset.gala:884
 
 // Exists returns true if any element satisfies the predicate.
 func (s *TreeSet[T]) Exists(p func(T) bool) bool {
 	if s == nil {
 		panic("TreeSet.Exists: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:891
+//line collection_mutable/treeset.gala:887
 	return TreeSet_FoldLeft[bool, T](s, false, func(acc bool, elem T) bool {
-//line collection_mutable/treeset.gala:891
+//line collection_mutable/treeset.gala:887
 		return acc || p(elem)
 	})
 }
 
-//line collection_mutable/treeset.gala:893
+//line collection_mutable/treeset.gala:889
 
 // ForAll returns true if all elements satisfy the predicate.
 func (s *TreeSet[T]) ForAll(p func(T) bool) bool {
 	if s == nil {
 		panic("TreeSet.ForAll: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:896
+//line collection_mutable/treeset.gala:892
 	return TreeSet_FoldLeft[bool, T](s, true, func(acc bool, elem T) bool {
-//line collection_mutable/treeset.gala:896
+//line collection_mutable/treeset.gala:892
 		return acc && p(elem)
 	})
 }
 
-//line collection_mutable/treeset.gala:898
+//line collection_mutable/treeset.gala:894
 
 // Find returns the first element (in sorted order) that satisfies the predicate.
 func (s *TreeSet[T]) Find(p func(T) bool) Option[T] {
 	if s == nil {
 		panic("TreeSet.Find: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:901
+//line collection_mutable/treeset.gala:897
 	return TreeSet_FoldLeft[Option[T], T](s, None[T]{}.Apply(), func(acc Option[T], elem T) Option[T] {
-//line collection_mutable/treeset.gala:902
+//line collection_mutable/treeset.gala:898
 		if acc.IsEmpty() && p(elem) {
-//line collection_mutable/treeset.gala:903
+//line collection_mutable/treeset.gala:899
 			return Some[T]{}.Apply(elem)
 		}
-//line collection_mutable/treeset.gala:905
+//line collection_mutable/treeset.gala:901
 		return acc
 	})
 }
 
-//line collection_mutable/treeset.gala:908
+//line collection_mutable/treeset.gala:904
 
 // Count returns the number of elements satisfying the predicate.
 func (s *TreeSet[T]) Count(p func(T) bool) int {
 	if s == nil {
 		panic("TreeSet.Count: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:911
+//line collection_mutable/treeset.gala:907
 	return TreeSet_FoldLeft[int, T](s, 0, func(acc int, elem T) int {
-//line collection_mutable/treeset.gala:912
+//line collection_mutable/treeset.gala:908
 		if p(elem) {
-//line collection_mutable/treeset.gala:913
+//line collection_mutable/treeset.gala:909
 			return acc + 1
 		}
-//line collection_mutable/treeset.gala:915
+//line collection_mutable/treeset.gala:911
 		return acc
 	})
 }
 
-//line collection_mutable/treeset.gala:920
+//line collection_mutable/treeset.gala:916
 
 // Head returns the minimum element (alias for Min).
 // Panics if the set is empty.
@@ -2186,22 +2176,22 @@ func (s *TreeSet[T]) Head() T {
 	if s == nil {
 		panic("TreeSet.Head: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:923
+//line collection_mutable/treeset.gala:919
 	return s.Min()
 }
 
-//line collection_mutable/treeset.gala:924
+//line collection_mutable/treeset.gala:920
 
 // HeadOption returns the minimum element wrapped in Option.
 func (s *TreeSet[T]) HeadOption() Option[T] {
 	if s == nil {
 		panic("TreeSet.HeadOption: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:926
+//line collection_mutable/treeset.gala:922
 	return TreeSet_MinOption[T](s)
 }
 
-//line collection_mutable/treeset.gala:927
+//line collection_mutable/treeset.gala:923
 
 // Last returns the maximum element (alias for Max).
 // Panics if the set is empty.
@@ -2209,204 +2199,211 @@ func (s *TreeSet[T]) Last() T {
 	if s == nil {
 		panic("TreeSet.Last: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:930
+//line collection_mutable/treeset.gala:926
 	return s.Max()
 }
 
-//line collection_mutable/treeset.gala:931
+//line collection_mutable/treeset.gala:927
 
 // LastOption returns the maximum element wrapped in Option.
 func (s *TreeSet[T]) LastOption() Option[T] {
 	if s == nil {
 		panic("TreeSet.LastOption: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:933
+//line collection_mutable/treeset.gala:929
 	return TreeSet_MaxOption[T](s)
 }
 
-//line collection_mutable/treeset.gala:936
+//line collection_mutable/treeset.gala:932
 
 // ToGoSlice converts the set to a Go slice in sorted order.
 func (s *TreeSet[T]) ToGoSlice() []T {
 	if s == nil {
 		panic("TreeSet.ToGoSlice: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:939
+//line collection_mutable/treeset.gala:935
 	var result []T
-//line collection_mutable/treeset.gala:940
+//line collection_mutable/treeset.gala:936
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:941
+//line collection_mutable/treeset.gala:937
 		result = go_interop.SliceAppend(result, elem)
+//line collection_mutable/treeset.gala:938
 	})
-//line collection_mutable/treeset.gala:943
+//line collection_mutable/treeset.gala:939
 	return result
 }
 
-//line collection_mutable/treeset.gala:945
+//line collection_mutable/treeset.gala:941
 
 // ToArray converts the set to a mutable Array (in sorted order).
 func TreeSet_ToArray[T comparable](s *TreeSet[T]) *Array[T] {
 	if s == nil {
 		panic("TreeSet.ToArray: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:948
+//line collection_mutable/treeset.gala:944
 	var result = ArrayWithCapacity[T](s.Size())
-//line collection_mutable/treeset.gala:949
+//line collection_mutable/treeset.gala:945
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:950
+//line collection_mutable/treeset.gala:946
 		result.Append(elem)
+//line collection_mutable/treeset.gala:947
 	})
-//line collection_mutable/treeset.gala:952
+//line collection_mutable/treeset.gala:948
 	return result
 }
 
-//line collection_mutable/treeset.gala:954
+//line collection_mutable/treeset.gala:950
 
 // ToList converts the set to a mutable List (in sorted order).
 func TreeSet_ToList[T comparable](s *TreeSet[T]) *List[T] {
 	if s == nil {
 		panic("TreeSet.ToList: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:958
+//line collection_mutable/treeset.gala:954
 	var result = EmptyList[T]()
-//line collection_mutable/treeset.gala:959
+//line collection_mutable/treeset.gala:955
 	s.ForEachReverse(func(elem T) {
-//line collection_mutable/treeset.gala:960
+//line collection_mutable/treeset.gala:956
 		result.Prepend(elem)
+//line collection_mutable/treeset.gala:957
 	})
-//line collection_mutable/treeset.gala:962
+//line collection_mutable/treeset.gala:958
 	return result
 }
 
-//line collection_mutable/treeset.gala:964
+//line collection_mutable/treeset.gala:960
 
 // ToHashSet converts the set to a mutable HashSet (loses ordering but gains O(1) lookup).
 func TreeSet_ToHashSet[T comparable](s *TreeSet[T]) *HashSet[T] {
 	if s == nil {
 		panic("TreeSet.ToHashSet: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:967
+//line collection_mutable/treeset.gala:963
 	var result = EmptyHashSet[T]()
-//line collection_mutable/treeset.gala:968
+//line collection_mutable/treeset.gala:964
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:969
+//line collection_mutable/treeset.gala:965
 		result.Add(elem)
+//line collection_mutable/treeset.gala:966
 	})
-//line collection_mutable/treeset.gala:971
+//line collection_mutable/treeset.gala:967
 	return result
 }
 
-//line collection_mutable/treeset.gala:973
+//line collection_mutable/treeset.gala:969
 
 // Clone creates a shallow copy of the set.
 func (s *TreeSet[T]) Clone() *TreeSet[T] {
 	if s == nil {
 		panic("TreeSet.Clone: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:976
+//line collection_mutable/treeset.gala:972
 	var result = EmptyTreeSet[T]()
-//line collection_mutable/treeset.gala:977
+//line collection_mutable/treeset.gala:973
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:978
+//line collection_mutable/treeset.gala:974
 		result.Add(elem)
+//line collection_mutable/treeset.gala:975
 	})
-//line collection_mutable/treeset.gala:980
+//line collection_mutable/treeset.gala:976
 	return result
 }
 
-//line collection_mutable/treeset.gala:982
+//line collection_mutable/treeset.gala:978
 
 // String returns a string representation of the set in sorted order.
 func (s *TreeSet[T]) String() string {
 	if s == nil {
 		panic("TreeSet.String: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:985
+//line collection_mutable/treeset.gala:981
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:986
+//line collection_mutable/treeset.gala:982
 		return "TreeSet()"
 	}
-//line collection_mutable/treeset.gala:988
+//line collection_mutable/treeset.gala:984
 	var result = "TreeSet("
-//line collection_mutable/treeset.gala:989
+//line collection_mutable/treeset.gala:985
 	var first = true
-//line collection_mutable/treeset.gala:990
+//line collection_mutable/treeset.gala:986
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:991
+//line collection_mutable/treeset.gala:987
 		if !first {
-//line collection_mutable/treeset.gala:992
+//line collection_mutable/treeset.gala:988
 			result = result + ", "
 		}
-//line collection_mutable/treeset.gala:994
+//line collection_mutable/treeset.gala:990
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_mutable/treeset.gala:995
+//line collection_mutable/treeset.gala:991
 		first = false
+//line collection_mutable/treeset.gala:992
 	})
-//line collection_mutable/treeset.gala:997
+//line collection_mutable/treeset.gala:993
 	return result + ")"
 }
 
-//line collection_mutable/treeset.gala:999
+//line collection_mutable/treeset.gala:995
 
 // MkString joins elements into a string with separator.
 func (s *TreeSet[T]) MkString(sep string) string {
 	if s == nil {
 		panic("TreeSet.MkString: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:1002
+//line collection_mutable/treeset.gala:998
 	if s.size == 0 {
-//line collection_mutable/treeset.gala:1003
+//line collection_mutable/treeset.gala:999
 		return ""
 	}
-//line collection_mutable/treeset.gala:1005
+//line collection_mutable/treeset.gala:1001
 	var result = ""
-//line collection_mutable/treeset.gala:1006
+//line collection_mutable/treeset.gala:1002
 	var first = true
-//line collection_mutable/treeset.gala:1007
+//line collection_mutable/treeset.gala:1003
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:1008
+//line collection_mutable/treeset.gala:1004
 		if !first {
-//line collection_mutable/treeset.gala:1009
+//line collection_mutable/treeset.gala:1005
 			result = result + sep
 		}
-//line collection_mutable/treeset.gala:1011
+//line collection_mutable/treeset.gala:1007
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_mutable/treeset.gala:1012
+//line collection_mutable/treeset.gala:1008
 		first = false
+//line collection_mutable/treeset.gala:1009
 	})
-//line collection_mutable/treeset.gala:1014
+//line collection_mutable/treeset.gala:1010
 	return result
 }
 
-//line collection_mutable/treeset.gala:1018
+//line collection_mutable/treeset.gala:1014
 
 // Sorted returns a mutable Array of elements in natural sorted order (already sorted).
 func TreeSet_Sorted[T comparable](s *TreeSet[T]) *Array[T] {
 	if s == nil {
 		panic("TreeSet.Sorted: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:1020
+//line collection_mutable/treeset.gala:1016
 	return TreeSet_ToArray[T](s)
 }
 
-//line collection_mutable/treeset.gala:1021
+//line collection_mutable/treeset.gala:1017
 
 // SortWith returns a mutable Array of elements sorted using the given comparison function.
 func TreeSet_SortWith[T comparable](s *TreeSet[T], less func(T, T) bool) *Array[T] {
 	if s == nil {
 		panic("TreeSet.SortWith: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:1023
+//line collection_mutable/treeset.gala:1019
 	return TreeSet_ToArray[T](s).SortWith(less)
 }
 
-//line collection_mutable/treeset.gala:1024
+//line collection_mutable/treeset.gala:1020
 
 // SortBy returns a mutable Array of elements sorted by a key extracted from each element.
 func TreeSet_SortBy[K comparable, T comparable](s *TreeSet[T], f func(T) K) *Array[T] {
 	if s == nil {
 		panic("TreeSet.SortBy: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:1026
+//line collection_mutable/treeset.gala:1022
 	return Array_SortBy(TreeSet_ToArray[T](s), f)
 }

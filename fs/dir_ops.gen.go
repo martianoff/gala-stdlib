@@ -94,10 +94,15 @@ func CopyFile(src string, dst string, mode int) Try[Void] {
 					}), func(_ int64) Void {
 //line fs/dir_ops.gala:38
 						return Void{}
+//line fs/dir_ops.gala:38
 					})
+//line fs/dir_ops.gala:38
 				})
+//line fs/dir_ops.gala:38
 			})
+//line fs/dir_ops.gala:38
 		})
+//line fs/dir_ops.gala:38
 	})
 }
 
@@ -163,6 +168,7 @@ func Glob(pattern string) Try[Array[string]] {
 	}), func(matches []string) Array[string] {
 //line fs/dir_ops.gala:70
 		return ArrayFromSlice(matches)
+//line fs/dir_ops.gala:70
 	})
 }
 

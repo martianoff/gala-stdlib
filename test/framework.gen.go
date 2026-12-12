@@ -218,6 +218,7 @@ func runTest(t T, f func(T) T) T {
 	var result = std.Try[T]{}.Apply(func() T {
 //line test/framework.gala:104
 		return f(t)
+//line test/framework.gala:104
 	})
 //line test/framework.gala:105
 	{

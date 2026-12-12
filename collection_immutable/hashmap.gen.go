@@ -125,6 +125,7 @@ func (m HashMap[K, V]) Equal(other HashMap[K, V]) bool {
 			}
 //line collection_immutable/hashmap.gala:62
 		}
+//line collection_immutable/hashmap.gala:62
 	})
 }
 
@@ -738,6 +739,7 @@ func HashMap_Collect[U any, K comparable, V any](m HashMap[K, V], pf func(K, V) 
 //line collection_immutable/hashmap.gala:451
 			EvalOperand(builder).Add(opt.Get())
 		}
+//line collection_immutable/hashmap.gala:453
 	})
 //line collection_immutable/hashmap.gala:454
 	return arrayBuilder_Result[U](builder)
@@ -769,6 +771,7 @@ func HashMap_FoldLeftKV[U any, K comparable, V any](m HashMap[K, V], initial U, 
 	m.ForEachKV(func(k K, v V) {
 //line collection_immutable/hashmap.gala:473
 		acc = f(acc, k, v)
+//line collection_immutable/hashmap.gala:474
 	})
 //line collection_immutable/hashmap.gala:475
 	return acc
@@ -1014,6 +1017,7 @@ func (m HashMap[K, V]) ToGoMap() map[K]V {
 	m.ForEachKV(func(k K, v V) {
 //line collection_immutable/hashmap.gala:585
 		go_interop.MapPut[K, V](result, k, v)
+//line collection_immutable/hashmap.gala:586
 	})
 //line collection_immutable/hashmap.gala:587
 	return result
@@ -1054,6 +1058,7 @@ func (m HashMap[K, V]) String() string {
 		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
 //line collection_immutable/hashmap.gala:607
 		first = false
+//line collection_immutable/hashmap.gala:608
 	})
 //line collection_immutable/hashmap.gala:609
 	return result + ")"
@@ -1083,6 +1088,7 @@ func (m HashMap[K, V]) MkString(sep string) string {
 		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
 //line collection_immutable/hashmap.gala:624
 		first = false
+//line collection_immutable/hashmap.gala:625
 	})
 //line collection_immutable/hashmap.gala:626
 	return result
@@ -1104,6 +1110,7 @@ func HashMap_Sorted[K comparable, V any](m HashMap[K, V]) Array[Tuple[K, V]] {
 	return Array_SortBy(HashMap_ToArray[K, V](m), func(e Tuple[K, V]) K {
 //line collection_immutable/hashmap.gala:635
 		return e.V1.Get()
+//line collection_immutable/hashmap.gala:635
 	})
 }
 

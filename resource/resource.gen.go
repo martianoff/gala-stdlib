@@ -26,6 +26,7 @@ func Bracket[R any, A any](resource R, release func(R), body func(R) A) A {
 	var result = TryApply(func() A {
 //line resource/resource.gala:31
 		return body(resource)
+//line resource/resource.gala:31
 	})
 //line resource/resource.gala:32
 	release(resource)
@@ -44,6 +45,7 @@ func Using[R Closeable, A any](res R, body func(R) A) A {
 	return Bracket(res, func(r R) {
 //line resource/resource.gala:41
 		FromError(r.Close())
+//line resource/resource.gala:41
 	}, body)
 }
 

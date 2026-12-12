@@ -40,7 +40,9 @@ import (
 // (string/int/float/bool/null), literal (`|`) and folded (`>`) block scalars
 // with chomping and indentation indicators, folded and chomped as YAML 1.2
 // says, flow sequences and mappings on one line ([a, b], {a: 1}), comments,
-// nested structures. Indentation is spaces only. Out of scope: anchors,
+// nested structures. Indentation is spaces only. A mapping that repeats a
+// key decodes with the last value winning, for a struct field and a HashMap
+// entry alike. Out of scope: anchors,
 // aliases, flow collections that span lines or use a collection as a key,
 // custom tags, plain and quoted scalars that span lines, and document
 // markers (--- and ...), which are an error. Block scalars and non-empty
@@ -74,19 +76,19 @@ func (s Codec[T]) Unapply(v any) bool {
 	return false
 }
 
-//line yaml/yaml.gala:46
+//line yaml/yaml.gala:48
 
 // Apply creates a typed YamlEncoder[T].
 // The first parameter (meta StructMeta[T]) is auto-injected by the transpiler
 // when the user calls Codec[T](naming).
 func (c Codec[T]) Apply(meta StructMeta[T], naming Naming) YamlEncoder[T] {
-//line yaml/yaml.gala:51
+//line yaml/yaml.gala:53
 	var config = NewKeyConfig().WithNaming(naming)
-//line yaml/yaml.gala:52
+//line yaml/yaml.gala:54
 	return YamlEncoder[T]{Meta: NewImmutable[StructMeta[T]](meta), Config: NewImmutable(config), Keys: NewImmutable(BuildKeysSimple(meta.NumFields(), meta.FieldName, naming))}
 }
 
-//line yaml/yaml.gala:58
+//line yaml/yaml.gala:60
 
 // YamlEncoder[T] is a fully typed YAML codec instance.
 // Created by Codec[T](naming) and configured via builder methods.
@@ -112,31 +114,31 @@ func (_ YamlEncoder[T]) IsYamlEncoder() bool {
 	return true
 }
 
-//line yaml/yaml.gala:67
+//line yaml/yaml.gala:69
 
 // Naming sets the field naming strategy and returns a new encoder.
 func (c YamlEncoder[T]) Naming(n Naming) YamlEncoder[T] {
-//line yaml/yaml.gala:70
+//line yaml/yaml.gala:72
 	return rebuildEncoder[T](c.Meta.Get(), c.Config.Get().WithNaming(n))
 }
 
-//line yaml/yaml.gala:71
+//line yaml/yaml.gala:73
 
 // Omit excludes a field from serialization/deserialization.
 func (c YamlEncoder[T]) Omit(field string) YamlEncoder[T] {
-//line yaml/yaml.gala:74
+//line yaml/yaml.gala:76
 	return rebuildEncoder[T](c.Meta.Get(), c.Config.Get().WithOmit(field))
 }
 
-//line yaml/yaml.gala:75
+//line yaml/yaml.gala:77
 
 // Rename maps a GALA field name to a custom YAML key.
 func (c YamlEncoder[T]) Rename(field string, key string) YamlEncoder[T] {
-//line yaml/yaml.gala:78
+//line yaml/yaml.gala:80
 	return rebuildEncoder[T](c.Meta.Get(), c.Config.Get().WithRename(field, key))
 }
 
-//line yaml/yaml.gala:79
+//line yaml/yaml.gala:81
 
 // OmitEmpty leaves a field out of the encoded output whenever its value is
 // empty: "" for a string kind, 0 for a numeric kind, false for bool, None for
@@ -144,182 +146,188 @@ func (c YamlEncoder[T]) Rename(field string, key string) YamlEncoder[T] {
 // never empty. Decoding a document without the field gives it that empty
 // value, so an omitted field round-trips.
 func (c YamlEncoder[T]) OmitEmpty(field string) YamlEncoder[T] {
-//line yaml/yaml.gala:86
+//line yaml/yaml.gala:88
 	return rebuildEncoder[T](c.Meta.Get(), c.Config.Get().WithOmitEmpty(field))
 }
 
-//line yaml/yaml.gala:88
+//line yaml/yaml.gala:90
 func rebuildEncoder[T any](meta StructMeta[T], config KeyConfig) YamlEncoder[T] {
-//line yaml/yaml.gala:89
+//line yaml/yaml.gala:91
 	return YamlEncoder[T]{Meta: NewImmutable[StructMeta[T]](meta), Config: NewImmutable(config), Keys: NewImmutable(BuildKeys(meta.NumFields(), meta.FieldName, config.NamingStrategy.Get(), config))}
 }
 
-//line yaml/yaml.gala:95
+//line yaml/yaml.gala:97
 func nameFnFromKeys(keys Array[string]) func(int) string {
-//line yaml/yaml.gala:96
-	return func(i int) string {
-//line yaml/yaml.gala:96
-		return Array_GetOption[string](keys, i).GetOrElse("")
-	}
-}
-
 //line yaml/yaml.gala:98
-func omitFnFromKeys(keys Array[string]) func(int) bool {
-//line yaml/yaml.gala:99
-	return func(i int) bool {
-//line yaml/yaml.gala:99
-		return Array_GetOption[string](keys, i).GetOrElse("") == ""
+	return func(i int) string {
+//line yaml/yaml.gala:98
+		return Array_GetOption[string](keys, i).GetOrElse("")
+//line yaml/yaml.gala:98
 	}
 }
 
 //line yaml/yaml.gala:100
+func omitFnFromKeys(keys Array[string]) func(int) bool {
+//line yaml/yaml.gala:101
+	return func(i int) bool {
+//line yaml/yaml.gala:101
+		return Array_GetOption[string](keys, i).GetOrElse("") == ""
+//line yaml/yaml.gala:101
+	}
+}
+
+//line yaml/yaml.gala:102
 
 // namingFn is the codec's naming strategy as the key converter StructMeta
 // threads into nested structs.
 func namingFn(n Naming) func(string) string {
-//line yaml/yaml.gala:103
+//line yaml/yaml.gala:105
 	return func(name string) string {
-//line yaml/yaml.gala:103
+//line yaml/yaml.gala:105
 		return ApplyNaming(name, n)
+//line yaml/yaml.gala:105
 	}
 }
 
-//line yaml/yaml.gala:104
+//line yaml/yaml.gala:106
 
 // writer returns the function that writes one T as a YAML mapping, with the
 // codec's Naming/Rename/Omit/OmitEmpty applied. Array() and List() call it per
 // element. Omit is settled once per codec; OmitEmpty depends on the value, so
 // it is tested per value written.
 func (c YamlEncoder[T]) writer() func(FieldEncoder, T) {
-//line yaml/yaml.gala:110
-	var nameFn = nameFnFromKeys(c.Keys.Get().Keys.Get())
-//line yaml/yaml.gala:111
-	var omitFn = omitFnFromKeys(c.Keys.Get().Keys.Get())
 //line yaml/yaml.gala:112
-	var naming = namingFn(c.Config.Get().NamingStrategy.Get())
+	var nameFn = nameFnFromKeys(c.Keys.Get().Keys.Get())
 //line yaml/yaml.gala:113
+	var omitFn = omitFnFromKeys(c.Keys.Get().Keys.Get())
+//line yaml/yaml.gala:114
+	var naming = namingFn(c.Config.Get().NamingStrategy.Get())
+//line yaml/yaml.gala:115
 	var omitIfEmpty = c.Keys.Get().OmitIfEmpty.Get()
-//line yaml/yaml.gala:114
+//line yaml/yaml.gala:116
 	if !omitIfEmpty.Exists(func(b bool) bool {
-//line yaml/yaml.gala:114
+//line yaml/yaml.gala:116
 		return b
 	}) {
-//line yaml/yaml.gala:115
+//line yaml/yaml.gala:117
 		return func(w FieldEncoder, v T) {
-//line yaml/yaml.gala:115
+//line yaml/yaml.gala:117
 			c.Meta.Get().EncodeFields(w, v, nameFn, omitFn, naming)
 		}
 	}
-//line yaml/yaml.gala:117
+//line yaml/yaml.gala:119
 	return func(w FieldEncoder, v T) {
-//line yaml/yaml.gala:118
+//line yaml/yaml.gala:120
 		var omitValueFn = func(i int) bool {
-//line yaml/yaml.gala:118
+//line yaml/yaml.gala:120
 			return omitFn(i) || (omitIfEmpty.Get(i) && c.Meta.Get().FieldIsEmpty(v, i))
 		}
-//line yaml/yaml.gala:119
+//line yaml/yaml.gala:121
 		c.Meta.Get().EncodeFields(w, v, nameFn, omitValueFn, naming)
 	}
 }
 
-//line yaml/yaml.gala:122
+//line yaml/yaml.gala:124
 
 // reader returns the function that reads one T from a YAML mapping. The key
 // lookup is built once, so decoding a sequence of T pays for it once.
 func (c YamlEncoder[T]) reader() func(FieldDecoder) T {
-//line yaml/yaml.gala:126
+//line yaml/yaml.gala:128
 	var lookup = buildLookup(c.Keys.Get().ReverseKeys.Get(), c.Meta.Get().NumFields(), c.Meta.Get().FieldName)
-//line yaml/yaml.gala:127
+//line yaml/yaml.gala:129
 	var naming = namingFn(c.Config.Get().NamingStrategy.Get())
-//line yaml/yaml.gala:128
+//line yaml/yaml.gala:130
 	return func(r FieldDecoder) T {
-//line yaml/yaml.gala:128
+//line yaml/yaml.gala:130
 		return c.Meta.Get().DecodeFields(r, lookup, naming)
 	}
 }
 
-//line yaml/yaml.gala:130
+//line yaml/yaml.gala:132
 
 // encodeYaml runs write against a fresh encoder and returns the document.
 func encodeYaml(write func(FieldEncoder)) Try[string] {
-//line yaml/yaml.gala:132
-	return Try[string]{}.Apply(func() string {
-//line yaml/yaml.gala:133
-		var w = NewYamlEncoder()
 //line yaml/yaml.gala:134
-		write(w)
+	return Try[string]{}.Apply(func() string {
 //line yaml/yaml.gala:135
+		var w = NewYamlEncoder()
+//line yaml/yaml.gala:136
+		write(w)
+//line yaml/yaml.gala:137
 		return w.String()
+//line yaml/yaml.gala:138
 	})
 }
 
-//line yaml/yaml.gala:137
+//line yaml/yaml.gala:139
 
 // decodeYaml parses s and runs read over it. A parser or decoder panic
 // (malformed input, wrong shape, out-of-range number) becomes a Failure.
 func decodeYaml[V any](s string, read func(FieldDecoder) V) Try[V] {
-//line yaml/yaml.gala:140
+//line yaml/yaml.gala:142
 	return Try[V]{}.Apply(func() V {
-//line yaml/yaml.gala:140
+//line yaml/yaml.gala:142
 		return read(NewYamlDecoder(s))
+//line yaml/yaml.gala:142
 	})
 }
 
-//line yaml/yaml.gala:141
+//line yaml/yaml.gala:143
 
 // Encode serializes a value to a YAML string (block-style, zero-reflection).
 func YamlEncoder_Encode[T any](c YamlEncoder[T], v T) Try[string] {
-//line yaml/yaml.gala:144
+//line yaml/yaml.gala:146
 	var write = c.writer()
-//line yaml/yaml.gala:145
+//line yaml/yaml.gala:147
 	return encodeYaml(func(w FieldEncoder) {
-//line yaml/yaml.gala:145
+//line yaml/yaml.gala:147
 		write(w, v)
 	})
 }
 
-//line yaml/yaml.gala:147
+//line yaml/yaml.gala:149
 
 // Decode deserializes a YAML string into Try[T] (zero-reflection).
 // DecodeFields panics on malformed input; Try() catches the panic and
 // surfaces it as a Failure.
 func YamlEncoder_Decode[T any](c YamlEncoder[T], s string) Try[T] {
-//line yaml/yaml.gala:151
-	return decodeYaml(s, func(r FieldDecoder) T {
 //line yaml/yaml.gala:153
+	return decodeYaml(s, func(r FieldDecoder) T {
+//line yaml/yaml.gala:155
 		var read = c.reader()
-//line yaml/yaml.gala:154
+//line yaml/yaml.gala:156
 		return read(r)
+//line yaml/yaml.gala:157
 	})
 }
 
-//line yaml/yaml.gala:156
+//line yaml/yaml.gala:158
 
 // Unapply attempts to decode a YAML string using the codec's naming config.
 // Returns Option[T] for pattern matching support.
 func (c YamlEncoder[T]) Unapply(s string) Option[T] {
-//line yaml/yaml.gala:159
+//line yaml/yaml.gala:161
 	return Try_ToOption[T](YamlEncoder_Decode[T](c, s))
 }
 
-//line yaml/yaml.gala:160
+//line yaml/yaml.gala:162
 
 // Array returns a codec for a YAML document whose root is a sequence of T
 // mappings, with this codec's Naming/Rename/Omit/OmitEmpty applied to every element.
 func YamlEncoder_Array[T any](c YamlEncoder[T]) YamlArrayEncoder[T] {
-//line yaml/yaml.gala:163
+//line yaml/yaml.gala:165
 	return YamlArrayEncoder[T]{Elem: NewImmutable(c)}
 }
 
-//line yaml/yaml.gala:164
+//line yaml/yaml.gala:166
 
 // List is Array for a List[T].
 func YamlEncoder_List[T any](c YamlEncoder[T]) YamlListEncoder[T] {
-//line yaml/yaml.gala:166
+//line yaml/yaml.gala:168
 	return YamlListEncoder[T]{Elem: NewImmutable(c)}
 }
 
-//line yaml/yaml.gala:167
+//line yaml/yaml.gala:169
 
 // YamlArrayEncoder[T] encodes and decodes a root YAML sequence of T mappings.
 // Created by Codec[T](naming).Array(); configure the element codec first.
@@ -342,76 +350,77 @@ func (_ YamlArrayEncoder[T]) IsYamlArrayEncoder() bool {
 	return true
 }
 
-//line yaml/yaml.gala:173
+//line yaml/yaml.gala:175
 
 // encodeElems writes the elements as a YAML sequence.
 func YamlEncoder_encodeElems[T any](c YamlEncoder[T], vs Traversable[T]) Try[string] {
-//line yaml/yaml.gala:176
-	var write = c.writer()
-//line yaml/yaml.gala:177
-	return encodeYaml(func(w FieldEncoder) {
 //line yaml/yaml.gala:178
+	var write = c.writer()
+//line yaml/yaml.gala:179
+	return encodeYaml(func(w FieldEncoder) {
+//line yaml/yaml.gala:180
 		w.WriteStartArray()
-//line yaml/yaml.gala:179
+//line yaml/yaml.gala:181
 		vs.ForEach(func(v T) {
-//line yaml/yaml.gala:179
+//line yaml/yaml.gala:181
 			write(w, v)
 		})
-//line yaml/yaml.gala:180
+//line yaml/yaml.gala:182
 		w.WriteEndArray()
 	})
 }
 
-//line yaml/yaml.gala:183
+//line yaml/yaml.gala:185
 
 // readElems reads a YAML sequence of mappings, in order. Like the generated
 // decoder of an Array or List field, it collects into a Go slice and builds
 // the collection once, instead of a persistent Append per element.
 func readElems[T any](r FieldDecoder, read func(FieldDecoder) T) []T {
-//line yaml/yaml.gala:188
+//line yaml/yaml.gala:190
 	r.StartArray()
-//line yaml/yaml.gala:191
-	var buf = go_interop.SliceEmpty[T]()
-//line yaml/yaml.gala:192
-	for r.HasMoreElements() {
 //line yaml/yaml.gala:193
+	var buf = go_interop.SliceEmpty[T]()
+//line yaml/yaml.gala:194
+	for r.HasMoreElements() {
+//line yaml/yaml.gala:195
 		buf = go_interop.SliceAppend(buf, read(r))
 	}
-//line yaml/yaml.gala:195
+//line yaml/yaml.gala:197
 	r.EndArray()
-//line yaml/yaml.gala:196
+//line yaml/yaml.gala:198
 	return buf
 }
 
-//line yaml/yaml.gala:198
+//line yaml/yaml.gala:200
 
 // Encode serializes the elements as a block-style sequence (`[]` when empty).
 func YamlArrayEncoder_Encode[T any](c YamlArrayEncoder[T], vs Array[T]) Try[string] {
-//line yaml/yaml.gala:200
+//line yaml/yaml.gala:202
 	return YamlEncoder_encodeElems[T](c.Elem.Get(), vs)
 }
 
-//line yaml/yaml.gala:201
+//line yaml/yaml.gala:203
 
 // Decode reads a sequence of mappings. Anything else at the root — a
 // mapping, a scalar — is a Failure.
 func YamlArrayEncoder_Decode[T any](c YamlArrayEncoder[T], s string) Try[Array[T]] {
-//line yaml/yaml.gala:205
+//line yaml/yaml.gala:207
 	return decodeYaml(s, func(r FieldDecoder) Array[T] {
-//line yaml/yaml.gala:205
+//line yaml/yaml.gala:207
 		return ArrayFromSlice(readElems(r, c.Elem.Get().reader()))
+//line yaml/yaml.gala:207
 	})
 }
 
-//line yaml/yaml.gala:206
+//line yaml/yaml.gala:208
 
 // Unapply decodes for pattern matching.
 func (c YamlArrayEncoder[T]) Unapply(s string) Option[Array[T]] {
-//line yaml/yaml.gala:208
+//line yaml/yaml.gala:210
 	return Try_ToOption[Array[T]](YamlArrayEncoder_Decode[T](c, s))
 }
 
-//line yaml/yaml.gala:209
+//line yaml/yaml.gala:211
 
 // YamlListEncoder[T] is YamlArrayEncoder[T] over List[T].
 // Created by Codec[T](naming).List().
@@ -434,34 +443,35 @@ func (_ YamlListEncoder[T]) IsYamlListEncoder() bool {
 	return true
 }
 
-//line yaml/yaml.gala:215
+//line yaml/yaml.gala:217
 
 // Encode serializes the elements as a block-style sequence.
 func YamlListEncoder_Encode[T any](c YamlListEncoder[T], vs List[T]) Try[string] {
-//line yaml/yaml.gala:217
+//line yaml/yaml.gala:219
 	return YamlEncoder_encodeElems[T](c.Elem.Get(), vs)
 }
 
-//line yaml/yaml.gala:218
+//line yaml/yaml.gala:220
 
 // Decode reads a sequence of mappings into a List.
 func YamlListEncoder_Decode[T any](c YamlListEncoder[T], s string) Try[List[T]] {
-//line yaml/yaml.gala:221
+//line yaml/yaml.gala:223
 	return decodeYaml(s, func(r FieldDecoder) List[T] {
-//line yaml/yaml.gala:221
+//line yaml/yaml.gala:223
 		return ListFromSlice(readElems(r, c.Elem.Get().reader()))
+//line yaml/yaml.gala:223
 	})
 }
 
-//line yaml/yaml.gala:222
+//line yaml/yaml.gala:224
 
 // Unapply decodes for pattern matching.
 func (c YamlListEncoder[T]) Unapply(s string) Option[List[T]] {
-//line yaml/yaml.gala:224
+//line yaml/yaml.gala:226
 	return Try_ToOption[List[T]](YamlListEncoder_Decode[T](c, s))
 }
 
-//line yaml/yaml.gala:225
+//line yaml/yaml.gala:227
 
 // Value[T] is a codec for a YAML document of any shape a codec field can
 // have — a scalar (`42`, `abc`, `true`), an Option (None is `null`), an Array
@@ -496,16 +506,16 @@ func (s Value[T]) Unapply(v any) bool {
 	return false
 }
 
-//line yaml/yaml.gala:233
+//line yaml/yaml.gala:235
 
 // Apply creates a YamlValueEncoder[T]. The meta parameter is auto-injected by
 // the transpiler when the user calls Value[T]().
 func (c Value[T]) Apply(meta ValueMeta[T]) YamlValueEncoder[T] {
-//line yaml/yaml.gala:237
+//line yaml/yaml.gala:239
 	return YamlValueEncoder[T]{Meta: NewImmutable[ValueMeta[T]](meta), NamingStrategy: NewImmutable(AsIs{}.Apply())}
 }
 
-//line yaml/yaml.gala:238
+//line yaml/yaml.gala:240
 
 // YamlValueEncoder[T] is a fully typed YAML codec for a value of any codec
 // shape. Created by Value[T](); immutable.
@@ -529,66 +539,68 @@ func (_ YamlValueEncoder[T]) IsYamlValueEncoder() bool {
 	return true
 }
 
-//line yaml/yaml.gala:245
+//line yaml/yaml.gala:247
 
 // Naming sets the key naming for structs reached inside the value.
 func (c YamlValueEncoder[T]) Naming(n Naming) YamlValueEncoder[T] {
-//line yaml/yaml.gala:247
+//line yaml/yaml.gala:249
 	return YamlValueEncoder[T]{Meta: Copy(c.Meta), NamingStrategy: NewImmutable(n)}
 }
 
-//line yaml/yaml.gala:248
+//line yaml/yaml.gala:250
 
 // Encode serializes the value to YAML.
 func YamlValueEncoder_Encode[T any](c YamlValueEncoder[T], v T) Try[string] {
-//line yaml/yaml.gala:251
+//line yaml/yaml.gala:253
 	return encodeYaml(func(w FieldEncoder) {
-//line yaml/yaml.gala:251
+//line yaml/yaml.gala:253
 		c.Meta.Get().EncodeValue(w, v, namingFn(c.NamingStrategy.Get()))
+//line yaml/yaml.gala:253
 	})
 }
 
-//line yaml/yaml.gala:252
+//line yaml/yaml.gala:254
 
 // Decode reads a YAML document of T's shape. A document of another shape, or
 // a number outside T's range, is a Failure.
 func YamlValueEncoder_Decode[T any](c YamlValueEncoder[T], s string) Try[T] {
-//line yaml/yaml.gala:256
+//line yaml/yaml.gala:258
 	return decodeYaml(s, func(r FieldDecoder) T {
-//line yaml/yaml.gala:256
+//line yaml/yaml.gala:258
 		return c.Meta.Get().DecodeValue(r, namingFn(c.NamingStrategy.Get()))
+//line yaml/yaml.gala:258
 	})
 }
 
-//line yaml/yaml.gala:257
+//line yaml/yaml.gala:259
 
 // Unapply decodes for pattern matching.
 func (c YamlValueEncoder[T]) Unapply(s string) Option[T] {
-//line yaml/yaml.gala:259
+//line yaml/yaml.gala:261
 	return Try_ToOption[T](YamlValueEncoder_Decode[T](c, s))
 }
 
-//line yaml/yaml.gala:260
+//line yaml/yaml.gala:262
 
 // buildLookup turns the precomputed reverseKeys map (serialized key → GALA
 // field name) into the index-lookup function DecodeFields expects.
 func buildLookup(reverseKeys HashMap[string, string], numFields int, fieldName func(int) string) func(string) int {
-//line yaml/yaml.gala:268
-	var nameToIdx = EmptyHashMap[string, int]()
-//line yaml/yaml.gala:269
-	var i = 0
 //line yaml/yaml.gala:270
-	for i < numFields {
+	var nameToIdx = EmptyHashMap[string, int]()
 //line yaml/yaml.gala:271
-		nameToIdx = EvalOperand(nameToIdx).Put(fieldName(i), i)
+	var i = 0
 //line yaml/yaml.gala:272
+	for i < numFields {
+//line yaml/yaml.gala:273
+		nameToIdx = EvalOperand(nameToIdx).Put(fieldName(i), i)
+//line yaml/yaml.gala:274
 		i = i + 1
 	}
-//line yaml/yaml.gala:274
+//line yaml/yaml.gala:276
 	return func(key string) int {
-//line yaml/yaml.gala:275
+//line yaml/yaml.gala:277
 		return Option_FlatMap(reverseKeys.Get(key), func(gName string) Option[int] {
-//line yaml/yaml.gala:275
+//line yaml/yaml.gala:277
 			return nameToIdx.Get(gName)
 		}).GetOrElse(-1)
 	}

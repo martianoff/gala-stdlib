@@ -2,6 +2,7 @@
 
 package yaml
 
+import "fmt"
 import "go.gala.fyi/stdlib/std"
 import . "go.gala.fyi/stdlib/collection_immutable"
 
@@ -93,49 +94,61 @@ func (s KeysConfig) Unapply(v any) (std.Immutable[Array[string]], std.Immutable[
 //line yaml/helpers.gala:43
 
 // BuildKeys computes serialization keys from metadata, naming, and config.
+// It panics when two fields that are not omitted get the same key, naming
+// both fields and the key: they would be written twice, and decoding would
+// give both values to one field and leave the other empty. Codec(...) and
+// each builder step build the keys, so the step that makes two keys clash
+// panics; Rename or Omit one of the fields before it, for instance
+// Codec[T](AsIs()).Rename("UserId", "user_id_2").Naming(SnakeCase()).
 func BuildKeys(numFields int, fieldName func(int) string, naming Naming, config KeyConfig) KeysConfig {
-//line yaml/helpers.gala:46
-	var keys = EmptyArray[string]()
-//line yaml/helpers.gala:47
-	var reverseKeys = EmptyHashMap[string, string]()
-//line yaml/helpers.gala:48
-	var omitIfEmpty = EmptyArray[bool]()
-//line yaml/helpers.gala:49
-	var i = 0
-//line yaml/helpers.gala:50
-	for i < numFields {
-//line yaml/helpers.gala:51
-		var name = fieldName(i)
 //line yaml/helpers.gala:52
-		if config.Omits.Get().Contains(name) {
+	var keys = EmptyArray[string]()
 //line yaml/helpers.gala:53
-			keys = keys.Append("")
+	var reverseKeys = EmptyHashMap[string, string]()
 //line yaml/helpers.gala:54
+	var omitIfEmpty = EmptyArray[bool]()
+//line yaml/helpers.gala:55
+	var i = 0
+//line yaml/helpers.gala:56
+	for i < numFields {
+//line yaml/helpers.gala:57
+		var name = fieldName(i)
+//line yaml/helpers.gala:58
+		if config.Omits.Get().Contains(name) {
+//line yaml/helpers.gala:59
+			keys = keys.Append("")
+//line yaml/helpers.gala:60
 			omitIfEmpty = omitIfEmpty.Append(false)
 		} else {
-//line yaml/helpers.gala:56
+//line yaml/helpers.gala:62
 			var renamed = config.Renames.Get().Get(name)
-//line yaml/helpers.gala:57
+//line yaml/helpers.gala:63
 			var key = renamed.GetOrElse(ApplyNaming(name, naming))
-//line yaml/helpers.gala:58
+//line yaml/helpers.gala:64
+			reverseKeys.Get(key).ForEach(func(other string) {
+//line yaml/helpers.gala:65
+				panic(fmt.Sprintf("yaml: fields %s and %s both map to the key \"%s\"; Rename or Omit one of them first", other, name, key))
+//line yaml/helpers.gala:65
+			})
+//line yaml/helpers.gala:66
 			keys = keys.Append(key)
-//line yaml/helpers.gala:59
+//line yaml/helpers.gala:67
 			reverseKeys = reverseKeys.Put(key, name)
-//line yaml/helpers.gala:60
+//line yaml/helpers.gala:68
 			omitIfEmpty = std.EvalOperand(omitIfEmpty).Append(config.OmitEmpties.Get().Contains(name))
 		}
-//line yaml/helpers.gala:62
+//line yaml/helpers.gala:70
 		i = i + 1
 	}
-//line yaml/helpers.gala:64
+//line yaml/helpers.gala:72
 	return KeysConfig{Keys: std.NewImmutable(keys), ReverseKeys: std.NewImmutable(reverseKeys), OmitIfEmpty: std.NewImmutable(omitIfEmpty)}
 }
 
-//line yaml/helpers.gala:66
+//line yaml/helpers.gala:74
 
 // BuildKeysSimple computes keys with a naming strategy and no overrides.
 func BuildKeysSimple(numFields int, fieldName func(int) string, naming Naming) KeysConfig {
-//line yaml/helpers.gala:69
+//line yaml/helpers.gala:77
 	return BuildKeys(numFields, fieldName, naming, NewKeyConfig())
 }
 

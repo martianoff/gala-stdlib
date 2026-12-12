@@ -46,6 +46,7 @@ func ReadLines(path string) Try[Array[string]] {
 	}), func(data []byte) Array[string] {
 //line fs/streaming.gala:35
 		return splitLines(data)
+//line fs/streaming.gala:35
 	})
 }
 
@@ -114,7 +115,9 @@ func ForEachLine(path string, fn func(string) bool) Try[bool] {
 //line fs/streaming.gala:66
 				return true
 			})
+//line fs/streaming.gala:67
 		})
+//line fs/streaming.gala:67
 	})
 }
 
@@ -164,6 +167,7 @@ func AppendString(path string, contents string, mode int) Try[Void] {
 //line fs/streaming.gala:91
 			return closeResult
 		})
+//line fs/streaming.gala:92
 	})
 }
 
@@ -197,5 +201,6 @@ func Append(path string, data Array[byte], mode int) Try[Void] {
 //line fs/streaming.gala:103
 			return closeResult
 		})
+//line fs/streaming.gala:104
 	})
 }

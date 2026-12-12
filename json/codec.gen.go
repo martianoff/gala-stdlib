@@ -1084,6 +1084,7 @@ func (d *JsonDecoderImpl) completeSurrogate(r rune) rune {
 	}).Filter(func(p rune) bool {
 //line json/codec.gala:543
 		return p != unicode.ReplacementChar
+//line json/codec.gala:543
 	})
 //line json/codec.gala:544
 	{

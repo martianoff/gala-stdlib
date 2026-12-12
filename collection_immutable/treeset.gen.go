@@ -531,7 +531,7 @@ func compareFloat64sAny(a float64, vb any) int {
 //line collection_immutable/treeset.gala:156
 	}()
 //line collection_immutable/treeset.gala:157
-	return compareFloat64s(a, b)
+	return CompareFloat(a, b)
 }
 
 //line collection_immutable/treeset.gala:160
@@ -565,7 +565,7 @@ func compareFloat32sAny(a float32, vb any) int {
 //line collection_immutable/treeset.gala:161
 	}()
 //line collection_immutable/treeset.gala:162
-	return compareFloat32s(a, b)
+	return CompareFloat(float64(a), float64(b))
 }
 
 //line collection_immutable/treeset.gala:165
@@ -837,7 +837,7 @@ func compareInt8s(a int8, b int8) int {
 }
 
 //line collection_immutable/treeset.gala:227
-func compareFloat64s(a float64, b float64) int {
+func compareUints(a uint, b uint) int {
 //line collection_immutable/treeset.gala:228
 	if a < b {
 //line collection_immutable/treeset.gala:228
@@ -853,7 +853,7 @@ func compareFloat64s(a float64, b float64) int {
 }
 
 //line collection_immutable/treeset.gala:233
-func compareFloat32s(a float32, b float32) int {
+func compareUint64s(a uint64, b uint64) int {
 //line collection_immutable/treeset.gala:234
 	if a < b {
 //line collection_immutable/treeset.gala:234
@@ -869,7 +869,7 @@ func compareFloat32s(a float32, b float32) int {
 }
 
 //line collection_immutable/treeset.gala:239
-func compareUints(a uint, b uint) int {
+func compareUint32s(a uint32, b uint32) int {
 //line collection_immutable/treeset.gala:240
 	if a < b {
 //line collection_immutable/treeset.gala:240
@@ -885,7 +885,7 @@ func compareUints(a uint, b uint) int {
 }
 
 //line collection_immutable/treeset.gala:245
-func compareUint64s(a uint64, b uint64) int {
+func compareUint16s(a uint16, b uint16) int {
 //line collection_immutable/treeset.gala:246
 	if a < b {
 //line collection_immutable/treeset.gala:246
@@ -901,7 +901,7 @@ func compareUint64s(a uint64, b uint64) int {
 }
 
 //line collection_immutable/treeset.gala:251
-func compareUint32s(a uint32, b uint32) int {
+func compareUint8s(a uint8, b uint8) int {
 //line collection_immutable/treeset.gala:252
 	if a < b {
 //line collection_immutable/treeset.gala:252
@@ -916,217 +916,185 @@ func compareUint32s(a uint32, b uint32) int {
 	return 0
 }
 
-//line collection_immutable/treeset.gala:257
-func compareUint16s(a uint16, b uint16) int {
-//line collection_immutable/treeset.gala:258
-	if a < b {
-//line collection_immutable/treeset.gala:258
-		return -1
-	}
-//line collection_immutable/treeset.gala:259
-	if a > b {
-//line collection_immutable/treeset.gala:259
-		return 1
-	}
-//line collection_immutable/treeset.gala:260
-	return 0
-}
-
-//line collection_immutable/treeset.gala:263
-func compareUint8s(a uint8, b uint8) int {
-//line collection_immutable/treeset.gala:264
-	if a < b {
-//line collection_immutable/treeset.gala:264
-		return -1
-	}
-//line collection_immutable/treeset.gala:265
-	if a > b {
-//line collection_immutable/treeset.gala:265
-		return 1
-	}
-//line collection_immutable/treeset.gala:266
-	return 0
-}
-
-//line collection_immutable/treeset.gala:268
+//line collection_immutable/treeset.gala:256
 
 // panicNotOrdered panics with a helpful error message for types that don't implement Ordered.
 func panicNotOrdered(v any) int {
-//line collection_immutable/treeset.gala:271
+//line collection_immutable/treeset.gala:259
 	panic(fmt.Sprintf("TreeSet: type %T must implement std.Ordered interface", v))
 }
 
-//line collection_immutable/treeset.gala:273
+//line collection_immutable/treeset.gala:261
 
 // isRedNode checks if a node is red (empty nodes are black).
 func isRedNode[T comparable](tree OptionPtr[treeNode[T]]) bool {
-//line collection_immutable/treeset.gala:276
+//line collection_immutable/treeset.gala:264
 	return tree.IsDefined() && tree.Get().color.Get() == treeRed.Get()
 }
 
-//line collection_immutable/treeset.gala:277
+//line collection_immutable/treeset.gala:265
 
 // Contains checks if the set contains the given element. O(log n).
 func (s TreeSet[T]) Contains(elem T) bool {
-//line collection_immutable/treeset.gala:280
+//line collection_immutable/treeset.gala:268
 	return containsTree[T](s.root, elem)
 }
 
-//line collection_immutable/treeset.gala:282
+//line collection_immutable/treeset.gala:270
 
 // containsTree searches for an element in the tree.
 func containsTree[T comparable](tree OptionPtr[treeNode[T]], elem T) bool {
-//line collection_immutable/treeset.gala:285
+//line collection_immutable/treeset.gala:273
 	if tree.IsEmpty() {
-//line collection_immutable/treeset.gala:286
+//line collection_immutable/treeset.gala:274
 		return false
 	}
-//line collection_immutable/treeset.gala:288
+//line collection_immutable/treeset.gala:276
 	var node = tree.Get()
-//line collection_immutable/treeset.gala:289
+//line collection_immutable/treeset.gala:277
 	var cmp = compare[T](elem, node.value.Get())
-//line collection_immutable/treeset.gala:290
+//line collection_immutable/treeset.gala:278
 	if cmp < 0 {
-//line collection_immutable/treeset.gala:291
+//line collection_immutable/treeset.gala:279
 		return containsTree[T](node.left, elem)
 	}
-//line collection_immutable/treeset.gala:293
+//line collection_immutable/treeset.gala:281
 	if cmp > 0 {
-//line collection_immutable/treeset.gala:294
+//line collection_immutable/treeset.gala:282
 		return containsTree[T](node.right, elem)
 	}
-//line collection_immutable/treeset.gala:296
+//line collection_immutable/treeset.gala:284
 	return true
 }
 
-//line collection_immutable/treeset.gala:298
+//line collection_immutable/treeset.gala:286
 
 // Add adds an element to the set. Returns a new set with the element. O(log n).
 func (s TreeSet[T]) Add(elem T) TreeSet[T] {
-//line collection_immutable/treeset.gala:301
+//line collection_immutable/treeset.gala:289
 	if s.Contains(elem) {
-//line collection_immutable/treeset.gala:302
+//line collection_immutable/treeset.gala:290
 		return s
 	}
-//line collection_immutable/treeset.gala:304
+//line collection_immutable/treeset.gala:292
 	var newRoot = insertTree[T](s.root, elem)
-//line collection_immutable/treeset.gala:306
+//line collection_immutable/treeset.gala:294
 	var blackRoot = &treeNode[T]{value: NewImmutable(newRoot.value.Get()), left: newRoot.left, right: newRoot.right, color: NewImmutable(treeBlack.Get())}
-//line collection_immutable/treeset.gala:307
+//line collection_immutable/treeset.gala:295
 	return TreeSet[T]{root: SomePtr(blackRoot), size: NewImmutable(s.size.Get() + 1)}
 }
 
-//line collection_immutable/treeset.gala:309
+//line collection_immutable/treeset.gala:297
 
 // insertTree inserts an element into the tree and rebalances.
 func insertTree[T comparable](tree OptionPtr[treeNode[T]], elem T) *treeNode[T] {
-//line collection_immutable/treeset.gala:312
+//line collection_immutable/treeset.gala:300
 	if tree.IsEmpty() {
-//line collection_immutable/treeset.gala:313
+//line collection_immutable/treeset.gala:301
 		return &treeNode[T]{value: NewImmutable(elem), color: NewImmutable(treeRed.Get())}
 	}
-//line collection_immutable/treeset.gala:315
+//line collection_immutable/treeset.gala:303
 	var node = tree.Get()
-//line collection_immutable/treeset.gala:317
+//line collection_immutable/treeset.gala:305
 	var cmp = compare[T](elem, node.value.Get())
-//line collection_immutable/treeset.gala:318
+//line collection_immutable/treeset.gala:306
 	if cmp < 0 {
-//line collection_immutable/treeset.gala:319
+//line collection_immutable/treeset.gala:307
 		var newLeft = insertTree[T](node.left, elem)
-//line collection_immutable/treeset.gala:320
+//line collection_immutable/treeset.gala:308
 		return balanceTree[T](&treeNode[T]{value: NewImmutable(node.value.Get()), left: SomePtr(newLeft), right: node.right, color: NewImmutable(node.color.Get())})
 	}
-//line collection_immutable/treeset.gala:322
+//line collection_immutable/treeset.gala:310
 	if cmp > 0 {
-//line collection_immutable/treeset.gala:323
+//line collection_immutable/treeset.gala:311
 		var newRight = insertTree[T](node.right, elem)
-//line collection_immutable/treeset.gala:324
+//line collection_immutable/treeset.gala:312
 		return balanceTree[T](&treeNode[T]{value: NewImmutable(node.value.Get()), left: node.left, right: SomePtr(newRight), color: NewImmutable(node.color.Get())})
 	}
-//line collection_immutable/treeset.gala:326
+//line collection_immutable/treeset.gala:314
 	return node
 }
 
-//line collection_immutable/treeset.gala:328
+//line collection_immutable/treeset.gala:316
 
 // balanceTree rebalances the tree after insertion (Okasaki's balance function).
 // A red child is never empty, so each case reads the red nodes it tested.
 func balanceTree[T comparable](node *treeNode[T]) *treeNode[T] {
-//line collection_immutable/treeset.gala:333
+//line collection_immutable/treeset.gala:321
 	if isRedNode[T](node.left) && isRedNode[T](node.left.Get().left) {
-//line collection_immutable/treeset.gala:334
+//line collection_immutable/treeset.gala:322
 		var l = node.left.Get()
-//line collection_immutable/treeset.gala:335
+//line collection_immutable/treeset.gala:323
 		var ll = l.left.Get()
-//line collection_immutable/treeset.gala:336
+//line collection_immutable/treeset.gala:324
 		var newLeft = &treeNode[T]{value: NewImmutable(ll.value.Get()), left: ll.left, right: ll.right, color: NewImmutable(treeBlack.Get())}
-//line collection_immutable/treeset.gala:337
+//line collection_immutable/treeset.gala:325
 		var newRight = &treeNode[T]{value: NewImmutable(node.value.Get()), left: l.right, right: node.right, color: NewImmutable(treeBlack.Get())}
-//line collection_immutable/treeset.gala:338
+//line collection_immutable/treeset.gala:326
 		return &treeNode[T]{value: NewImmutable(l.value.Get()), left: SomePtr(newLeft), right: SomePtr(newRight), color: NewImmutable(treeRed.Get())}
 	}
-//line collection_immutable/treeset.gala:341
+//line collection_immutable/treeset.gala:329
 	if isRedNode[T](node.left) && isRedNode[T](node.left.Get().right) {
-//line collection_immutable/treeset.gala:342
+//line collection_immutable/treeset.gala:330
 		var l = node.left.Get()
-//line collection_immutable/treeset.gala:343
+//line collection_immutable/treeset.gala:331
 		var lr = l.right.Get()
-//line collection_immutable/treeset.gala:344
+//line collection_immutable/treeset.gala:332
 		var newLeft = &treeNode[T]{value: NewImmutable(l.value.Get()), left: l.left, right: lr.left, color: NewImmutable(treeBlack.Get())}
-//line collection_immutable/treeset.gala:345
+//line collection_immutable/treeset.gala:333
 		var newRight = &treeNode[T]{value: NewImmutable(node.value.Get()), left: lr.right, right: node.right, color: NewImmutable(treeBlack.Get())}
-//line collection_immutable/treeset.gala:346
+//line collection_immutable/treeset.gala:334
 		return &treeNode[T]{value: NewImmutable(lr.value.Get()), left: SomePtr(newLeft), right: SomePtr(newRight), color: NewImmutable(treeRed.Get())}
 	}
-//line collection_immutable/treeset.gala:349
+//line collection_immutable/treeset.gala:337
 	if isRedNode[T](node.right) && isRedNode[T](node.right.Get().left) {
-//line collection_immutable/treeset.gala:350
+//line collection_immutable/treeset.gala:338
 		var r = node.right.Get()
-//line collection_immutable/treeset.gala:351
+//line collection_immutable/treeset.gala:339
 		var rl = r.left.Get()
-//line collection_immutable/treeset.gala:352
+//line collection_immutable/treeset.gala:340
 		var newLeft = &treeNode[T]{value: NewImmutable(node.value.Get()), left: node.left, right: rl.left, color: NewImmutable(treeBlack.Get())}
-//line collection_immutable/treeset.gala:353
+//line collection_immutable/treeset.gala:341
 		var newRight = &treeNode[T]{value: NewImmutable(r.value.Get()), left: rl.right, right: r.right, color: NewImmutable(treeBlack.Get())}
-//line collection_immutable/treeset.gala:354
+//line collection_immutable/treeset.gala:342
 		return &treeNode[T]{value: NewImmutable(rl.value.Get()), left: SomePtr(newLeft), right: SomePtr(newRight), color: NewImmutable(treeRed.Get())}
 	}
-//line collection_immutable/treeset.gala:357
+//line collection_immutable/treeset.gala:345
 	if isRedNode[T](node.right) && isRedNode[T](node.right.Get().right) {
-//line collection_immutable/treeset.gala:358
+//line collection_immutable/treeset.gala:346
 		var r = node.right.Get()
-//line collection_immutable/treeset.gala:359
+//line collection_immutable/treeset.gala:347
 		var rr = r.right.Get()
-//line collection_immutable/treeset.gala:360
+//line collection_immutable/treeset.gala:348
 		var newLeft = &treeNode[T]{value: NewImmutable(node.value.Get()), left: node.left, right: r.left, color: NewImmutable(treeBlack.Get())}
-//line collection_immutable/treeset.gala:361
+//line collection_immutable/treeset.gala:349
 		var newRight = &treeNode[T]{value: NewImmutable(rr.value.Get()), left: rr.left, right: rr.right, color: NewImmutable(treeBlack.Get())}
-//line collection_immutable/treeset.gala:362
+//line collection_immutable/treeset.gala:350
 		return &treeNode[T]{value: NewImmutable(r.value.Get()), left: SomePtr(newLeft), right: SomePtr(newRight), color: NewImmutable(treeRed.Get())}
 	}
-//line collection_immutable/treeset.gala:364
+//line collection_immutable/treeset.gala:352
 	return node
 }
 
-//line collection_immutable/treeset.gala:366
+//line collection_immutable/treeset.gala:354
 
 // Remove removes an element from the set. Returns a new set without the element. O(log n).
 func (s TreeSet[T]) Remove(elem T) TreeSet[T] {
-//line collection_immutable/treeset.gala:369
+//line collection_immutable/treeset.gala:357
 	if !s.Contains(elem) {
-//line collection_immutable/treeset.gala:370
+//line collection_immutable/treeset.gala:358
 		return s
 	}
-//line collection_immutable/treeset.gala:373
+//line collection_immutable/treeset.gala:361
 	var (
 		__tuple_80 = removeTree(s.root, elem)
 		root       = __tuple_80.V1.Get()
 	)
-//line collection_immutable/treeset.gala:374
+//line collection_immutable/treeset.gala:362
 	return TreeSet[T]{root: root, size: NewImmutable(s.size.Get() - 1)}
 }
 
-//line collection_immutable/treeset.gala:376
+//line collection_immutable/treeset.gala:364
 
 // removeTree removes elem from a subtree. Removal copies only the search path
 // and keeps the red-black invariants, except that the subtree may come back one
@@ -1135,224 +1103,224 @@ func (s TreeSet[T]) Remove(elem T) TreeSet[T] {
 // with the same elements, but its search path is still copied, so Remove checks
 // Contains first to hand back the set itself.
 func removeTree[T comparable](tree OptionPtr[treeNode[T]], elem T) Tuple[OptionPtr[treeNode[T]], bool] {
-//line collection_immutable/treeset.gala:384
+//line collection_immutable/treeset.gala:372
 	if tree.IsEmpty() {
-//line collection_immutable/treeset.gala:385
+//line collection_immutable/treeset.gala:373
 		return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(tree), V2: NewImmutable(false)}
 	}
-//line collection_immutable/treeset.gala:387
+//line collection_immutable/treeset.gala:375
 	var node = tree.Get()
-//line collection_immutable/treeset.gala:388
+//line collection_immutable/treeset.gala:376
 	var cmp = compare(elem, node.value.Get())
-//line collection_immutable/treeset.gala:389
+//line collection_immutable/treeset.gala:377
 	if cmp < 0 {
-//line collection_immutable/treeset.gala:390
+//line collection_immutable/treeset.gala:378
 		var (
 			__tuple_81 = removeTree(node.left, elem)
 			left       = __tuple_81.V1.Get()
 			shorter    = __tuple_81.V2.Get()
 		)
-//line collection_immutable/treeset.gala:391
+//line collection_immutable/treeset.gala:379
 		return fixLeftTree(node.value.Get(), node.color.Get(), left, node.right, shorter)
 	}
-//line collection_immutable/treeset.gala:393
+//line collection_immutable/treeset.gala:381
 	if cmp > 0 {
-//line collection_immutable/treeset.gala:394
+//line collection_immutable/treeset.gala:382
 		var (
 			__tuple_82 = removeTree(node.right, elem)
 			right      = __tuple_82.V1.Get()
 			shorter    = __tuple_82.V2.Get()
 		)
-//line collection_immutable/treeset.gala:395
+//line collection_immutable/treeset.gala:383
 		return fixRightTree(node.value.Get(), node.color.Get(), node.left, right, shorter)
 	}
-//line collection_immutable/treeset.gala:397
+//line collection_immutable/treeset.gala:385
 	if node.left.IsEmpty() {
-//line collection_immutable/treeset.gala:398
+//line collection_immutable/treeset.gala:386
 		return spliceTree(node, node.right)
 	}
-//line collection_immutable/treeset.gala:400
+//line collection_immutable/treeset.gala:388
 	if node.right.IsEmpty() {
-//line collection_immutable/treeset.gala:401
+//line collection_immutable/treeset.gala:389
 		return spliceTree(node, node.left)
 	}
-//line collection_immutable/treeset.gala:404
+//line collection_immutable/treeset.gala:392
 	var right = node.right.Get()
-//line collection_immutable/treeset.gala:405
+//line collection_immutable/treeset.gala:393
 	var (
 		__tuple_83 = removeMinTree(right)
 		newRight   = __tuple_83.V1.Get()
 		shorter    = __tuple_83.V2.Get()
 	)
-//line collection_immutable/treeset.gala:406
+//line collection_immutable/treeset.gala:394
 	return fixRightTree(findMinTree(right), node.color.Get(), node.left, newRight, shorter)
 }
 
-//line collection_immutable/treeset.gala:408
+//line collection_immutable/treeset.gala:396
 
 // findMinTree finds the minimum element in a subtree.
 func findMinTree[T comparable](node *treeNode[T]) T {
-//line collection_immutable/treeset.gala:411
+//line collection_immutable/treeset.gala:399
 	var current = node
-//line collection_immutable/treeset.gala:412
+//line collection_immutable/treeset.gala:400
 	for current.left.IsDefined() {
-//line collection_immutable/treeset.gala:413
+//line collection_immutable/treeset.gala:401
 		current = current.left.Get()
 	}
-//line collection_immutable/treeset.gala:415
+//line collection_immutable/treeset.gala:403
 	return current.value.Get()
 }
 
-//line collection_immutable/treeset.gala:417
+//line collection_immutable/treeset.gala:405
 
 // removeMinTree removes the minimum element from a subtree, reporting whether
 // the subtree's black-height dropped, like removeTree.
 func removeMinTree[T comparable](node *treeNode[T]) Tuple[OptionPtr[treeNode[T]], bool] {
-//line collection_immutable/treeset.gala:421
+//line collection_immutable/treeset.gala:409
 	if node.left.IsEmpty() {
-//line collection_immutable/treeset.gala:422
+//line collection_immutable/treeset.gala:410
 		return spliceTree(node, node.right)
 	}
-//line collection_immutable/treeset.gala:424
+//line collection_immutable/treeset.gala:412
 	var (
 		__tuple_84 = removeMinTree(node.left.Get())
 		left       = __tuple_84.V1.Get()
 		shorter    = __tuple_84.V2.Get()
 	)
-//line collection_immutable/treeset.gala:425
+//line collection_immutable/treeset.gala:413
 	return fixLeftTree(node.value.Get(), node.color.Get(), left, node.right, shorter)
 }
 
-//line collection_immutable/treeset.gala:427
+//line collection_immutable/treeset.gala:415
 
 // spliceTree replaces a node that has at most one child with that child. A
 // red node's paths lose no black node. A black node's only child, if any, is a
 // red leaf, which turns black to keep the count; otherwise the paths through
 // the node are now one black node short.
 func spliceTree[T comparable](node *treeNode[T], child OptionPtr[treeNode[T]]) Tuple[OptionPtr[treeNode[T]], bool] {
-//line collection_immutable/treeset.gala:433
+//line collection_immutable/treeset.gala:421
 	{
-//line collection_immutable/treeset.gala:433
+//line collection_immutable/treeset.gala:421
 		if isRedNode(child) {
-//line collection_immutable/treeset.gala:433
+//line collection_immutable/treeset.gala:421
 			return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(blackenTree(child)), V2: NewImmutable(false)}
 		} else {
-//line collection_immutable/treeset.gala:433
+//line collection_immutable/treeset.gala:421
 			return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(child), V2: NewImmutable(node.color.Get() == treeBlack.Get())}
 		}
-//line collection_immutable/treeset.gala:433
+//line collection_immutable/treeset.gala:421
 	}
 }
 
-//line collection_immutable/treeset.gala:434
+//line collection_immutable/treeset.gala:422
 
 // fixLeftTree builds a node holding value with the given color and children,
 // where left may be one black node short (shorter). It restores equal
 // black-height by recoloring and at most two rotations, and reports whether the
 // whole subtree is now one black node short.
 func fixLeftTree[T comparable](value T, color int, left OptionPtr[treeNode[T]], right OptionPtr[treeNode[T]], shorter bool) Tuple[OptionPtr[treeNode[T]], bool] {
-//line collection_immutable/treeset.gala:446
+//line collection_immutable/treeset.gala:434
 	if !shorter {
-//line collection_immutable/treeset.gala:447
+//line collection_immutable/treeset.gala:435
 		return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(value, color, left, right)), V2: NewImmutable(false)}
 	}
-//line collection_immutable/treeset.gala:451
+//line collection_immutable/treeset.gala:439
 	var sib = right.Get()
-//line collection_immutable/treeset.gala:452
+//line collection_immutable/treeset.gala:440
 	if sib.color.Get() == treeRed.Get() {
-//line collection_immutable/treeset.gala:455
+//line collection_immutable/treeset.gala:443
 		var (
 			__tuple_85 = fixLeftTree(value, treeRed.Get(), left, sib.left, true)
 			inner      = __tuple_85.V1.Get()
 		)
-//line collection_immutable/treeset.gala:456
+//line collection_immutable/treeset.gala:444
 		return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(sib.value.Get(), treeBlack.Get(), inner, sib.right)), V2: NewImmutable(false)}
 	}
-//line collection_immutable/treeset.gala:458
+//line collection_immutable/treeset.gala:446
 	if isRedNode(sib.right) {
-//line collection_immutable/treeset.gala:459
+//line collection_immutable/treeset.gala:447
 		var lower = mkTree(value, treeBlack.Get(), left, sib.left)
-//line collection_immutable/treeset.gala:460
+//line collection_immutable/treeset.gala:448
 		return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(sib.value.Get(), color, lower, blackenTree(sib.right))), V2: NewImmutable(false)}
 	}
-//line collection_immutable/treeset.gala:462
+//line collection_immutable/treeset.gala:450
 	if isRedNode(sib.left) {
-//line collection_immutable/treeset.gala:463
+//line collection_immutable/treeset.gala:451
 		var sl = sib.left.Get()
-//line collection_immutable/treeset.gala:464
+//line collection_immutable/treeset.gala:452
 		var lower = mkTree(value, treeBlack.Get(), left, sl.left)
-//line collection_immutable/treeset.gala:465
+//line collection_immutable/treeset.gala:453
 		var upper = mkTree(sib.value.Get(), treeBlack.Get(), sl.right, sib.right)
-//line collection_immutable/treeset.gala:466
+//line collection_immutable/treeset.gala:454
 		return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(sl.value.Get(), color, lower, upper)), V2: NewImmutable(false)}
 	}
-//line collection_immutable/treeset.gala:470
+//line collection_immutable/treeset.gala:458
 	var redSib = mkTree(sib.value.Get(), treeRed.Get(), sib.left, sib.right)
-//line collection_immutable/treeset.gala:471
+//line collection_immutable/treeset.gala:459
 	return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(value, treeBlack.Get(), left, redSib)), V2: NewImmutable(color == treeBlack.Get())}
 }
 
-//line collection_immutable/treeset.gala:473
+//line collection_immutable/treeset.gala:461
 
 // fixRightTree is the mirror of fixLeftTree for a right child that may be one
 // black node short.
 func fixRightTree[T comparable](value T, color int, left OptionPtr[treeNode[T]], right OptionPtr[treeNode[T]], shorter bool) Tuple[OptionPtr[treeNode[T]], bool] {
-//line collection_immutable/treeset.gala:483
+//line collection_immutable/treeset.gala:471
 	if !shorter {
-//line collection_immutable/treeset.gala:484
+//line collection_immutable/treeset.gala:472
 		return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(value, color, left, right)), V2: NewImmutable(false)}
 	}
-//line collection_immutable/treeset.gala:486
+//line collection_immutable/treeset.gala:474
 	var sib = left.Get()
-//line collection_immutable/treeset.gala:487
+//line collection_immutable/treeset.gala:475
 	if sib.color.Get() == treeRed.Get() {
-//line collection_immutable/treeset.gala:488
+//line collection_immutable/treeset.gala:476
 		var (
 			__tuple_86 = fixRightTree(value, treeRed.Get(), sib.right, right, true)
 			inner      = __tuple_86.V1.Get()
 		)
-//line collection_immutable/treeset.gala:489
+//line collection_immutable/treeset.gala:477
 		return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(sib.value.Get(), treeBlack.Get(), sib.left, inner)), V2: NewImmutable(false)}
 	}
-//line collection_immutable/treeset.gala:491
+//line collection_immutable/treeset.gala:479
 	if isRedNode(sib.left) {
-//line collection_immutable/treeset.gala:492
+//line collection_immutable/treeset.gala:480
 		var lower = mkTree(value, treeBlack.Get(), sib.right, right)
-//line collection_immutable/treeset.gala:493
+//line collection_immutable/treeset.gala:481
 		return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(sib.value.Get(), color, blackenTree(sib.left), lower)), V2: NewImmutable(false)}
 	}
-//line collection_immutable/treeset.gala:495
+//line collection_immutable/treeset.gala:483
 	if isRedNode(sib.right) {
-//line collection_immutable/treeset.gala:496
+//line collection_immutable/treeset.gala:484
 		var sr = sib.right.Get()
-//line collection_immutable/treeset.gala:497
+//line collection_immutable/treeset.gala:485
 		var upper = mkTree(sib.value.Get(), treeBlack.Get(), sib.left, sr.left)
-//line collection_immutable/treeset.gala:498
+//line collection_immutable/treeset.gala:486
 		var lower = mkTree(value, treeBlack.Get(), sr.right, right)
-//line collection_immutable/treeset.gala:499
+//line collection_immutable/treeset.gala:487
 		return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(sr.value.Get(), color, upper, lower)), V2: NewImmutable(false)}
 	}
-//line collection_immutable/treeset.gala:501
+//line collection_immutable/treeset.gala:489
 	var redSib = mkTree(sib.value.Get(), treeRed.Get(), sib.left, sib.right)
-//line collection_immutable/treeset.gala:502
+//line collection_immutable/treeset.gala:490
 	return Tuple[OptionPtr[treeNode[T]], bool]{V1: NewImmutable(mkTree(value, treeBlack.Get(), redSib, right)), V2: NewImmutable(color == treeBlack.Get())}
 }
 
-//line collection_immutable/treeset.gala:504
+//line collection_immutable/treeset.gala:492
 
 // mkTree builds a node holding value with the given color and children.
 func mkTree[T comparable](value T, color int, left OptionPtr[treeNode[T]], right OptionPtr[treeNode[T]]) OptionPtr[treeNode[T]] {
-//line collection_immutable/treeset.gala:507
+//line collection_immutable/treeset.gala:495
 	return SomePtr(&treeNode[T]{value: NewImmutable(value), left: left, right: right, color: NewImmutable(color)})
 }
 
-//line collection_immutable/treeset.gala:508
+//line collection_immutable/treeset.gala:496
 
 // blackenTree returns a red node recolored black, and any other tree as is.
 func blackenTree[T comparable](tree OptionPtr[treeNode[T]]) OptionPtr[treeNode[T]] {
-//line collection_immutable/treeset.gala:510
+//line collection_immutable/treeset.gala:498
 	{
-//line collection_immutable/treeset.gala:510
+//line collection_immutable/treeset.gala:498
 		_subj := tree.MatchView()
 		{
 			_tmp_87 := _unapply_Some_f7181c44(_subj)
@@ -1367,722 +1335,733 @@ func blackenTree[T comparable](tree OptionPtr[treeNode[T]]) OptionPtr[treeNode[T
 			}
 			if _tmp_90 {
 				node := _tmp_node
-//line collection_immutable/treeset.gala:511
+//line collection_immutable/treeset.gala:499
 				return mkTree(node.value.Get(), treeBlack.Get(), node.left, node.right)
 			} else {
-//line collection_immutable/treeset.gala:512
+//line collection_immutable/treeset.gala:500
 				return tree
 			}
 		}
-//line collection_immutable/treeset.gala:513
+//line collection_immutable/treeset.gala:501
 	}
 }
 
-//line collection_immutable/treeset.gala:514
+//line collection_immutable/treeset.gala:502
 
 // Min returns the minimum element in the set. O(log n).
 // Panics if the set is empty.
 func (s TreeSet[T]) Min() T {
-//line collection_immutable/treeset.gala:518
+//line collection_immutable/treeset.gala:506
 	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:519
+//line collection_immutable/treeset.gala:507
 		panic("TreeSet.Min on empty set")
 	}
-//line collection_immutable/treeset.gala:521
+//line collection_immutable/treeset.gala:509
 	return findMinTree[T](s.root.Get())
 }
 
-//line collection_immutable/treeset.gala:523
+//line collection_immutable/treeset.gala:511
 
 // MinOption returns the minimum element wrapped in Option. O(log n).
 func TreeSet_MinOption[T comparable](s TreeSet[T]) Option[T] {
-//line collection_immutable/treeset.gala:526
+//line collection_immutable/treeset.gala:514
 	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:527
+//line collection_immutable/treeset.gala:515
 		return None[T]{}.Apply()
 	}
-//line collection_immutable/treeset.gala:529
+//line collection_immutable/treeset.gala:517
 	return Some[T]{}.Apply(s.Min())
 }
 
-//line collection_immutable/treeset.gala:531
+//line collection_immutable/treeset.gala:519
 
 // Max returns the maximum element in the set. O(log n).
 // Panics if the set is empty.
 func (s TreeSet[T]) Max() T {
-//line collection_immutable/treeset.gala:535
+//line collection_immutable/treeset.gala:523
 	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:536
+//line collection_immutable/treeset.gala:524
 		panic("TreeSet.Max on empty set")
 	}
-//line collection_immutable/treeset.gala:538
+//line collection_immutable/treeset.gala:526
 	return findMaxTree[T](s.root.Get())
 }
 
-//line collection_immutable/treeset.gala:540
+//line collection_immutable/treeset.gala:528
 
 // findMaxTree finds the maximum element in a subtree.
 func findMaxTree[T comparable](node *treeNode[T]) T {
-//line collection_immutable/treeset.gala:543
+//line collection_immutable/treeset.gala:531
 	var current = node
-//line collection_immutable/treeset.gala:544
+//line collection_immutable/treeset.gala:532
 	for current.right.IsDefined() {
-//line collection_immutable/treeset.gala:545
+//line collection_immutable/treeset.gala:533
 		current = current.right.Get()
 	}
-//line collection_immutable/treeset.gala:547
+//line collection_immutable/treeset.gala:535
 	return current.value.Get()
 }
 
-//line collection_immutable/treeset.gala:549
+//line collection_immutable/treeset.gala:537
 
 // MaxOption returns the maximum element wrapped in Option. O(log n).
 func TreeSet_MaxOption[T comparable](s TreeSet[T]) Option[T] {
-//line collection_immutable/treeset.gala:552
+//line collection_immutable/treeset.gala:540
 	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:553
+//line collection_immutable/treeset.gala:541
 		return None[T]{}.Apply()
 	}
-//line collection_immutable/treeset.gala:555
+//line collection_immutable/treeset.gala:543
 	return Some[T]{}.Apply(s.Max())
 }
 
-//line collection_immutable/treeset.gala:557
+//line collection_immutable/treeset.gala:545
 
 // AddAll adds all elements from another set. Returns a new set.
 func (s TreeSet[T]) AddAll(other TreeSet[T]) TreeSet[T] {
-//line collection_immutable/treeset.gala:560
+//line collection_immutable/treeset.gala:548
 	return TreeSet_FoldLeft[TreeSet[T], T](other, s, func(acc TreeSet[T], elem T) TreeSet[T] {
-//line collection_immutable/treeset.gala:560
+//line collection_immutable/treeset.gala:548
 		return acc.Add(elem)
 	})
 }
 
-//line collection_immutable/treeset.gala:562
+//line collection_immutable/treeset.gala:550
 
 // Union returns a new set containing all elements from both sets.
 func (s TreeSet[T]) Union(other TreeSet[T]) TreeSet[T] {
-//line collection_immutable/treeset.gala:564
+//line collection_immutable/treeset.gala:552
 	return s.AddAll(other)
 }
 
-//line collection_immutable/treeset.gala:565
+//line collection_immutable/treeset.gala:553
 
 // Intersect returns a new set containing only elements present in both sets.
 func (s TreeSet[T]) Intersect(other TreeSet[T]) TreeSet[T] {
-//line collection_immutable/treeset.gala:569
+//line collection_immutable/treeset.gala:557
 	var smaller TreeSet[T]
-//line collection_immutable/treeset.gala:570
+//line collection_immutable/treeset.gala:558
 	var larger TreeSet[T]
-//line collection_immutable/treeset.gala:571
+//line collection_immutable/treeset.gala:559
 	if s.size.Get() <= other.size.Get() {
-//line collection_immutable/treeset.gala:572
+//line collection_immutable/treeset.gala:560
 		smaller = s
-//line collection_immutable/treeset.gala:573
+//line collection_immutable/treeset.gala:561
 		larger = other
 	} else {
-//line collection_immutable/treeset.gala:575
+//line collection_immutable/treeset.gala:563
 		smaller = other
-//line collection_immutable/treeset.gala:576
+//line collection_immutable/treeset.gala:564
 		larger = s
 	}
-//line collection_immutable/treeset.gala:579
+//line collection_immutable/treeset.gala:567
 	return TreeSet_FoldLeft[TreeSet[T], T](smaller, EmptyTreeSet[T](), func(acc TreeSet[T], elem T) TreeSet[T] {
-//line collection_immutable/treeset.gala:580
+//line collection_immutable/treeset.gala:568
 		if larger.Contains(elem) {
-//line collection_immutable/treeset.gala:581
+//line collection_immutable/treeset.gala:569
 			return acc.Add(elem)
 		}
-//line collection_immutable/treeset.gala:583
+//line collection_immutable/treeset.gala:571
 		return acc
 	})
 }
 
-//line collection_immutable/treeset.gala:586
+//line collection_immutable/treeset.gala:574
 
 // Diff returns a new set containing elements in this set but not in other.
 func (s TreeSet[T]) Diff(other TreeSet[T]) TreeSet[T] {
-//line collection_immutable/treeset.gala:589
+//line collection_immutable/treeset.gala:577
 	return TreeSet_FoldLeft[TreeSet[T], T](s, EmptyTreeSet[T](), func(acc TreeSet[T], elem T) TreeSet[T] {
-//line collection_immutable/treeset.gala:590
+//line collection_immutable/treeset.gala:578
 		if !other.Contains(elem) {
-//line collection_immutable/treeset.gala:591
+//line collection_immutable/treeset.gala:579
 			return acc.Add(elem)
 		}
-//line collection_immutable/treeset.gala:593
+//line collection_immutable/treeset.gala:581
 		return acc
 	})
 }
 
-//line collection_immutable/treeset.gala:596
+//line collection_immutable/treeset.gala:584
 
 // SubsetOf returns true if this set is a subset of other.
 func (s TreeSet[T]) SubsetOf(other TreeSet[T]) bool {
-//line collection_immutable/treeset.gala:599
+//line collection_immutable/treeset.gala:587
 	if s.size.Get() > other.size.Get() {
-//line collection_immutable/treeset.gala:600
+//line collection_immutable/treeset.gala:588
 		return false
 	}
-//line collection_immutable/treeset.gala:602
+//line collection_immutable/treeset.gala:590
 	return TreeSet_FoldLeft[bool, T](s, true, func(acc bool, elem T) bool {
-//line collection_immutable/treeset.gala:602
+//line collection_immutable/treeset.gala:590
 		return acc && other.Contains(elem)
 	})
 }
 
-//line collection_immutable/treeset.gala:604
+//line collection_immutable/treeset.gala:592
 
 // ForEach applies a function to each element in sorted order.
 func (s TreeSet[T]) ForEach(f func(T)) {
-//line collection_immutable/treeset.gala:607
+//line collection_immutable/treeset.gala:595
 	forEachTree[T](s.root, f)
 }
 
-//line collection_immutable/treeset.gala:609
+//line collection_immutable/treeset.gala:597
 
 // forEachTree traverses the tree in-order and applies f.
 func forEachTree[T comparable](tree OptionPtr[treeNode[T]], f func(T)) {
-//line collection_immutable/treeset.gala:612
+//line collection_immutable/treeset.gala:600
 	if tree.IsEmpty() {
-//line collection_immutable/treeset.gala:613
+//line collection_immutable/treeset.gala:601
 		return
 	}
-//line collection_immutable/treeset.gala:615
+//line collection_immutable/treeset.gala:603
 	var node = tree.Get()
-//line collection_immutable/treeset.gala:616
+//line collection_immutable/treeset.gala:604
 	forEachTree[T](node.left, f)
-//line collection_immutable/treeset.gala:617
+//line collection_immutable/treeset.gala:605
 	f(node.value.Get())
-//line collection_immutable/treeset.gala:618
+//line collection_immutable/treeset.gala:606
 	forEachTree[T](node.right, f)
 }
 
-//line collection_immutable/treeset.gala:620
+//line collection_immutable/treeset.gala:608
 
 // MapTreeSet applies a function to each element and returns a new set.
 // Note: Defined as standalone function to preserve type constraints.
 func MapTreeSet[T comparable, U comparable](s TreeSet[T], f func(T) U) TreeSet[U] {
-//line collection_immutable/treeset.gala:624
+//line collection_immutable/treeset.gala:612
 	return TreeSet_FoldLeft[TreeSet[U], T](s, EmptyTreeSet[U](), func(acc TreeSet[U], elem T) TreeSet[U] {
-//line collection_immutable/treeset.gala:624
+//line collection_immutable/treeset.gala:612
 		return acc.Add(f(elem))
 	})
 }
 
-//line collection_immutable/treeset.gala:626
+//line collection_immutable/treeset.gala:614
 
 // FlatMapTreeSet applies a function that returns a set to each element and flattens.
 // Note: Defined as standalone function to preserve type constraints.
 func FlatMapTreeSet[T comparable, U comparable](s TreeSet[T], f func(T) TreeSet[U]) TreeSet[U] {
-//line collection_immutable/treeset.gala:630
+//line collection_immutable/treeset.gala:618
 	return TreeSet_FoldLeft[TreeSet[U], T](s, EmptyTreeSet[U](), func(acc TreeSet[U], elem T) TreeSet[U] {
-//line collection_immutable/treeset.gala:630
+//line collection_immutable/treeset.gala:618
 		return acc.AddAll(f(elem))
 	})
 }
 
-//line collection_immutable/treeset.gala:632
+//line collection_immutable/treeset.gala:620
 
 // Filter returns a new set with only elements that satisfy the predicate.
 func (s TreeSet[T]) Filter(p func(T) bool) TreeSet[T] {
-//line collection_immutable/treeset.gala:635
+//line collection_immutable/treeset.gala:623
 	return TreeSet_FoldLeft[TreeSet[T], T](s, EmptyTreeSet[T](), func(acc TreeSet[T], elem T) TreeSet[T] {
-//line collection_immutable/treeset.gala:636
+//line collection_immutable/treeset.gala:624
 		if p(elem) {
-//line collection_immutable/treeset.gala:637
+//line collection_immutable/treeset.gala:625
 			return acc.Add(elem)
 		}
-//line collection_immutable/treeset.gala:639
+//line collection_immutable/treeset.gala:627
 		return acc
 	})
 }
 
-//line collection_immutable/treeset.gala:642
+//line collection_immutable/treeset.gala:630
 
 // FilterNot returns a new set with elements that do not satisfy the predicate.
 func (s TreeSet[T]) FilterNot(p func(T) bool) TreeSet[T] {
-//line collection_immutable/treeset.gala:644
+//line collection_immutable/treeset.gala:632
 	return s.Filter(func(elem T) bool {
-//line collection_immutable/treeset.gala:644
+//line collection_immutable/treeset.gala:632
 		return !p(elem)
+//line collection_immutable/treeset.gala:632
 	})
 }
 
-//line collection_immutable/treeset.gala:645
+//line collection_immutable/treeset.gala:633
 
 // Collect applies a partial function to each element and collects the results.
 // Elements for which the function returns None are filtered out.
 // Returns an Array since the result type may not be Orderable.
 func TreeSet_Collect[U any, T comparable](s TreeSet[T], pf func(T) Option[U]) Array[U] {
-//line collection_immutable/treeset.gala:650
+//line collection_immutable/treeset.gala:638
 	var builder = newArrayBuilder[U]()
-//line collection_immutable/treeset.gala:651
+//line collection_immutable/treeset.gala:639
 	s.ForEach(func(elem T) {
-//line collection_immutable/treeset.gala:652
+//line collection_immutable/treeset.gala:640
 		var opt = pf(elem)
-//line collection_immutable/treeset.gala:653
+//line collection_immutable/treeset.gala:641
 		if opt.IsDefined() {
-//line collection_immutable/treeset.gala:654
+//line collection_immutable/treeset.gala:642
 			EvalOperand(builder).Add(opt.Get())
 		}
+//line collection_immutable/treeset.gala:644
 	})
-//line collection_immutable/treeset.gala:657
+//line collection_immutable/treeset.gala:645
 	return arrayBuilder_Result[U](builder)
 }
 
-//line collection_immutable/treeset.gala:659
+//line collection_immutable/treeset.gala:647
 
 // Partition splits the set into two sets based on a predicate.
 func (s TreeSet[T]) Partition(p func(T) bool) Tuple[TreeSet[T], TreeSet[T]] {
-//line collection_immutable/treeset.gala:662
+//line collection_immutable/treeset.gala:650
 	return TreeSet_FoldLeft(s, Tuple[TreeSet[T], TreeSet[T]]{V1: NewImmutable(EmptyTreeSet[T]()), V2: NewImmutable(EmptyTreeSet[T]())}, func(acc Tuple[TreeSet[T], TreeSet[T]], elem T) Tuple[TreeSet[T], TreeSet[T]] {
-//line collection_immutable/treeset.gala:663
+//line collection_immutable/treeset.gala:651
 		{
-//line collection_immutable/treeset.gala:663
+//line collection_immutable/treeset.gala:651
 			if p(elem) {
-//line collection_immutable/treeset.gala:663
+//line collection_immutable/treeset.gala:651
 				return Tuple[TreeSet[T], TreeSet[T]]{V1: NewImmutable(acc.V1.Get().Add(elem)), V2: NewImmutable(acc.V2.Get())}
 			} else {
-//line collection_immutable/treeset.gala:663
+//line collection_immutable/treeset.gala:651
 				return Tuple[TreeSet[T], TreeSet[T]]{V1: NewImmutable(acc.V1.Get()), V2: NewImmutable(acc.V2.Get().Add(elem))}
 			}
-//line collection_immutable/treeset.gala:663
+//line collection_immutable/treeset.gala:651
 		}
 	})
 }
 
-//line collection_immutable/treeset.gala:665
+//line collection_immutable/treeset.gala:653
 
 // FoldLeft applies a binary operator from left to right (in sorted order).
 func TreeSet_FoldLeft[U any, T comparable](s TreeSet[T], initial U, f func(U, T) U) U {
-//line collection_immutable/treeset.gala:668
+//line collection_immutable/treeset.gala:656
 	var acc = initial
-//line collection_immutable/treeset.gala:669
+//line collection_immutable/treeset.gala:657
 	s.ForEach(func(elem T) {
-//line collection_immutable/treeset.gala:670
+//line collection_immutable/treeset.gala:658
 		acc = f(acc, elem)
+//line collection_immutable/treeset.gala:659
 	})
-//line collection_immutable/treeset.gala:672
+//line collection_immutable/treeset.gala:660
 	return acc
 }
 
-//line collection_immutable/treeset.gala:674
+//line collection_immutable/treeset.gala:662
 
 // Reduce applies a binary operator, starting with the first element.
 // Panics if the set is empty.
 func (s TreeSet[T]) Reduce(f func(T, T) T) T {
-//line collection_immutable/treeset.gala:678
+//line collection_immutable/treeset.gala:666
 	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:679
+//line collection_immutable/treeset.gala:667
 		panic("TreeSet.Reduce on empty set")
 	}
-//line collection_immutable/treeset.gala:681
+//line collection_immutable/treeset.gala:669
 	var first = true
-//line collection_immutable/treeset.gala:682
+//line collection_immutable/treeset.gala:670
 	var acc T
-//line collection_immutable/treeset.gala:683
+//line collection_immutable/treeset.gala:671
 	s.ForEach(func(elem T) {
-//line collection_immutable/treeset.gala:684
+//line collection_immutable/treeset.gala:672
 		if first {
-//line collection_immutable/treeset.gala:685
+//line collection_immutable/treeset.gala:673
 			acc = elem
-//line collection_immutable/treeset.gala:686
+//line collection_immutable/treeset.gala:674
 			first = false
 		} else {
-//line collection_immutable/treeset.gala:688
+//line collection_immutable/treeset.gala:676
 			acc = f(acc, elem)
 		}
+//line collection_immutable/treeset.gala:678
 	})
-//line collection_immutable/treeset.gala:691
+//line collection_immutable/treeset.gala:679
 	return acc
 }
 
-//line collection_immutable/treeset.gala:693
+//line collection_immutable/treeset.gala:681
 
 // ReduceOption is like Reduce but returns None for empty set.
 func TreeSet_ReduceOption[T comparable](s TreeSet[T], f func(T, T) T) Option[T] {
-//line collection_immutable/treeset.gala:696
+//line collection_immutable/treeset.gala:684
 	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:697
+//line collection_immutable/treeset.gala:685
 		return None[T]{}.Apply()
 	}
-//line collection_immutable/treeset.gala:699
+//line collection_immutable/treeset.gala:687
 	return Some[T]{}.Apply(s.Reduce(f))
 }
 
-//line collection_immutable/treeset.gala:701
+//line collection_immutable/treeset.gala:689
 
 // Exists returns true if any element satisfies the predicate.
 func (s TreeSet[T]) Exists(p func(T) bool) bool {
-//line collection_immutable/treeset.gala:704
+//line collection_immutable/treeset.gala:692
 	return TreeSet_FoldLeft[bool, T](s, false, func(acc bool, elem T) bool {
-//line collection_immutable/treeset.gala:704
+//line collection_immutable/treeset.gala:692
 		return acc || p(elem)
 	})
 }
 
-//line collection_immutable/treeset.gala:706
+//line collection_immutable/treeset.gala:694
 
 // ForAll returns true if all elements satisfy the predicate.
 func (s TreeSet[T]) ForAll(p func(T) bool) bool {
-//line collection_immutable/treeset.gala:709
+//line collection_immutable/treeset.gala:697
 	return TreeSet_FoldLeft[bool, T](s, true, func(acc bool, elem T) bool {
-//line collection_immutable/treeset.gala:709
+//line collection_immutable/treeset.gala:697
 		return acc && p(elem)
 	})
 }
 
-//line collection_immutable/treeset.gala:711
+//line collection_immutable/treeset.gala:699
 
 // Find returns the first element (in sorted order) that satisfies the predicate.
 func (s TreeSet[T]) Find(p func(T) bool) Option[T] {
-//line collection_immutable/treeset.gala:714
+//line collection_immutable/treeset.gala:702
 	return TreeSet_FoldLeft[Option[T], T](s, None[T]{}.Apply(), func(acc Option[T], elem T) Option[T] {
-//line collection_immutable/treeset.gala:715
+//line collection_immutable/treeset.gala:703
 		if acc.IsEmpty() && p(elem) {
-//line collection_immutable/treeset.gala:716
+//line collection_immutable/treeset.gala:704
 			return Some[T]{}.Apply(elem)
 		}
-//line collection_immutable/treeset.gala:718
+//line collection_immutable/treeset.gala:706
 		return acc
 	})
 }
 
-//line collection_immutable/treeset.gala:721
+//line collection_immutable/treeset.gala:709
 
 // Count returns the number of elements satisfying the predicate.
 func (s TreeSet[T]) Count(p func(T) bool) int {
-//line collection_immutable/treeset.gala:724
+//line collection_immutable/treeset.gala:712
 	return TreeSet_FoldLeft[int, T](s, 0, func(acc int, elem T) int {
-//line collection_immutable/treeset.gala:725
+//line collection_immutable/treeset.gala:713
 		if p(elem) {
-//line collection_immutable/treeset.gala:726
+//line collection_immutable/treeset.gala:714
 			return acc + 1
 		}
-//line collection_immutable/treeset.gala:728
+//line collection_immutable/treeset.gala:716
 		return acc
 	})
 }
 
-//line collection_immutable/treeset.gala:731
+//line collection_immutable/treeset.gala:719
 
 // Head returns the minimum element (alias for Min).
 // Panics if the set is empty.
 func (s TreeSet[T]) Head() T {
-//line collection_immutable/treeset.gala:734
+//line collection_immutable/treeset.gala:722
 	return s.Min()
 }
 
-//line collection_immutable/treeset.gala:735
+//line collection_immutable/treeset.gala:723
 
 // HeadOption returns the minimum element wrapped in Option.
 func (s TreeSet[T]) HeadOption() Option[T] {
-//line collection_immutable/treeset.gala:737
+//line collection_immutable/treeset.gala:725
 	return TreeSet_MinOption[T](s)
 }
 
-//line collection_immutable/treeset.gala:738
+//line collection_immutable/treeset.gala:726
 
 // Last returns the maximum element (alias for Max).
 // Panics if the set is empty.
 func (s TreeSet[T]) Last() T {
-//line collection_immutable/treeset.gala:741
+//line collection_immutable/treeset.gala:729
 	return s.Max()
+}
+
+//line collection_immutable/treeset.gala:730
+
+// LastOption returns the maximum element wrapped in Option.
+func (s TreeSet[T]) LastOption() Option[T] {
+//line collection_immutable/treeset.gala:732
+	return TreeSet_MaxOption[T](s)
+}
+
+//line collection_immutable/treeset.gala:733
+
+// Range returns elements in the range [from, to] inclusive.
+func (s TreeSet[T]) Range(from T, to T) TreeSet[T] {
+//line collection_immutable/treeset.gala:736
+	var result = EmptyTreeSet[T]()
+//line collection_immutable/treeset.gala:737
+	rangeTree[T](s.root, from, to, func(elem T) {
+//line collection_immutable/treeset.gala:738
+		result = result.Add(elem)
+//line collection_immutable/treeset.gala:739
+	})
+//line collection_immutable/treeset.gala:740
+	return result
 }
 
 //line collection_immutable/treeset.gala:742
 
-// LastOption returns the maximum element wrapped in Option.
-func (s TreeSet[T]) LastOption() Option[T] {
-//line collection_immutable/treeset.gala:744
-	return TreeSet_MaxOption[T](s)
-}
-
-//line collection_immutable/treeset.gala:745
-
-// Range returns elements in the range [from, to] inclusive.
-func (s TreeSet[T]) Range(from T, to T) TreeSet[T] {
-//line collection_immutable/treeset.gala:748
-	var result = EmptyTreeSet[T]()
-//line collection_immutable/treeset.gala:749
-	rangeTree[T](s.root, from, to, func(elem T) {
-//line collection_immutable/treeset.gala:750
-		result = result.Add(elem)
-	})
-//line collection_immutable/treeset.gala:752
-	return result
-}
-
-//line collection_immutable/treeset.gala:754
-
 // rangeTree traverses only nodes within the range.
 func rangeTree[T comparable](tree OptionPtr[treeNode[T]], from T, to T, f func(T)) {
-//line collection_immutable/treeset.gala:757
+//line collection_immutable/treeset.gala:745
 	if tree.IsEmpty() {
-//line collection_immutable/treeset.gala:758
+//line collection_immutable/treeset.gala:746
 		return
 	}
-//line collection_immutable/treeset.gala:760
+//line collection_immutable/treeset.gala:748
 	var node = tree.Get()
-//line collection_immutable/treeset.gala:761
+//line collection_immutable/treeset.gala:749
 	var cmpFrom = compare[T](node.value.Get(), from)
-//line collection_immutable/treeset.gala:762
+//line collection_immutable/treeset.gala:750
 	var cmpTo = compare[T](node.value.Get(), to)
-//line collection_immutable/treeset.gala:764
+//line collection_immutable/treeset.gala:752
 	if cmpFrom > 0 {
-//line collection_immutable/treeset.gala:765
+//line collection_immutable/treeset.gala:753
 		rangeTree[T](node.left, from, to, f)
 	}
-//line collection_immutable/treeset.gala:767
+//line collection_immutable/treeset.gala:755
 	if cmpFrom >= 0 && cmpTo <= 0 {
-//line collection_immutable/treeset.gala:768
+//line collection_immutable/treeset.gala:756
 		f(node.value.Get())
 	}
-//line collection_immutable/treeset.gala:770
+//line collection_immutable/treeset.gala:758
 	if cmpTo < 0 {
-//line collection_immutable/treeset.gala:771
+//line collection_immutable/treeset.gala:759
 		rangeTree[T](node.right, from, to, f)
 	}
 }
 
-//line collection_immutable/treeset.gala:774
+//line collection_immutable/treeset.gala:762
 
 // RangeFrom returns all elements >= from.
 func (s TreeSet[T]) RangeFrom(from T) TreeSet[T] {
-//line collection_immutable/treeset.gala:777
+//line collection_immutable/treeset.gala:765
 	var result = EmptyTreeSet[T]()
-//line collection_immutable/treeset.gala:778
+//line collection_immutable/treeset.gala:766
 	rangeFromTree[T](s.root, from, func(elem T) {
-//line collection_immutable/treeset.gala:779
+//line collection_immutable/treeset.gala:767
 		result = result.Add(elem)
+//line collection_immutable/treeset.gala:768
 	})
-//line collection_immutable/treeset.gala:781
+//line collection_immutable/treeset.gala:769
 	return result
 }
 
-//line collection_immutable/treeset.gala:783
+//line collection_immutable/treeset.gala:771
 
 // rangeFromTree traverses only nodes >= from.
 func rangeFromTree[T comparable](tree OptionPtr[treeNode[T]], from T, f func(T)) {
-//line collection_immutable/treeset.gala:786
+//line collection_immutable/treeset.gala:774
 	if tree.IsEmpty() {
-//line collection_immutable/treeset.gala:787
+//line collection_immutable/treeset.gala:775
 		return
 	}
-//line collection_immutable/treeset.gala:789
+//line collection_immutable/treeset.gala:777
 	var node = tree.Get()
-//line collection_immutable/treeset.gala:790
+//line collection_immutable/treeset.gala:778
 	var cmp = compare[T](node.value.Get(), from)
-//line collection_immutable/treeset.gala:791
+//line collection_immutable/treeset.gala:779
 	if cmp > 0 {
-//line collection_immutable/treeset.gala:792
+//line collection_immutable/treeset.gala:780
 		rangeFromTree[T](node.left, from, f)
 	}
-//line collection_immutable/treeset.gala:794
+//line collection_immutable/treeset.gala:782
 	if cmp >= 0 {
-//line collection_immutable/treeset.gala:795
+//line collection_immutable/treeset.gala:783
 		f(node.value.Get())
 	}
-//line collection_immutable/treeset.gala:797
+//line collection_immutable/treeset.gala:785
 	rangeFromTree[T](node.right, from, f)
 }
 
-//line collection_immutable/treeset.gala:799
+//line collection_immutable/treeset.gala:787
 
 // RangeTo returns all elements <= to.
 func (s TreeSet[T]) RangeTo(to T) TreeSet[T] {
-//line collection_immutable/treeset.gala:802
+//line collection_immutable/treeset.gala:790
 	var result = EmptyTreeSet[T]()
-//line collection_immutable/treeset.gala:803
+//line collection_immutable/treeset.gala:791
 	rangeToTree[T](s.root, to, func(elem T) {
-//line collection_immutable/treeset.gala:804
+//line collection_immutable/treeset.gala:792
 		result = result.Add(elem)
+//line collection_immutable/treeset.gala:793
 	})
-//line collection_immutable/treeset.gala:806
+//line collection_immutable/treeset.gala:794
 	return result
 }
 
-//line collection_immutable/treeset.gala:808
+//line collection_immutable/treeset.gala:796
 
 // rangeToTree traverses only nodes <= to.
 func rangeToTree[T comparable](tree OptionPtr[treeNode[T]], to T, f func(T)) {
-//line collection_immutable/treeset.gala:811
+//line collection_immutable/treeset.gala:799
 	if tree.IsEmpty() {
-//line collection_immutable/treeset.gala:812
+//line collection_immutable/treeset.gala:800
 		return
 	}
-//line collection_immutable/treeset.gala:814
+//line collection_immutable/treeset.gala:802
 	var node = tree.Get()
-//line collection_immutable/treeset.gala:815
+//line collection_immutable/treeset.gala:803
 	var cmp = compare[T](node.value.Get(), to)
-//line collection_immutable/treeset.gala:816
+//line collection_immutable/treeset.gala:804
 	rangeToTree[T](node.left, to, f)
-//line collection_immutable/treeset.gala:817
+//line collection_immutable/treeset.gala:805
 	if cmp <= 0 {
-//line collection_immutable/treeset.gala:818
+//line collection_immutable/treeset.gala:806
 		f(node.value.Get())
 	}
-//line collection_immutable/treeset.gala:820
+//line collection_immutable/treeset.gala:808
 	if cmp < 0 {
-//line collection_immutable/treeset.gala:821
+//line collection_immutable/treeset.gala:809
 		rangeToTree[T](node.right, to, f)
 	}
 }
 
-//line collection_immutable/treeset.gala:824
+//line collection_immutable/treeset.gala:812
 
 // ToGoSlice converts the set to a Go slice in sorted order.
 func (s TreeSet[T]) ToGoSlice() []T {
-//line collection_immutable/treeset.gala:827
+//line collection_immutable/treeset.gala:815
 	var result []T
-//line collection_immutable/treeset.gala:828
+//line collection_immutable/treeset.gala:816
 	s.ForEach(func(elem T) {
-//line collection_immutable/treeset.gala:829
+//line collection_immutable/treeset.gala:817
 		result = go_interop.SliceAppend(result, elem)
+//line collection_immutable/treeset.gala:818
 	})
-//line collection_immutable/treeset.gala:831
+//line collection_immutable/treeset.gala:819
 	return result
 }
 
-//line collection_immutable/treeset.gala:833
+//line collection_immutable/treeset.gala:821
 
 // ToList converts the set to a List (in sorted order).
 func TreeSet_ToList[T comparable](s TreeSet[T]) List[T] {
-//line collection_immutable/treeset.gala:837
+//line collection_immutable/treeset.gala:825
 	var result = emptyList[T]()
-//line collection_immutable/treeset.gala:838
+//line collection_immutable/treeset.gala:826
 	forEachTreeReverse[T](s.root, func(elem T) {
-//line collection_immutable/treeset.gala:839
+//line collection_immutable/treeset.gala:827
 		result = consList[T](elem, result)
+//line collection_immutable/treeset.gala:828
 	})
-//line collection_immutable/treeset.gala:841
+//line collection_immutable/treeset.gala:829
 	return result
 }
 
-//line collection_immutable/treeset.gala:843
+//line collection_immutable/treeset.gala:831
 
 // forEachTreeReverse traverses the tree in reverse order.
 func forEachTreeReverse[T comparable](tree OptionPtr[treeNode[T]], f func(T)) {
-//line collection_immutable/treeset.gala:846
+//line collection_immutable/treeset.gala:834
 	if tree.IsEmpty() {
-//line collection_immutable/treeset.gala:847
+//line collection_immutable/treeset.gala:835
 		return
 	}
-//line collection_immutable/treeset.gala:849
+//line collection_immutable/treeset.gala:837
 	var node = tree.Get()
-//line collection_immutable/treeset.gala:850
+//line collection_immutable/treeset.gala:838
 	forEachTreeReverse[T](node.right, f)
-//line collection_immutable/treeset.gala:851
+//line collection_immutable/treeset.gala:839
 	f(node.value.Get())
-//line collection_immutable/treeset.gala:852
+//line collection_immutable/treeset.gala:840
 	forEachTreeReverse[T](node.left, f)
 }
 
-//line collection_immutable/treeset.gala:854
+//line collection_immutable/treeset.gala:842
 
 // ToArray converts the set to an Array (in sorted order).
 func TreeSet_ToArray[T comparable](s TreeSet[T]) Array[T] {
-//line collection_immutable/treeset.gala:857
+//line collection_immutable/treeset.gala:845
 	return TreeSet_FoldLeft[Array[T], T](s, EmptyArray[T](), func(acc Array[T], elem T) Array[T] {
-//line collection_immutable/treeset.gala:857
+//line collection_immutable/treeset.gala:845
 		return acc.Append(elem)
 	})
 }
 
-//line collection_immutable/treeset.gala:859
+//line collection_immutable/treeset.gala:847
 
 // ToHashSet converts the set to a HashSet (loses ordering but gains O(1) lookup).
 func TreeSet_ToHashSet[T comparable](s TreeSet[T]) HashSet[T] {
-//line collection_immutable/treeset.gala:862
+//line collection_immutable/treeset.gala:850
 	return TreeSet_FoldLeft[HashSet[T], T](s, EmptyHashSet[T](), func(acc HashSet[T], elem T) HashSet[T] {
-//line collection_immutable/treeset.gala:862
+//line collection_immutable/treeset.gala:850
 		return acc.Add(elem)
 	})
 }
 
-//line collection_immutable/treeset.gala:864
+//line collection_immutable/treeset.gala:852
 
 // String returns a string representation of the set in sorted order.
 func (s TreeSet[T]) String() string {
-//line collection_immutable/treeset.gala:867
+//line collection_immutable/treeset.gala:855
 	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:868
+//line collection_immutable/treeset.gala:856
 		return "TreeSet()"
 	}
-//line collection_immutable/treeset.gala:870
+//line collection_immutable/treeset.gala:858
 	var result = "TreeSet("
-//line collection_immutable/treeset.gala:871
+//line collection_immutable/treeset.gala:859
 	var first = true
-//line collection_immutable/treeset.gala:872
+//line collection_immutable/treeset.gala:860
 	s.ForEach(func(elem T) {
-//line collection_immutable/treeset.gala:873
+//line collection_immutable/treeset.gala:861
 		if !first {
-//line collection_immutable/treeset.gala:874
+//line collection_immutable/treeset.gala:862
 			result = result + ", "
 		}
-//line collection_immutable/treeset.gala:876
+//line collection_immutable/treeset.gala:864
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_immutable/treeset.gala:877
+//line collection_immutable/treeset.gala:865
 		first = false
+//line collection_immutable/treeset.gala:866
 	})
-//line collection_immutable/treeset.gala:879
+//line collection_immutable/treeset.gala:867
 	return result + ")"
 }
 
-//line collection_immutable/treeset.gala:881
+//line collection_immutable/treeset.gala:869
 
 // MkString joins elements into a string with separator.
 func (s TreeSet[T]) MkString(sep string) string {
-//line collection_immutable/treeset.gala:884
+//line collection_immutable/treeset.gala:872
 	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:885
+//line collection_immutable/treeset.gala:873
 		return ""
 	}
-//line collection_immutable/treeset.gala:887
+//line collection_immutable/treeset.gala:875
 	var result = ""
-//line collection_immutable/treeset.gala:888
+//line collection_immutable/treeset.gala:876
 	var first = true
-//line collection_immutable/treeset.gala:889
+//line collection_immutable/treeset.gala:877
 	s.ForEach(func(elem T) {
-//line collection_immutable/treeset.gala:890
+//line collection_immutable/treeset.gala:878
 		if !first {
-//line collection_immutable/treeset.gala:891
+//line collection_immutable/treeset.gala:879
 			result = result + sep
 		}
-//line collection_immutable/treeset.gala:893
+//line collection_immutable/treeset.gala:881
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_immutable/treeset.gala:894
+//line collection_immutable/treeset.gala:882
 		first = false
+//line collection_immutable/treeset.gala:883
 	})
-//line collection_immutable/treeset.gala:896
+//line collection_immutable/treeset.gala:884
 	return result
 }
 
-//line collection_immutable/treeset.gala:900
+//line collection_immutable/treeset.gala:888
 
 // Sorted returns an array of elements in natural sorted order (already sorted).
 func TreeSet_Sorted[T comparable](s TreeSet[T]) Array[T] {
-//line collection_immutable/treeset.gala:902
+//line collection_immutable/treeset.gala:890
 	return TreeSet_ToArray[T](s)
 }
 
-//line collection_immutable/treeset.gala:903
+//line collection_immutable/treeset.gala:891
 
 // SortWith returns an array of elements sorted using the given comparison function.
 func TreeSet_SortWith[T comparable](s TreeSet[T], less func(T, T) bool) Array[T] {
-//line collection_immutable/treeset.gala:905
+//line collection_immutable/treeset.gala:893
 	return TreeSet_ToArray[T](s).SortWith(less)
 }
 
-//line collection_immutable/treeset.gala:906
+//line collection_immutable/treeset.gala:894
 
 // SortBy returns an array of elements sorted by a key extracted from each element.
 func TreeSet_SortBy[K comparable, T comparable](s TreeSet[T], f func(T) K) Array[T] {
-//line collection_immutable/treeset.gala:908
+//line collection_immutable/treeset.gala:896
 	return Array_SortBy(TreeSet_ToArray[T](s), f)
 }
 
-//line collection_immutable/treeset.gala:909
+//line collection_immutable/treeset.gala:897
 
 // TreeSetEmpty extractor for pattern matching on empty sets.
 type TreeSetEmpty struct {
@@ -2095,32 +2074,48 @@ func (s TreeSetEmpty) Equal(other TreeSetEmpty) bool {
 	return true
 }
 
-//line collection_immutable/treeset.gala:912
+//line collection_immutable/treeset.gala:900
 func (tse TreeSetEmpty) Unapply(s any) Option[bool] {
-//line collection_immutable/treeset.gala:912
+//line collection_immutable/treeset.gala:900
 	{
-//line collection_immutable/treeset.gala:912
+//line collection_immutable/treeset.gala:900
 		_subj := s
 		{
-			_tmp_set, _tmp_91 := As[TreeSet[any]](_subj)
-			var _tmp_92 bool
-			if _tmp_91 {
+			_tmp_92, _tmp_91 := AsInstance[TreeSetInstance](_subj)
+			_tmp_set := any(_tmp_92)
+			if _tmp_91 && _tmp_92.IsTreeSet() {
 				set := _tmp_set
-				_tmp_92 = set.size.Get() == 0
-			}
-			if _tmp_92 {
-//line collection_immutable/treeset.gala:913
-				return Some[bool]{}.Apply(true)
+//line collection_immutable/treeset.gala:901
+				{
+//line collection_immutable/treeset.gala:901
+					_subj := set
+					{
+						_tmp_e, _tmp_93 := As[emptiable](_subj)
+						var _tmp_94 bool
+						if _tmp_93 {
+							e := _tmp_e
+							_tmp_94 = e.IsEmpty()
+						}
+						if _tmp_94 {
+//line collection_immutable/treeset.gala:902
+							return Some[bool]{}.Apply(true)
+						} else {
+//line collection_immutable/treeset.gala:903
+							return None[bool]{}.Apply()
+						}
+					}
+//line collection_immutable/treeset.gala:904
+				}
 			} else {
-//line collection_immutable/treeset.gala:914
+//line collection_immutable/treeset.gala:905
 				return None[bool]{}.Apply()
 			}
 		}
-//line collection_immutable/treeset.gala:915
+//line collection_immutable/treeset.gala:906
 	}
 }
 
-//line collection_immutable/treeset.gala:916
+//line collection_immutable/treeset.gala:907
 
 // TreeSetNonEmpty extractor for pattern matching on non-empty sets.
 type TreeSetNonEmpty struct {
@@ -2133,29 +2128,44 @@ func (s TreeSetNonEmpty) Equal(other TreeSetNonEmpty) bool {
 	return true
 }
 
-//line collection_immutable/treeset.gala:919
+//line collection_immutable/treeset.gala:910
 func (tsne TreeSetNonEmpty) Unapply(s any) Option[any] {
-//line collection_immutable/treeset.gala:919
+//line collection_immutable/treeset.gala:910
 	{
-//line collection_immutable/treeset.gala:919
+//line collection_immutable/treeset.gala:910
 		_subj := s
 		{
-			_tmp_set, _tmp_93 := As[TreeSet[any]](_subj)
-			var _tmp_94 bool
-			if _tmp_93 {
+			_tmp_96, _tmp_95 := AsInstance[TreeSetInstance](_subj)
+			_tmp_set := any(_tmp_96)
+			if _tmp_95 && _tmp_96.IsTreeSet() {
 				set := _tmp_set
-				_tmp_94 = set.size.Get() > 0
-			}
-			if _tmp_94 {
-				set := _tmp_set
-//line collection_immutable/treeset.gala:920
-				return Some[any]{}.Apply(set)
+//line collection_immutable/treeset.gala:911
+				{
+//line collection_immutable/treeset.gala:911
+					_subj := set
+					{
+						_tmp_e, _tmp_97 := As[emptiable](_subj)
+						var _tmp_98 bool
+						if _tmp_97 {
+							e := _tmp_e
+							_tmp_98 = !e.IsEmpty()
+						}
+						if _tmp_98 {
+//line collection_immutable/treeset.gala:912
+							return Some[any]{}.Apply(set)
+						} else {
+//line collection_immutable/treeset.gala:913
+							return None[any]{}.Apply()
+						}
+					}
+//line collection_immutable/treeset.gala:914
+				}
 			} else {
-//line collection_immutable/treeset.gala:921
+//line collection_immutable/treeset.gala:915
 				return None[any]{}.Apply()
 			}
 		}
-//line collection_immutable/treeset.gala:922
+//line collection_immutable/treeset.gala:916
 	}
 }
 func _unapply_Some_f7181c44[_T0 any](v Option[_T0]) Option[_T0] {

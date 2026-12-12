@@ -419,6 +419,31 @@ func As[T any](obj any) (T, bool) {
 	return zero, false
 }
 
+// AsInstance is As for I, the marker interface every instance of a generic
+// GALA type implements (`TupleInstance` for `case t: Tuple[_, _]`), on a value
+// of type any. Go matches an interface by its methods, so it also checks that
+// the value is an instance of that type: the type the marker is named for
+// (`Tuple`, `_` prefix and `Instance` suffix dropped), declared in the
+// marker's package, and no pointer. Another type may have a method of the
+// marker's name (`collection_mutable.Array`'s `IsArray`), and calling the
+// marker through a nil pointer to an instance would panic.
+func AsInstance[I any](obj any) (I, bool) {
+	var zero I
+	v, ok := As[I](obj)
+	if !ok {
+		return zero, false
+	}
+	found, marker := reflect.TypeOf(any(v)), reflect.TypeOf((*I)(nil)).Elem()
+	name, _, _ := strings.Cut(found.Name(), "[")
+	// The marker of a type named `_Foo` is `_FooInstance` too.
+	named := strings.TrimSuffix(marker.Name(), "Instance")
+	if found.Kind() == reflect.Pointer || found.PkgPath() != marker.PkgPath() ||
+		name != named && name != strings.TrimPrefix(named, "_") {
+		return zero, false
+	}
+	return v, true
+}
+
 // EqualComparable is GALA's == on two values of a type parameter constrained
 // by comparable: the transpiler lowers `a == b` on such a parameter to it.
 // They are equal when Go's == says so, or by their Equal method
@@ -765,4 +790,48 @@ func goroutineID() uint64 {
 		id = id*10 + uint64(c-'0')
 	}
 	return id
+}
+
+// stdTuple is implemented by the std tuple types, and by what embeds one: Go
+// promotes an embedded field's methods, unexported ones included.
+type stdTuple interface{ stdTupleArity() int }
+
+func (Tuple[A, B]) stdTupleArity() int                           { return 2 }
+func (Tuple3[A, B, C]) stdTupleArity() int                       { return 3 }
+func (Tuple4[A, B, C, D]) stdTupleArity() int                    { return 4 }
+func (Tuple5[A, B, C, D, E]) stdTupleArity() int                 { return 5 }
+func (Tuple6[A, B, C, D, E, F]) stdTupleArity() int              { return 6 }
+func (Tuple7[A, B, C, D, E, F, G]) stdTupleArity() int           { return 7 }
+func (Tuple8[A, B, C, D, E, F, G, H]) stdTupleArity() int        { return 8 }
+func (Tuple9[A, B, C, D, E, F, G, H, I]) stdTupleArity() int     { return 9 }
+func (Tuple10[A, B, C, D, E, F, G, H, I, J]) stdTupleArity() int { return 10 }
+
+// stdTupleTypeNames are the names of the std tuple types, without their type
+// arguments.
+var stdTupleTypeNames = map[string]bool{
+	"Tuple": true, "Tuple3": true, "Tuple4": true, "Tuple5": true, "Tuple6": true,
+	"Tuple7": true, "Tuple8": true, "Tuple9": true, "Tuple10": true,
+}
+
+// stdPackagePath is the import path of this package, which the tuple types
+// are declared in.
+var stdPackagePath = reflect.TypeOf(Tuple[int, int]{}).PkgPath()
+
+// TupleArity is for generated code: a tuple pattern of wildcards only,
+// `case (_, _)`, on a value of an interface or type-parameter type lowers to
+// it. It is the number of elements of v when v holds a std tuple (Tuple,
+// Tuple3, ..., Tuple10) of any element types, read through std's transparent
+// wrappers as As reads it, and 0 for any other value: a pointer to a tuple or
+// a struct embedding one included, as a typed tuple pattern matches neither.
+func TupleArity(v any) int {
+	t, ok := As[stdTuple](v)
+	if !ok {
+		return 0
+	}
+	rt := reflect.TypeOf(t)
+	name, _, _ := strings.Cut(rt.Name(), "[")
+	if rt.Kind() != reflect.Struct || rt.PkgPath() != stdPackagePath || !stdTupleTypeNames[name] {
+		return 0
+	}
+	return t.stdTupleArity()
 }

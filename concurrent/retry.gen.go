@@ -46,39 +46,52 @@ func ConstantBackoff(d Duration) func(int) Duration {
 	return func(_ int) Duration {
 //line concurrent/retry.gala:30
 		return d
+//line concurrent/retry.gala:30
 	}
 }
 
 //line concurrent/retry.gala:31
 
 // ExponentialBackoff returns a backoff function with exponential growth capped at max.
+// Every delay is at most max, the first one too: an initial delay above max is
+// max, so a max of zero or less means no wait. A delay that would double past
+// max is max; doubling stops there, so it never overflows, whatever max is. A
+// non-positive initial delay stays as it is.
 func ExponentialBackoff(initial Duration, _gala_max Duration) func(int) Duration {
-//line concurrent/retry.gala:34
+//line concurrent/retry.gala:38
+	var halfMax = _gala_max.Divide(2)
+//line concurrent/retry.gala:39
 	return func(attempt int) Duration {
-//line concurrent/retry.gala:35
+//line concurrent/retry.gala:40
+		if initial.Compare(_gala_max) > 0 {
+//line concurrent/retry.gala:41
+			return _gala_max
+		}
+//line concurrent/retry.gala:43
 		var d = initial
-//line concurrent/retry.gala:36
-		for i := 0; i < attempt; i++ {
-//line concurrent/retry.gala:37
-			d = d.Multiply(2)
-//line concurrent/retry.gala:38
-			if d.Compare(_gala_max) > 0 {
-//line concurrent/retry.gala:38
+//line concurrent/retry.gala:44
+		for i := 0; i < attempt && d.IsPositive(); i++ {
+//line concurrent/retry.gala:45
+			if d.Compare(halfMax) > 0 {
+//line concurrent/retry.gala:45
 				return _gala_max
 			}
+//line concurrent/retry.gala:46
+			d = d.Multiply(2)
 		}
-//line concurrent/retry.gala:40
+//line concurrent/retry.gala:48
 		return d
 	}
 }
 
-//line concurrent/retry.gala:42
+//line concurrent/retry.gala:51
 
 // NoBackoff returns a backoff function with zero delay.
 func NoBackoff() func(int) Duration {
-//line concurrent/retry.gala:45
+//line concurrent/retry.gala:54
 	return func(_ int) Duration {
-//line concurrent/retry.gala:45
+//line concurrent/retry.gala:54
 		return ZeroDuration()
+//line concurrent/retry.gala:54
 	}
 }

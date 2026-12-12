@@ -133,230 +133,106 @@ func (e Either[A, B]) IsRight() bool {
 
 //line std/either.gala:23
 
-// isLeft returns true if this is a Left, false otherwise.
-func isLeft(e any) bool {
-//line std/either.gala:25
-	{
-//line std/either.gala:25
-		_subj := e
-		var _tmp_5 Either[any, any]
-		_tmp_2 := 0
-		switch _tmp_3 := any(_subj).(type) {
-		case ImmutableUnwrapper, Transparent:
-			var _tmp_4 bool
-			if _tmp_5, _tmp_4 = As[Either[any, any]](_subj); _tmp_4 {
-				_tmp_2 = 1
-			}
-		case Either[any, any]:
-			_tmp_5, _tmp_2 = _tmp_3, 1
-		}
-		{
-			_tmp_ei, _tmp_1 := _tmp_5, _tmp_2 == 1
-			if _tmp_1 {
-				ei := _tmp_ei
+// GetLeft returns the left value if this is a Left, otherwise it panics.
+func (e Either[A, B]) GetLeft() A {
 //line std/either.gala:26
-				return ei.isLeft()
-			} else {
+	if e.isRight() {
 //line std/either.gala:27
-				return false
-			}
-		}
-//line std/either.gala:28
+		panic("Either.GetLeft on Right")
 	}
-}
-
 //line std/either.gala:29
+	return e.LeftValue.Get()
+}
 
-// isRight returns true if this is a Right, false otherwise.
-func isRight(e any) bool {
 //line std/either.gala:31
-	{
-//line std/either.gala:31
-		_subj := e
-		var _tmp_10 Either[any, any]
-		_tmp_7 := 0
-		switch _tmp_8 := any(_subj).(type) {
-		case ImmutableUnwrapper, Transparent:
-			var _tmp_9 bool
-			if _tmp_10, _tmp_9 = As[Either[any, any]](_subj); _tmp_9 {
-				_tmp_7 = 1
-			}
-		case Either[any, any]:
-			_tmp_10, _tmp_7 = _tmp_8, 1
-		}
-		{
-			_tmp_ei, _tmp_6 := _tmp_10, _tmp_7 == 1
-			if _tmp_6 {
-				ei := _tmp_ei
-//line std/either.gala:32
-				return ei.isRight()
-			} else {
-//line std/either.gala:33
-				return false
-			}
-		}
+
+// GetRight returns the right value if this is a Right, otherwise it panics.
+func (e Either[A, B]) GetRight() B {
 //line std/either.gala:34
-	}
-}
-
+	if e.isLeft() {
 //line std/either.gala:35
-
-// getLeftValue returns the left value if this is a Left, otherwise it returns nil.
-func getLeftValue(e any) any {
-//line std/either.gala:37
-	{
-//line std/either.gala:37
-		_subj := e
-		{
-			_tmp_ei, _tmp_11 := As[Either[any, any]](_subj)
-			var _tmp_12 bool
-			if _tmp_11 {
-				ei := _tmp_ei
-				_tmp_12 = ei.isLeft()
-			}
-			if _tmp_12 {
-				ei := _tmp_ei
-//line std/either.gala:38
-				return ei.LeftValue.Get()
-			} else {
-//line std/either.gala:39
-				return nil
-			}
-		}
-//line std/either.gala:40
+		panic("Either.GetRight on Left")
 	}
+//line std/either.gala:37
+	return e.RightValue.Get()
 }
 
-//line std/either.gala:41
+//line std/either.gala:39
 
-// getRightValue returns the right value if this is a Right, otherwise it returns nil.
-func getRightValue(e any) any {
+// Swap returns the left as right and vice versa.
+func Either_Swap[A any, B any](e Either[A, B]) Either[B, A] {
+//line std/either.gala:42
+	if e.isLeft() {
 //line std/either.gala:43
-	{
-//line std/either.gala:43
-		_subj := e
-		{
-			_tmp_ei, _tmp_13 := As[Either[any, any]](_subj)
-			var _tmp_14 bool
-			if _tmp_13 {
-				ei := _tmp_ei
-				_tmp_14 = ei.isRight()
-			}
-			if _tmp_14 {
-				ei := _tmp_ei
-//line std/either.gala:44
-				return ei.RightValue.Get()
-			} else {
-//line std/either.gala:45
-				return nil
-			}
-		}
-//line std/either.gala:46
+		return Right[B, A]{}.Apply(e.LeftValue.Get())
 	}
+//line std/either.gala:45
+	return Left[B, A]{}.Apply(e.RightValue.Get())
 }
 
 //line std/either.gala:47
 
-// GetLeft returns the left value if this is a Left, otherwise it panics.
-func (e Either[A, B]) GetLeft() A {
-//line std/either.gala:50
-	if e.isRight() {
-//line std/either.gala:51
-		panic("Either.GetLeft on Right")
-	}
-//line std/either.gala:53
-	return e.LeftValue.Get()
-}
-
-//line std/either.gala:55
-
-// GetRight returns the right value if this is a Right, otherwise it panics.
-func (e Either[A, B]) GetRight() B {
-//line std/either.gala:58
-	if e.isLeft() {
-//line std/either.gala:59
-		panic("Either.GetRight on Left")
-	}
-//line std/either.gala:61
-	return e.RightValue.Get()
-}
-
-//line std/either.gala:63
-
-// Swap returns the left as right and vice versa.
-func Either_Swap[A any, B any](e Either[A, B]) Either[B, A] {
-//line std/either.gala:66
-	if e.isLeft() {
-//line std/either.gala:67
-		return Right[B, A]{}.Apply(e.LeftValue.Get())
-	}
-//line std/either.gala:69
-	return Left[B, A]{}.Apply(e.RightValue.Get())
-}
-
-//line std/either.gala:71
-
 // OnRight executes a callback with the right value if this is a Right,
 // returns the original Either unchanged (for chaining).
 func (e Either[A, B]) OnRight(f func(B)) Either[A, B] {
-//line std/either.gala:75
+//line std/either.gala:51
 	if e.isRight() {
-//line std/either.gala:76
+//line std/either.gala:52
 		f(e.RightValue.Get())
 	}
-//line std/either.gala:78
+//line std/either.gala:54
 	return e
 }
 
-//line std/either.gala:80
+//line std/either.gala:56
 
 // OnLeft executes a callback with the left value if this is a Left,
 // returns the original Either unchanged (for chaining).
 func (e Either[A, B]) OnLeft(f func(A)) Either[A, B] {
-//line std/either.gala:84
+//line std/either.gala:60
 	if e.isLeft() {
-//line std/either.gala:85
+//line std/either.gala:61
 		f(e.LeftValue.Get())
 	}
-//line std/either.gala:87
+//line std/either.gala:63
 	return e
 }
 
-//line std/either.gala:89
+//line std/either.gala:65
 
 // Fold applies f1 to the left value or f2 to the right value.
 func Either_Fold[C any, A any, B any](e Either[A, B], f1 func(A) C, f2 func(B) C) C {
-//line std/either.gala:92
+//line std/either.gala:68
 	if e.isLeft() {
-//line std/either.gala:93
+//line std/either.gala:69
 		return f1(e.LeftValue.Get())
 	}
-//line std/either.gala:95
+//line std/either.gala:71
 	return f2(e.RightValue.Get())
 }
 
-//line std/either.gala:97
+//line std/either.gala:73
 
 // Map applies a function to the right value if this is a Right.
 func Either_Map[C any, A any, B any](e Either[A, B], f func(B) C) Either[A, C] {
-//line std/either.gala:100
+//line std/either.gala:76
 	if e.isLeft() {
-//line std/either.gala:101
+//line std/either.gala:77
 		return Left[A, C]{}.Apply(e.LeftValue.Get())
 	}
-//line std/either.gala:103
+//line std/either.gala:79
 	return Right[A, C]{}.Apply(f(e.RightValue.Get()))
 }
 
-//line std/either.gala:105
+//line std/either.gala:81
 
 // FlatMap applies a function to the right value if this is a Right.
 func Either_FlatMap[C any, A any, B any](e Either[A, B], f func(B) Either[A, C]) Either[A, C] {
-//line std/either.gala:108
+//line std/either.gala:84
 	if e.isLeft() {
-//line std/either.gala:109
+//line std/either.gala:85
 		return Left[A, C]{}.Apply(e.LeftValue.Get())
 	}
-//line std/either.gala:111
+//line std/either.gala:87
 	return f(e.RightValue.Get())
 }

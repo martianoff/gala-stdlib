@@ -2,7 +2,6 @@
 
 package strings
 
-import "unicode/utf8"
 import (
 	. "go.gala.fyi/stdlib/collection_immutable"
 	cm "go.gala.fyi/stdlib/collection_mutable"
@@ -11,189 +10,190 @@ import (
 	. "go.gala.fyi/stdlib/std"
 	gostrings "strings"
 	"unicode"
+	"unicode/utf8"
 )
 
-//line strings/strings.gala:33
+//line strings/strings.gala:34
 
 // Contains reports whether `substr` is within `s`.
 func Contains(s string, substr string) bool {
-//line strings/strings.gala:35
+//line strings/strings.gala:36
 	return gostrings.Contains(s, substr)
 }
 
-//line strings/strings.gala:36
+//line strings/strings.gala:37
 
 // HasPrefix reports whether `s` begins with `prefix`.
 func HasPrefix(s string, prefix string) bool {
-//line strings/strings.gala:38
+//line strings/strings.gala:39
 	return gostrings.HasPrefix(s, prefix)
 }
 
-//line strings/strings.gala:39
+//line strings/strings.gala:40
 
 // HasSuffix reports whether `s` ends with `suffix`.
 func HasSuffix(s string, suffix string) bool {
-//line strings/strings.gala:41
+//line strings/strings.gala:42
 	return gostrings.HasSuffix(s, suffix)
 }
 
-//line strings/strings.gala:42
+//line strings/strings.gala:43
 
 // EqualFold reports whether `a` and `b` are equal under Unicode
 // case-folding. ASCII or non-ASCII.
 func EqualFold(a string, b string) bool {
-//line strings/strings.gala:45
+//line strings/strings.gala:46
 	return gostrings.EqualFold(a, b)
 }
 
-//line strings/strings.gala:46
+//line strings/strings.gala:47
 
 // LastIndex returns the byte index of the last instance of `substr` in
 // `s`, or -1 if `substr` is not present.
 func LastIndex(s string, substr string) int {
-//line strings/strings.gala:49
+//line strings/strings.gala:50
 	return gostrings.LastIndex(s, substr)
 }
 
-//line strings/strings.gala:50
+//line strings/strings.gala:51
 
 // TrimSpace returns `s` with leading and trailing white space removed
 // (per Unicode IsSpace).
 func TrimSpace(s string) string {
-//line strings/strings.gala:53
+//line strings/strings.gala:54
 	return gostrings.TrimSpace(s)
 }
 
-//line strings/strings.gala:54
+//line strings/strings.gala:55
 
 // Trim returns `s` with all leading and trailing Unicode code points
 // contained in `cutset` removed.
 func Trim(s string, cutset string) string {
-//line strings/strings.gala:57
+//line strings/strings.gala:58
 	return gostrings.Trim(s, cutset)
 }
 
-//line strings/strings.gala:58
+//line strings/strings.gala:59
 
 // TrimLeft returns `s` with all leading Unicode code points contained in
 // `cutset` removed.
 func TrimLeft(s string, cutset string) string {
-//line strings/strings.gala:61
+//line strings/strings.gala:62
 	return gostrings.TrimLeft(s, cutset)
 }
 
-//line strings/strings.gala:62
+//line strings/strings.gala:63
 
 // TrimRight returns `s` with all trailing Unicode code points contained
 // in `cutset` removed.
 func TrimRight(s string, cutset string) string {
-//line strings/strings.gala:65
+//line strings/strings.gala:66
 	return gostrings.TrimRight(s, cutset)
 }
 
-//line strings/strings.gala:66
+//line strings/strings.gala:67
 
 // TrimPrefix returns `s` without the provided leading `prefix`. If `s`
 // doesn't start with `prefix`, it is returned unchanged.
 func TrimPrefix(s string, prefix string) string {
-//line strings/strings.gala:69
+//line strings/strings.gala:70
 	return gostrings.TrimPrefix(s, prefix)
 }
 
-//line strings/strings.gala:70
+//line strings/strings.gala:71
 
 // TrimSuffix returns `s` without the provided trailing `suffix`. If `s`
 // doesn't end with `suffix`, it is returned unchanged.
 func TrimSuffix(s string, suffix string) string {
-//line strings/strings.gala:73
+//line strings/strings.gala:74
 	return gostrings.TrimSuffix(s, suffix)
 }
 
-//line strings/strings.gala:74
+//line strings/strings.gala:75
 
 // ToLower returns `s` with all Unicode letters mapped to lowercase.
 func ToLower(s string) string {
-//line strings/strings.gala:76
+//line strings/strings.gala:77
 	return gostrings.ToLower(s)
 }
 
-//line strings/strings.gala:77
+//line strings/strings.gala:78
 
 // ToUpper returns `s` with all Unicode letters mapped to uppercase.
 func ToUpper(s string) string {
-//line strings/strings.gala:79
+//line strings/strings.gala:80
 	return gostrings.ToUpper(s)
 }
 
-//line strings/strings.gala:80
+//line strings/strings.gala:81
 
 // Repeat returns a new string consisting of `count` copies of `s`. Panics
 // for negative `count` or if the result would overflow (same contract as
 // Go's `strings.Repeat`).
 func Repeat(s string, count int) string {
-//line strings/strings.gala:84
+//line strings/strings.gala:85
 	return gostrings.Repeat(s, count)
 }
 
-//line strings/strings.gala:85
+//line strings/strings.gala:86
 
 // Replace returns a copy of `s` with the first `n` non-overlapping
 // instances of `old` replaced by `new`. If `n < 0`, all instances are
 // replaced.
 func Replace(s string, old string, _gala_new string, n int) string {
-//line strings/strings.gala:90
+//line strings/strings.gala:91
 	return gostrings.Replace(s, old, _gala_new, n)
 }
 
-//line strings/strings.gala:91
+//line strings/strings.gala:92
 
 // ReplaceAll returns a copy of `s` with all non-overlapping instances of
 // `old` replaced by `new`.
 func ReplaceAll(s string, old string, _gala_new string) string {
-//line strings/strings.gala:95
+//line strings/strings.gala:96
 	return gostrings.ReplaceAll(s, old, _gala_new)
 }
 
-//line strings/strings.gala:96
+//line strings/strings.gala:97
 
 // Split slices `s` into all substrings separated by `sep` and returns
 // them as a GALA Array. If `sep` is empty, Split returns one entry per
 // rune of `s` (Go's behaviour).
 func Split(s string, sep string) Array[string] {
-//line strings/strings.gala:101
+//line strings/strings.gala:102
 	return ArrayFromSlice[string](gostrings.Split(s, sep))
 }
 
-//line strings/strings.gala:102
+//line strings/strings.gala:103
 
 // SplitN slices `s` into substrings separated by `sep`. The count `n`
 // limits the number of substrings: `n > 0` caps the slice; `n == 0`
 // returns nil; `n < 0` returns all substrings (Go's behaviour).
 func SplitN(s string, sep string, n int) Array[string] {
-//line strings/strings.gala:107
+//line strings/strings.gala:108
 	return ArrayFromSlice[string](gostrings.SplitN(s, sep, n))
 }
 
-//line strings/strings.gala:108
+//line strings/strings.gala:109
 
 // Fields splits `s` around each instance of one or more consecutive
 // white-space characters, returning the substrings as a GALA Array.
 // Returns an empty Array if `s` contains only white space.
 func Fields(s string) Array[string] {
-//line strings/strings.gala:113
+//line strings/strings.gala:114
 	return ArrayFromSlice[string](gostrings.Fields(s))
 }
 
-//line strings/strings.gala:114
+//line strings/strings.gala:115
 
 // Join concatenates the elements of `parts`, inserting `sep` between
 // adjacent elements.
 func Join(parts Array[string], sep string) string {
-//line strings/strings.gala:118
+//line strings/strings.gala:119
 	return gostrings.Join(parts.ToGoSlice(), sep)
 }
 
-//line strings/strings.gala:124
+//line strings/strings.gala:125
 
 // Str is an immutable string wrapper storing runes lazily and a cached Go string.
 type Str struct {
@@ -204,713 +204,822 @@ type Str struct {
 func (s Str) Copy() Str {
 	return Str{runes: s.runes.Copy(), str: s.str}
 }
-func (s Str) Equal(other Str) bool {
-	return s.runes.Equal(other.runes) && s.str.Get() == other.str.Get()
-}
 
-//line strings/strings.gala:130
+//line strings/strings.gala:131
 
 // S creates a Str from a native Go string.
 func S(s string) Str {
-//line strings/strings.gala:132
+//line strings/strings.gala:133
 	return strFromString(s)
 }
 
-//line strings/strings.gala:133
+//line strings/strings.gala:134
 
 // strFromString creates a Str from a Go string, deferring rune conversion.
 func strFromString(s string) Str {
-//line strings/strings.gala:135
+//line strings/strings.gala:136
 	return Str{runes: NewImmutable(lazy.New[Array[rune]](func() Array[rune] {
-//line strings/strings.gala:135
+//line strings/strings.gala:136
 		return stringToRunes(s)
 	})), str: NewImmutable(s)}
 }
 
-//line strings/strings.gala:136
+//line strings/strings.gala:137
 
 // strFromRunes creates a Str from an Array of runes.
 func strFromRunes(runes Array[rune]) Str {
-//line strings/strings.gala:138
+//line strings/strings.gala:139
 	return Str{runes: NewImmutable(lazy.Of(runes)), str: NewImmutable(string(runes.ToGoSlice()))}
 }
 
-//line strings/strings.gala:139
+//line strings/strings.gala:140
 
 // emptyStr creates an empty Str.
 func emptyStr() Str {
-//line strings/strings.gala:141
+//line strings/strings.gala:142
 	return Str{runes: NewImmutable(lazy.Of(EmptyArray[rune]())), str: NewImmutable("")}
 }
 
-//line strings/strings.gala:142
+//line strings/strings.gala:143
 
 // stringToRunes converts a string to an Array of runes in one bulk build: a
 // single string-to-rune-slice conversion, then the Array's bottom-up
 // construction. Each invalid UTF-8 byte decodes to one U+FFFD, exactly as
 // ranging over the string does.
 func stringToRunes(s string) Array[rune] {
-//line strings/strings.gala:147
+//line strings/strings.gala:148
 	return ArrayFromSlice(go_interop.ToRunes(s))
 }
 
-//line strings/strings.gala:148
+//line strings/strings.gala:149
 
 // runesToString converts an Array of runes to a string.
 func runesToString(runes Array[rune]) string {
-//line strings/strings.gala:150
+//line strings/strings.gala:151
 	return string(runes.ToGoSlice())
 }
 
-//line strings/strings.gala:151
+//line strings/strings.gala:152
 
 // Length returns the number of runes. O(1).
 func (s Str) Length() int {
-//line strings/strings.gala:153
+//line strings/strings.gala:154
 	return s.runes.Get().Get().Length()
 }
 
-//line strings/strings.gala:154
+//line strings/strings.gala:155
 
 // IsEmpty returns true if the string has zero length.
 func (s Str) IsEmpty() bool {
-//line strings/strings.gala:156
+//line strings/strings.gala:157
 	return s.str.Get() == ""
 }
 
-//line strings/strings.gala:157
+//line strings/strings.gala:158
 
 // NonEmpty returns true if the string has at least one character.
 func (s Str) NonEmpty() bool {
-//line strings/strings.gala:159
+//line strings/strings.gala:160
 	return s.str.Get() != ""
 }
 
-//line strings/strings.gala:160
+//line strings/strings.gala:161
 
 // ToString returns the underlying Go string. O(1) cached.
 func (s Str) ToString() string {
-//line strings/strings.gala:162
+//line strings/strings.gala:163
 	return s.str.Get()
 }
 
-//line strings/strings.gala:163
+//line strings/strings.gala:164
 
 // ToUpper returns uppercase.
 func (s Str) ToUpper() Str {
-//line strings/strings.gala:165
+//line strings/strings.gala:166
 	return strFromString(gostrings.ToUpper(s.str.Get()))
 }
 
-//line strings/strings.gala:166
+//line strings/strings.gala:167
 
 // ToLower returns lowercase.
 func (s Str) ToLower() Str {
-//line strings/strings.gala:168
+//line strings/strings.gala:169
 	return strFromString(gostrings.ToLower(s.str.Get()))
 }
 
-//line strings/strings.gala:169
+//line strings/strings.gala:170
 
 // Trim returns trimmed string.
 func (s Str) Trim() Str {
-//line strings/strings.gala:171
+//line strings/strings.gala:172
 	return strFromString(gostrings.TrimSpace(s.str.Get()))
 }
 
-//line strings/strings.gala:172
+//line strings/strings.gala:173
 
 // TrimLeft returns left-trimmed string.
 func (s Str) TrimLeft() Str {
-//line strings/strings.gala:174
+//line strings/strings.gala:175
 	return strFromString(gostrings.TrimLeftFunc(s.str.Get(), unicode.IsSpace))
 }
 
-//line strings/strings.gala:175
+//line strings/strings.gala:176
 
 // TrimRight returns right-trimmed string.
 func (s Str) TrimRight() Str {
-//line strings/strings.gala:177
+//line strings/strings.gala:178
 	return strFromString(gostrings.TrimRightFunc(s.str.Get(), unicode.IsSpace))
 }
 
-//line strings/strings.gala:178
+//line strings/strings.gala:179
 
 // TrimPrefix removes prefix.
 func (s Str) TrimPrefix(prefix string) Str {
-//line strings/strings.gala:180
+//line strings/strings.gala:181
 	return strFromString(gostrings.TrimPrefix(s.str.Get(), prefix))
 }
 
-//line strings/strings.gala:181
+//line strings/strings.gala:182
 
 // TrimSuffix removes suffix.
 func (s Str) TrimSuffix(suffix string) Str {
-//line strings/strings.gala:183
+//line strings/strings.gala:184
 	return strFromString(gostrings.TrimSuffix(s.str.Get(), suffix))
 }
 
-//line strings/strings.gala:184
+//line strings/strings.gala:185
 
 // Replace replaces first occurrence.
 func (s Str) Replace(old string, _gala_new string) Str {
-//line strings/strings.gala:186
+//line strings/strings.gala:187
 	return strFromString(gostrings.Replace(s.str.Get(), old, _gala_new, 1))
 }
 
-//line strings/strings.gala:187
+//line strings/strings.gala:188
 
 // ReplaceAll replaces all occurrences.
 func (s Str) ReplaceAll(old string, _gala_new string) Str {
-//line strings/strings.gala:189
+//line strings/strings.gala:190
 	return strFromString(gostrings.ReplaceAll(s.str.Get(), old, _gala_new))
 }
 
-//line strings/strings.gala:190
+//line strings/strings.gala:191
 
-// Contains returns true if the string contains the substring.
+// Contains returns true if the string contains the substring, by bytes: for a
+// search text that is not valid UTF-8 it can be true where IndexOf finds no
+// occurrence on rune boundaries.
 func (s Str) Contains(substr string) bool {
-//line strings/strings.gala:192
-	return gostrings.Contains(s.str.Get(), substr)
-}
-
-//line strings/strings.gala:193
-
-// ContainsAny returns true if contains any chars.
-func (s Str) ContainsAny(chars string) bool {
 //line strings/strings.gala:195
-	return gostrings.ContainsAny(s.str.Get(), chars)
+	return gostrings.Contains(s.str.Get(), substr)
 }
 
 //line strings/strings.gala:196
 
-// StartsWith checks prefix.
-func (s Str) StartsWith(prefix string) bool {
+// ContainsAny returns true if contains any chars.
+func (s Str) ContainsAny(chars string) bool {
 //line strings/strings.gala:198
-	return gostrings.HasPrefix(s.str.Get(), prefix)
+	return gostrings.ContainsAny(s.str.Get(), chars)
 }
 
 //line strings/strings.gala:199
 
-// EndsWith checks suffix.
-func (s Str) EndsWith(suffix string) bool {
+// StartsWith checks prefix.
+func (s Str) StartsWith(prefix string) bool {
 //line strings/strings.gala:201
-	return gostrings.HasSuffix(s.str.Get(), suffix)
+	return gostrings.HasPrefix(s.str.Get(), prefix)
 }
 
 //line strings/strings.gala:202
 
-// Count counts occurrences.
-func (s Str) Count(substr string) int {
+// EndsWith checks suffix.
+func (s Str) EndsWith(suffix string) bool {
 //line strings/strings.gala:204
-	return gostrings.Count(s.str.Get(), substr)
+	return gostrings.HasSuffix(s.str.Get(), suffix)
 }
 
 //line strings/strings.gala:205
 
+// Count counts occurrences.
+func (s Str) Count(substr string) int {
+//line strings/strings.gala:207
+	return gostrings.Count(s.str.Get(), substr)
+}
+
+//line strings/strings.gala:208
+
 // CharAt returns the rune at the given index.
 func (s Str) CharAt(index int) Option[rune] {
-//line strings/strings.gala:208
+//line strings/strings.gala:211
 	if index < 0 || index >= s.runes.Get().Get().Length() {
-//line strings/strings.gala:209
+//line strings/strings.gala:212
 		return None[rune]{}.Apply()
 	}
-//line strings/strings.gala:211
+//line strings/strings.gala:214
 	return Some[rune]{}.Apply(s.runes.Get().Get().Get(index))
 }
 
-//line strings/strings.gala:213
+//line strings/strings.gala:216
 
 // Substring returns a new Str from start (inclusive) to end (exclusive).
 func (s Str) Substring(start int, end int) Str {
-//line strings/strings.gala:216
-	var length = s.runes.Get().Get().Length()
-//line strings/strings.gala:217
-	var actualStart = _gala_max(0, _gala_min(start, length))
-//line strings/strings.gala:218
-	var actualEnd = _gala_max(actualStart, _gala_min(end, length))
 //line strings/strings.gala:219
+	var length = s.runes.Get().Get().Length()
+//line strings/strings.gala:220
+	var actualStart = _gala_max(0, _gala_min(start, length))
+//line strings/strings.gala:221
+	var actualEnd = _gala_max(actualStart, _gala_min(end, length))
+//line strings/strings.gala:222
 	return strFromRunes(s.runes.Get().Get().Slice(actualStart, actualEnd))
 }
 
-//line strings/strings.gala:221
+//line strings/strings.gala:224
 
 // Take returns the first n characters.
 func (s Str) Take(n int) Str {
-//line strings/strings.gala:224
+//line strings/strings.gala:227
 	if n <= 0 {
-//line strings/strings.gala:225
+//line strings/strings.gala:228
 		return emptyStr()
 	}
-//line strings/strings.gala:227
+//line strings/strings.gala:230
 	return strFromRunes(s.runes.Get().Get().Take(n))
 }
 
-//line strings/strings.gala:229
+//line strings/strings.gala:232
 
 // TakeRight returns last n characters.
 func (s Str) TakeRight(n int) Str {
-//line strings/strings.gala:232
+//line strings/strings.gala:235
 	if n <= 0 {
-//line strings/strings.gala:233
+//line strings/strings.gala:236
 		return emptyStr()
 	}
-//line strings/strings.gala:235
+//line strings/strings.gala:238
 	var length = s.runes.Get().Get().Length()
-//line strings/strings.gala:236
+//line strings/strings.gala:239
 	if n >= length {
-//line strings/strings.gala:237
+//line strings/strings.gala:240
 		return s
 	}
-//line strings/strings.gala:239
+//line strings/strings.gala:242
 	return strFromRunes(s.runes.Get().Get().Drop(length - n))
 }
 
-//line strings/strings.gala:241
+//line strings/strings.gala:244
 
 // Drop returns with first n characters removed.
 func (s Str) Drop(n int) Str {
-//line strings/strings.gala:244
+//line strings/strings.gala:247
 	if n <= 0 {
-//line strings/strings.gala:245
+//line strings/strings.gala:248
 		return s
 	}
-//line strings/strings.gala:247
+//line strings/strings.gala:250
 	return strFromRunes(s.runes.Get().Get().Drop(n))
 }
 
-//line strings/strings.gala:249
+//line strings/strings.gala:252
 
 // DropRight returns with last n characters removed.
 func (s Str) DropRight(n int) Str {
-//line strings/strings.gala:252
+//line strings/strings.gala:255
 	if n <= 0 {
-//line strings/strings.gala:253
+//line strings/strings.gala:256
 		return s
 	}
-//line strings/strings.gala:255
+//line strings/strings.gala:258
 	var length = s.runes.Get().Get().Length()
-//line strings/strings.gala:256
+//line strings/strings.gala:259
 	if n >= length {
-//line strings/strings.gala:257
+//line strings/strings.gala:260
 		return emptyStr()
 	}
-//line strings/strings.gala:259
+//line strings/strings.gala:262
 	return strFromRunes(s.runes.Get().Get().Take(length - n))
-}
-
-//line strings/strings.gala:261
-
-// Reverse returns reversed string.
-func (s Str) Reverse() Str {
-//line strings/strings.gala:263
-	return strFromRunes(s.runes.Get().Get().Reverse())
 }
 
 //line strings/strings.gala:264
 
+// Reverse returns reversed string.
+func (s Str) Reverse() Str {
+//line strings/strings.gala:266
+	return strFromRunes(s.runes.Get().Get().Reverse())
+}
+
+//line strings/strings.gala:267
+
 // Repeat returns repeated string.
 func (s Str) Repeat(n int) Str {
-//line strings/strings.gala:267
+//line strings/strings.gala:270
 	if n <= 0 {
-//line strings/strings.gala:268
+//line strings/strings.gala:271
 		return emptyStr()
 	}
-//line strings/strings.gala:270
+//line strings/strings.gala:273
 	return strFromString(gostrings.Repeat(s.str.Get(), n))
 }
 
-//line strings/strings.gala:272
+//line strings/strings.gala:275
 
 // PadLeft pads on the left.
 func (s Str) PadLeft(length int, pad rune) Str {
-//line strings/strings.gala:275
+//line strings/strings.gala:278
 	if s.Length() >= length {
-//line strings/strings.gala:276
+//line strings/strings.gala:279
 		return s
 	}
-//line strings/strings.gala:278
+//line strings/strings.gala:281
 	var padCount = length - s.Length()
-//line strings/strings.gala:279
+//line strings/strings.gala:282
 	return strFromRunes(ArrayFill(padCount, pad).AppendAll(s.runes.Get().Get()))
 }
 
-//line strings/strings.gala:281
+//line strings/strings.gala:284
 
 // PadRight pads on the right.
 func (s Str) PadRight(length int, pad rune) Str {
-//line strings/strings.gala:284
+//line strings/strings.gala:287
 	if s.Length() >= length {
-//line strings/strings.gala:285
+//line strings/strings.gala:288
 		return s
 	}
-//line strings/strings.gala:287
+//line strings/strings.gala:290
 	var padCount = length - s.Length()
-//line strings/strings.gala:288
+//line strings/strings.gala:291
 	return strFromRunes(s.runes.Get().Get().AppendAll(ArrayFill(padCount, pad)))
 }
 
-//line strings/strings.gala:290
+//line strings/strings.gala:293
 
 // Center pads on both sides.
 func (s Str) Center(length int, pad rune) Str {
-//line strings/strings.gala:293
+//line strings/strings.gala:296
 	if s.Length() >= length {
-//line strings/strings.gala:294
+//line strings/strings.gala:297
 		return s
 	}
-//line strings/strings.gala:296
-	var totalPad = length - s.Length()
-//line strings/strings.gala:297
-	var leftPad = totalPad / 2
-//line strings/strings.gala:298
-	var rightPad = totalPad - leftPad
 //line strings/strings.gala:299
+	var totalPad = length - s.Length()
+//line strings/strings.gala:300
+	var leftPad = totalPad / 2
+//line strings/strings.gala:301
+	var rightPad = totalPad - leftPad
+//line strings/strings.gala:302
 	return strFromRunes(ArrayFill(leftPad, pad).AppendAll(s.runes.Get().Get()).AppendAll(ArrayFill(rightPad, pad)))
 }
 
-//line strings/strings.gala:301
+//line strings/strings.gala:304
 
 // Capitalize capitalizes first character.
 func (s Str) Capitalize() Str {
-//line strings/strings.gala:304
+//line strings/strings.gala:307
 	if s.IsEmpty() {
-//line strings/strings.gala:305
+//line strings/strings.gala:308
 		return s
 	}
-//line strings/strings.gala:307
+//line strings/strings.gala:310
 	var runes = s.runes.Get().Get()
-//line strings/strings.gala:308
+//line strings/strings.gala:311
 	return strFromRunes(runes.Updated(0, unicode.ToUpper(runes.Head())))
 }
 
-//line strings/strings.gala:310
+//line strings/strings.gala:313
 
 // Uncapitalize uncapitalizes first character.
 func (s Str) Uncapitalize() Str {
-//line strings/strings.gala:313
+//line strings/strings.gala:316
 	if s.IsEmpty() {
-//line strings/strings.gala:314
+//line strings/strings.gala:317
 		return s
 	}
-//line strings/strings.gala:316
+//line strings/strings.gala:319
 	var runes = s.runes.Get().Get()
-//line strings/strings.gala:317
+//line strings/strings.gala:320
 	return strFromRunes(runes.Updated(0, unicode.ToLower(runes.Head())))
 }
 
-//line strings/strings.gala:319
+//line strings/strings.gala:322
 
 // TitleCase capitalizes each whitespace-separated word.
 // "hello world" -> "Hello World", "perf_guide" -> "Perf_guide".
 // Whitespace runs collapse to a single space (matches strings.Fields).
 // Empty input returns empty.
 func (s Str) TitleCase() Str {
-//line strings/strings.gala:324
+//line strings/strings.gala:327
 	return JoinStrs(Array_Map(s.Words(), func(w Str) Str {
-//line strings/strings.gala:324
+//line strings/strings.gala:327
 		return w.Capitalize()
+//line strings/strings.gala:327
 	}), " ")
 }
 
-//line strings/strings.gala:325
+//line strings/strings.gala:328
 
 // Split splits the string by separator.
 func (s Str) Split(sep string) Array[Str] {
-//line strings/strings.gala:328
+//line strings/strings.gala:331
 	return Array_Map(ArrayFromSlice(gostrings.Split(s.str.Get(), sep)), strFromString)
 }
 
-//line strings/strings.gala:329
+//line strings/strings.gala:332
 
 // SplitAt splits at index.
 func (s Str) SplitAt(index int) Tuple[Str, Str] {
-//line strings/strings.gala:332
+//line strings/strings.gala:335
 	var actualIndex = _gala_max(0, _gala_min(index, s.Length()))
-//line strings/strings.gala:333
+//line strings/strings.gala:336
 	return Tuple[Str, Str]{V1: NewImmutable(strFromRunes(s.runes.Get().Get().Take(actualIndex))), V2: NewImmutable(strFromRunes(s.runes.Get().Get().Drop(actualIndex)))}
 }
 
-//line strings/strings.gala:335
+//line strings/strings.gala:338
 
 // Lines splits into lines.
 func (s Str) Lines() Array[Str] {
-//line strings/strings.gala:338
+//line strings/strings.gala:341
 	var normalized = gostrings.ReplaceAll(s.str.Get(), "\r\n", "\n")
-//line strings/strings.gala:339
+//line strings/strings.gala:342
 	return Array_Map(ArrayFromSlice(gostrings.Split(normalized, "\n")), strFromString)
 }
 
-//line strings/strings.gala:341
+//line strings/strings.gala:344
 
 // Words splits into words.
 func (s Str) Words() Array[Str] {
-//line strings/strings.gala:344
+//line strings/strings.gala:347
 	return Array_Map(ArrayFromSlice(gostrings.Fields(s.str.Get())), strFromString)
 }
 
-//line strings/strings.gala:345
+//line strings/strings.gala:348
 
 // JoinStrs joins a sequence of Str values with a separator. The
 // `string`-shaped sibling lives under the bare name `Join`.
 func JoinStrs(strs Array[Str], sep string) Str {
-//line strings/strings.gala:349
+//line strings/strings.gala:352
 	if strs.IsEmpty() {
-//line strings/strings.gala:350
+//line strings/strings.gala:353
 		return emptyStr()
 	}
-//line strings/strings.gala:352
+//line strings/strings.gala:355
 	return strFromString(gostrings.Join(Array_Map(strs, func(x Str) string {
-//line strings/strings.gala:352
+//line strings/strings.gala:355
 		return x.str.Get()
 	}).ToGoSlice(), sep))
 }
 
-//line strings/strings.gala:354
+//line strings/strings.gala:357
 
 // Concat concatenates strings.
 func (s Str) Concat(other Str) Str {
-//line strings/strings.gala:357
-	var newRunes = lazy.New[Array[rune]](func() Array[rune] {
-//line strings/strings.gala:357
-		return s.runes.Get().Get().AppendAll(other.runes.Get().Get())
-	})
-//line strings/strings.gala:358
-	return Str{runes: NewImmutable(newRunes), str: NewImmutable(s.str.Get() + other.str.Get())}
-}
-
 //line strings/strings.gala:360
-
-// Plus is an alias for Concat.
-func (s Str) Plus(other Str) Str {
-//line strings/strings.gala:362
-	return s.Concat(other)
+	var newRunes = lazy.New[Array[rune]](func() Array[rune] {
+//line strings/strings.gala:360
+		return s.runes.Get().Get().AppendAll(other.runes.Get().Get())
+//line strings/strings.gala:360
+	})
+//line strings/strings.gala:361
+	return Str{runes: NewImmutable(newRunes), str: NewImmutable(s.str.Get() + other.str.Get())}
 }
 
 //line strings/strings.gala:363
 
-// Equals compares for equality.
-func (s Str) Equals(other Str) bool {
+// Plus is an alias for Concat.
+func (s Str) Plus(other Str) Str {
 //line strings/strings.gala:365
-	return s.str.Get() == other.str.Get()
+	return s.Concat(other)
 }
 
 //line strings/strings.gala:366
 
-// EqualsIgnoreCase compares ignoring case.
-func (s Str) EqualsIgnoreCase(other Str) bool {
+// Equals compares for equality; it is the same as ==.
+func (s Str) Equals(other Str) bool {
 //line strings/strings.gala:368
-	return gostrings.EqualFold(s.str.Get(), other.str.Get())
+	return s.Equal(other)
 }
 
 //line strings/strings.gala:369
 
-// Compare compares lexicographically.
-func (s Str) Compare(other Str) int {
-//line strings/strings.gala:371
-	return gostrings.Compare(s.str.Get(), other.str.Get())
-}
-
+// Equal compares the text byte for byte, as == does for two strings, so == on
+// two Strs, and every collection lookup built on it, holds for equal text.
+func (s Str) Equal(other Str) bool {
 //line strings/strings.gala:372
-
-// ToChars returns characters as Array.
-func (s Str) ToChars() Array[rune] {
-//line strings/strings.gala:374
-	return s.runes.Get().Get()
+	return s.str.Get() == other.str.Get()
 }
 
-//line strings/strings.gala:375
+//line strings/strings.gala:373
 
-// IsAlpha checks if all alphabetic.
-func (s Str) IsAlpha() bool {
+// Hash hashes the text, consistent with Equal, so a Str can key a HashMap or
+// HashSet.
+func (s Str) Hash() uint32 {
+//line strings/strings.gala:376
+	return HashString(s.str.Get())
+}
+
 //line strings/strings.gala:377
-	return s.NonEmpty() && s.runes.Get().Get().ForAll(unicode.IsLetter)
-}
 
-//line strings/strings.gala:378
-
-// IsNumeric checks if all numeric.
-func (s Str) IsNumeric() bool {
+// String returns the text, so printing a Str or interpolating it shows the
+// text.
+func (s Str) String() string {
 //line strings/strings.gala:380
-	return s.NonEmpty() && s.runes.Get().Get().ForAll(unicode.IsDigit)
+	return s.str.Get()
 }
 
 //line strings/strings.gala:381
 
+// EqualsIgnoreCase compares ignoring case.
+func (s Str) EqualsIgnoreCase(other Str) bool {
+//line strings/strings.gala:383
+	return gostrings.EqualFold(s.str.Get(), other.str.Get())
+}
+
+//line strings/strings.gala:384
+
+// Compare compares lexicographically.
+func (s Str) Compare(other Str) int {
+//line strings/strings.gala:386
+	return gostrings.Compare(s.str.Get(), other.str.Get())
+}
+
+//line strings/strings.gala:387
+
+// ToChars returns characters as Array.
+func (s Str) ToChars() Array[rune] {
+//line strings/strings.gala:389
+	return s.runes.Get().Get()
+}
+
+//line strings/strings.gala:390
+
+// IsAlpha checks if all alphabetic.
+func (s Str) IsAlpha() bool {
+//line strings/strings.gala:392
+	return s.NonEmpty() && s.runes.Get().Get().ForAll(unicode.IsLetter)
+}
+
+//line strings/strings.gala:393
+
+// IsNumeric checks if all numeric.
+func (s Str) IsNumeric() bool {
+//line strings/strings.gala:395
+	return s.NonEmpty() && s.runes.Get().Get().ForAll(unicode.IsDigit)
+}
+
+//line strings/strings.gala:396
+
 // IsAlphanumeric checks if all alphanumeric.
 func (s Str) IsAlphanumeric() bool {
-//line strings/strings.gala:384
+//line strings/strings.gala:399
 	return s.NonEmpty() && s.runes.Get().Get().ForAll(func(r rune) bool {
-//line strings/strings.gala:384
+//line strings/strings.gala:399
 		return unicode.IsLetter(r) || unicode.IsDigit(r)
+//line strings/strings.gala:399
 	})
 }
 
-//line strings/strings.gala:385
+//line strings/strings.gala:400
 
 // IsWhitespace checks if all whitespace.
 func (s Str) IsWhitespace() bool {
-//line strings/strings.gala:387
+//line strings/strings.gala:402
 	return s.NonEmpty() && s.runes.Get().Get().ForAll(unicode.IsSpace)
 }
 
-//line strings/strings.gala:388
+//line strings/strings.gala:403
 
 // IsUpper checks if all cased characters are uppercase.
 func (s Str) IsUpper() bool {
-//line strings/strings.gala:391
-	if s.IsEmpty() {
-//line strings/strings.gala:392
-		return false
-	}
-//line strings/strings.gala:394
-	var letters = s.runes.Get().Get().Filter(unicode.IsLetter)
-//line strings/strings.gala:395
-	return letters.NonEmpty() && letters.ForAll(unicode.IsUpper)
-}
-
-//line strings/strings.gala:397
-
-// IsLower checks if all cased characters are lowercase.
-func (s Str) IsLower() bool {
-//line strings/strings.gala:400
-	if s.IsEmpty() {
-//line strings/strings.gala:401
-		return false
-	}
-//line strings/strings.gala:403
-	var letters = s.runes.Get().Get().Filter(unicode.IsLetter)
-//line strings/strings.gala:404
-	return letters.NonEmpty() && letters.ForAll(unicode.IsLower)
-}
-
 //line strings/strings.gala:406
-
-// IndexOf returns index of first occurrence of substring.
-func (s Str) IndexOf(substr string) Option[int] {
+	if s.IsEmpty() {
+//line strings/strings.gala:407
+		return false
+	}
 //line strings/strings.gala:409
-	var idx = gostrings.Index(s.str.Get(), substr)
+	var letters = s.runes.Get().Get().Filter(unicode.IsLetter)
 //line strings/strings.gala:410
-	return When(idx >= 0, byteIndexToRuneIndex(s.str.Get(), idx))
+	return letters.NonEmpty() && letters.ForAll(unicode.IsUpper)
 }
 
 //line strings/strings.gala:412
 
-// LastIndexOf returns index of last occurrence of substring.
-func (s Str) LastIndexOf(substr string) Option[int] {
+// IsLower checks if all cased characters are lowercase.
+func (s Str) IsLower() bool {
 //line strings/strings.gala:415
-	var idx = gostrings.LastIndex(s.str.Get(), substr)
+	if s.IsEmpty() {
 //line strings/strings.gala:416
-	return When(idx >= 0, byteIndexToRuneIndex(s.str.Get(), idx))
-}
-
-//line strings/strings.gala:418
-
-// byteIndexToRuneIndex converts a byte index to a rune index.
-func byteIndexToRuneIndex(str string, byteIdx int) int {
-//line strings/strings.gala:421
-	var runeIdx = 0
-//line strings/strings.gala:422
-	var bytePos = 0
-//line strings/strings.gala:423
-	for _, r := range str {
-//line strings/strings.gala:424
-		if bytePos >= byteIdx {
-//line strings/strings.gala:425
-			return runeIdx
-		}
-//line strings/strings.gala:427
-		bytePos = bytePos + len(string(r))
-//line strings/strings.gala:428
-		runeIdx = runeIdx + 1
+		return false
 	}
+//line strings/strings.gala:418
+	var letters = s.runes.Get().Get().Filter(unicode.IsLetter)
+//line strings/strings.gala:419
+	return letters.NonEmpty() && letters.ForAll(unicode.IsLower)
+}
+
+//line strings/strings.gala:421
+
+// IndexOf returns the index, in runes, of the first occurrence of substr
+// that starts and ends on rune boundaries. A search text that is not valid
+// UTF-8 can match from or up to the middle of a multi-byte rune; such a match
+// is no occurrence in runes.
+func (s Str) IndexOf(substr string) Option[int] {
+//line strings/strings.gala:426
+	return runeIndexOf(s.str.Get(), substr, false)
+}
+
+//line strings/strings.gala:427
+
+// LastIndexOf returns the index, in runes, of the last occurrence of substr
+// that starts and ends on rune boundaries (see IndexOf).
+func (s Str) LastIndexOf(substr string) Option[int] {
 //line strings/strings.gala:430
-	return runeIdx
+	return runeIndexOf(s.str.Get(), substr, true)
 }
 
-//line strings/strings.gala:432
+//line strings/strings.gala:431
 
-// IndexOfChar returns index of rune.
-func (s Str) IndexOfChar(target rune) Option[int] {
-//line strings/strings.gala:435
-	var idx = s.runes.Get().Get().IndexOf(target)
-//line strings/strings.gala:436
-	return When(idx >= 0, idx)
-}
-
+// runeIndexOf is the rune index of the first occurrence of substr in str (the
+// last when last is true) that starts and ends on rune boundaries.
+func runeIndexOf(str string, substr string, last bool) Option[int] {
 //line strings/strings.gala:438
-
-// Map applies function to each character.
-func (s Str) Map(f func(rune) rune) Str {
+	if utf8.ValidString(substr) {
+//line strings/strings.gala:439
+		var idx = func() int {
+//line strings/strings.gala:439
+			if last {
+//line strings/strings.gala:439
+				return gostrings.LastIndex(str, substr)
+			} else {
+//line strings/strings.gala:439
+				return gostrings.Index(str, substr)
+			}
+//line strings/strings.gala:439
+		}()
 //line strings/strings.gala:440
-	return strFromRunes(Array_Map(s.runes.Get().Get(), f))
-}
-
-//line strings/strings.gala:441
-
-// Filter keeps matching characters.
-func (s Str) Filter(p func(rune) bool) Str {
-//line strings/strings.gala:443
-	return strFromRunes(s.runes.Get().Get().Filter(p))
+		return When(idx >= 0, byteIndexToRuneIndex(str, idx))
+	}
+//line strings/strings.gala:442
+	return alignedMatch(str, substr, last)
 }
 
 //line strings/strings.gala:444
 
+// byteIndexToRuneIndex counts the runes that start before byteIdx, taking each
+// start from range so an invalid byte counts as the one rune it decodes to.
+func byteIndexToRuneIndex(str string, byteIdx int) int {
+//line strings/strings.gala:448
+	var runeIdx = 0
+//line strings/strings.gala:449
+	for i := range str {
+//line strings/strings.gala:450
+		if i >= byteIdx {
+//line strings/strings.gala:451
+			return runeIdx
+		}
+//line strings/strings.gala:453
+		runeIdx = runeIdx + 1
+	}
+//line strings/strings.gala:455
+	return runeIdx
+}
+
+//line strings/strings.gala:457
+
+// alignedMatch is runeIndexOf for a search text that is not valid UTF-8,
+// which can match from or up to the middle of a multi-byte rune: it tests
+// each rune start, taken from range as byteIndexToRuneIndex takes them.
+func alignedMatch(str string, substr string, last bool) Option[int] {
+//line strings/strings.gala:462
+	var size = len(str)
+//line strings/strings.gala:463
+	var n = len(substr)
+//line strings/strings.gala:464
+	var found = None[int]{}.Apply()
+//line strings/strings.gala:465
+	var runeIdx = 0
+//line strings/strings.gala:466
+	for i := range str {
+//line strings/strings.gala:467
+		if gostrings.HasPrefix(go_interop.ByteSubstring(str, i, size), substr) && endsOnRuneStart(str, i, n) {
+//line strings/strings.gala:468
+			if !last {
+//line strings/strings.gala:469
+				return Some[int]{}.Apply(runeIdx)
+			}
+//line strings/strings.gala:471
+			found = Some[int]{}.Apply(runeIdx)
+		}
+//line strings/strings.gala:473
+		runeIdx = runeIdx + 1
+	}
+//line strings/strings.gala:475
+	return found
+}
+
+//line strings/strings.gala:477
+
+// endsOnRuneStart reports whether byte start + n of str, start being a rune
+// start, is a rune start too, or the end of str.
+func endsOnRuneStart(str string, start int, n int) bool {
+//line strings/strings.gala:481
+	var size = len(str)
+//line strings/strings.gala:482
+	if start+n == size {
+//line strings/strings.gala:483
+		return true
+	}
+//line strings/strings.gala:485
+	for j := range go_interop.ByteSubstring(str, start, size) {
+//line strings/strings.gala:486
+		if j >= n {
+//line strings/strings.gala:487
+			return j == n
+		}
+	}
+//line strings/strings.gala:490
+	return false
+}
+
+//line strings/strings.gala:492
+
+// IndexOfChar returns index of rune.
+func (s Str) IndexOfChar(target rune) Option[int] {
+//line strings/strings.gala:495
+	var idx = s.runes.Get().Get().IndexOf(target)
+//line strings/strings.gala:496
+	return When(idx >= 0, idx)
+}
+
+//line strings/strings.gala:498
+
+// Map applies function to each character.
+func (s Str) Map(f func(rune) rune) Str {
+//line strings/strings.gala:500
+	return strFromRunes(Array_Map(s.runes.Get().Get(), f))
+}
+
+//line strings/strings.gala:501
+
+// Filter keeps matching characters.
+func (s Str) Filter(p func(rune) bool) Str {
+//line strings/strings.gala:503
+	return strFromRunes(s.runes.Get().Get().Filter(p))
+}
+
+//line strings/strings.gala:504
+
 // FilterNot keeps non-matching characters.
 func (s Str) FilterNot(p func(rune) bool) Str {
-//line strings/strings.gala:446
+//line strings/strings.gala:506
 	return strFromRunes(s.runes.Get().Get().FilterNot(p))
 }
 
-//line strings/strings.gala:447
+//line strings/strings.gala:507
 
 // ForEach applies function to each character.
 func (s Str) ForEach(f func(rune)) {
-//line strings/strings.gala:450
+//line strings/strings.gala:510
 	s.runes.Get().Get().ForEach(f)
 }
 
-//line strings/strings.gala:452
+//line strings/strings.gala:512
 
 // Fold reduces the string.
 func Str_Fold[U any](s Str, zero U, f func(U, rune) U) U {
-//line strings/strings.gala:454
+//line strings/strings.gala:514
 	return Array_FoldLeft(s.runes.Get().Get(), zero, f)
 }
 
-//line strings/strings.gala:455
+//line strings/strings.gala:515
 
 // Exists checks if any character matches.
 func (s Str) Exists(p func(rune) bool) bool {
-//line strings/strings.gala:457
+//line strings/strings.gala:517
 	return s.runes.Get().Get().Exists(p)
 }
 
-//line strings/strings.gala:458
+//line strings/strings.gala:518
 
 // ForAll checks if all characters match.
 func (s Str) ForAll(p func(rune) bool) bool {
-//line strings/strings.gala:460
+//line strings/strings.gala:520
 	return s.runes.Get().Get().ForAll(p)
 }
 
-//line strings/strings.gala:461
+//line strings/strings.gala:521
 
 // Find returns first matching character.
 func (s Str) Find(p func(rune) bool) Option[rune] {
-//line strings/strings.gala:463
+//line strings/strings.gala:523
 	return s.runes.Get().Get().Find(p)
 }
 
-//line strings/strings.gala:464
+//line strings/strings.gala:524
 
 // ZipWithIndex pairs characters with indices.
 func (s Str) ZipWithIndex() Array[Tuple[rune, int]] {
-//line strings/strings.gala:466
+//line strings/strings.gala:526
 	return Array_ZipWithIndex[rune](s.runes.Get().Get())
 }
 
-//line strings/strings.gala:469
+//line strings/strings.gala:529
 
 // NonEmptyStr extracts head and tail.
 type NonEmptyStr struct {
@@ -923,18 +1032,18 @@ func (s NonEmptyStr) Equal(other NonEmptyStr) bool {
 	return true
 }
 
-//line strings/strings.gala:473
+//line strings/strings.gala:533
 func (n NonEmptyStr) Unapply(s Str) Option[Tuple[rune, Str]] {
-//line strings/strings.gala:474
+//line strings/strings.gala:534
 	if s.IsEmpty() {
-//line strings/strings.gala:475
+//line strings/strings.gala:535
 		return None[Tuple[rune, Str]]{}.Apply()
 	}
-//line strings/strings.gala:477
+//line strings/strings.gala:537
 	return Some[Tuple[rune, Str]]{}.Apply(Tuple[rune, Str]{V1: NewImmutable(s.runes.Get().Get().Head()), V2: NewImmutable(strFromRunes(s.runes.Get().Get().Tail()))})
 }
 
-//line strings/strings.gala:479
+//line strings/strings.gala:539
 
 // EmptyStr matches empty strings.
 type EmptyStr struct {
@@ -947,40 +1056,40 @@ func (s EmptyStr) Equal(other EmptyStr) bool {
 	return true
 }
 
-//line strings/strings.gala:483
+//line strings/strings.gala:543
 func (e EmptyStr) Unapply(s Str) Option[bool] {
-//line strings/strings.gala:484
+//line strings/strings.gala:544
 	if s.IsEmpty() {
-//line strings/strings.gala:485
+//line strings/strings.gala:545
 		return Some[bool]{}.Apply(true)
 	}
-//line strings/strings.gala:487
+//line strings/strings.gala:547
 	return None[bool]{}.Apply()
 }
 
-//line strings/strings.gala:492
+//line strings/strings.gala:552
 func _gala_min(a int, b int) int {
-//line strings/strings.gala:493
+//line strings/strings.gala:553
 	if a < b {
-//line strings/strings.gala:494
+//line strings/strings.gala:554
 		return a
 	}
-//line strings/strings.gala:496
+//line strings/strings.gala:556
 	return b
 }
 
-//line strings/strings.gala:499
+//line strings/strings.gala:559
 func _gala_max(a int, b int) int {
-//line strings/strings.gala:500
+//line strings/strings.gala:560
 	if a > b {
-//line strings/strings.gala:501
+//line strings/strings.gala:561
 		return a
 	}
-//line strings/strings.gala:503
+//line strings/strings.gala:563
 	return b
 }
 
-//line strings/strings.gala:505
+//line strings/strings.gala:565
 
 // StringBuilder is a mutable string builder for efficient string concatenation.
 // Backed by a mutable Array[string] for O(1) amortized append.
@@ -995,146 +1104,146 @@ func (s StringBuilder) Equal(other StringBuilder) bool {
 	return Equal(s.parts, other.parts)
 }
 
-//line strings/strings.gala:511
+//line strings/strings.gala:571
 
 // NewStringBuilder creates an empty StringBuilder.
 func NewStringBuilder() *StringBuilder {
-//line strings/strings.gala:513
+//line strings/strings.gala:573
 	return &StringBuilder{parts: cm.EmptyArray[string]()}
 }
 
-//line strings/strings.gala:514
+//line strings/strings.gala:574
 
 // NewStringBuilderFrom creates a StringBuilder initialized from a Str.
 func NewStringBuilderFrom(s Str) *StringBuilder {
-//line strings/strings.gala:517
+//line strings/strings.gala:577
 	var parts = cm.EmptyArray[string]()
-//line strings/strings.gala:518
+//line strings/strings.gala:578
 	EvalOperand(parts).Append(s.str.Get())
-//line strings/strings.gala:519
+//line strings/strings.gala:579
 	return &StringBuilder{parts: parts}
 }
 
-//line strings/strings.gala:521
+//line strings/strings.gala:581
 
 // NewStringBuilderFromString creates a StringBuilder initialized from a Go string.
 func NewStringBuilderFromString(s string) *StringBuilder {
-//line strings/strings.gala:524
+//line strings/strings.gala:584
 	var parts = cm.EmptyArray[string]()
-//line strings/strings.gala:525
+//line strings/strings.gala:585
 	parts.Append(s)
-//line strings/strings.gala:526
+//line strings/strings.gala:586
 	return &StringBuilder{parts: parts}
 }
 
-//line strings/strings.gala:528
+//line strings/strings.gala:588
 
 // Append appends a Str and returns the builder for chaining.
 func (sb *StringBuilder) Append(s Str) *StringBuilder {
 	if sb == nil {
 		panic("StringBuilder.Append: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:531
+//line strings/strings.gala:591
 	sb.parts.Append(s.str.Get())
-//line strings/strings.gala:532
+//line strings/strings.gala:592
 	return sb
 }
 
-//line strings/strings.gala:534
+//line strings/strings.gala:594
 
 // AppendRune appends a rune and returns the builder for chaining.
 func (sb *StringBuilder) AppendRune(r rune) *StringBuilder {
 	if sb == nil {
 		panic("StringBuilder.AppendRune: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:537
+//line strings/strings.gala:597
 	sb.parts.Append(string(r))
-//line strings/strings.gala:538
+//line strings/strings.gala:598
 	return sb
 }
 
-//line strings/strings.gala:540
+//line strings/strings.gala:600
 
 // AppendLine appends a Str followed by a newline and returns the builder for chaining.
 func (sb *StringBuilder) AppendLine(s Str) *StringBuilder {
 	if sb == nil {
 		panic("StringBuilder.AppendLine: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:543
+//line strings/strings.gala:603
 	sb.parts.Append(s.str.Get())
-//line strings/strings.gala:544
+//line strings/strings.gala:604
 	sb.parts.Append("\n")
-//line strings/strings.gala:545
+//line strings/strings.gala:605
 	return sb
 }
 
-//line strings/strings.gala:547
+//line strings/strings.gala:607
 
 // AppendString appends a Go string and returns the builder for chaining.
 func (sb *StringBuilder) AppendString(s string) *StringBuilder {
 	if sb == nil {
 		panic("StringBuilder.AppendString: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:550
+//line strings/strings.gala:610
 	sb.parts.Append(s)
-//line strings/strings.gala:551
+//line strings/strings.gala:611
 	return sb
 }
 
-//line strings/strings.gala:553
+//line strings/strings.gala:613
 
 // AppendStringLine appends a Go string followed by a newline and returns the builder for chaining.
 func (sb *StringBuilder) AppendStringLine(s string) *StringBuilder {
 	if sb == nil {
 		panic("StringBuilder.AppendStringLine: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:556
+//line strings/strings.gala:616
 	sb.parts.Append(s)
-//line strings/strings.gala:557
+//line strings/strings.gala:617
 	sb.parts.Append("\n")
-//line strings/strings.gala:558
+//line strings/strings.gala:618
 	return sb
 }
 
-//line strings/strings.gala:560
+//line strings/strings.gala:620
 
 // ToStr returns the built string as a Str by merging all chunks.
 func (sb *StringBuilder) ToStr() Str {
 	if sb == nil {
 		panic("StringBuilder.ToStr: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:562
+//line strings/strings.gala:622
 	return strFromString(sb.ToString())
 }
 
-//line strings/strings.gala:563
+//line strings/strings.gala:623
 
 // ToString returns the built string as a Go string.
 func (sb *StringBuilder) ToString() string {
 	if sb == nil {
 		panic("StringBuilder.ToString: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:566
+//line strings/strings.gala:626
 	if sb.parts.Length() == 0 {
-//line strings/strings.gala:567
+//line strings/strings.gala:627
 		return ""
 	}
-//line strings/strings.gala:569
+//line strings/strings.gala:629
 	return gostrings.Join(sb.parts.ToGoSlice(), "")
 }
 
-//line strings/strings.gala:571
+//line strings/strings.gala:631
 
 // String implements the Go Stringer interface.
 func (sb *StringBuilder) String() string {
 	if sb == nil {
 		panic("StringBuilder.String: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:573
+//line strings/strings.gala:633
 	return sb.ToString()
 }
 
-//line strings/strings.gala:574
+//line strings/strings.gala:634
 
 // Length returns the number of characters (runes) in the built string,
 // matching Str.Length and a string's Size(). It counts the joined string, not
@@ -1143,11 +1252,11 @@ func (sb *StringBuilder) Length() int {
 	if sb == nil {
 		panic("StringBuilder.Length: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:578
+//line strings/strings.gala:638
 	return utf8.RuneCountInString(sb.ToString())
 }
 
-//line strings/strings.gala:579
+//line strings/strings.gala:639
 
 // ByteSize returns the number of UTF-8 bytes in the built string, matching
 // a string's ByteSize(). Byte counts add up across parts, so it sums them
@@ -1156,42 +1265,43 @@ func (sb *StringBuilder) ByteSize() int {
 	if sb == nil {
 		panic("StringBuilder.ByteSize: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:583
+//line strings/strings.gala:643
 	return cm.Array_FoldLeft(sb.parts, 0, func(acc int, p string) int {
-//line strings/strings.gala:583
+//line strings/strings.gala:643
 		return acc + len(p)
+//line strings/strings.gala:643
 	})
 }
 
-//line strings/strings.gala:584
+//line strings/strings.gala:644
 
 // IsEmpty returns true if the builder has no content.
 func (sb *StringBuilder) IsEmpty() bool {
 	if sb == nil {
 		panic("StringBuilder.IsEmpty: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:586
+//line strings/strings.gala:646
 	return sb.parts.Length() == 0
 }
 
-//line strings/strings.gala:587
+//line strings/strings.gala:647
 
 // NonEmpty returns true if the builder has content.
 func (sb *StringBuilder) NonEmpty() bool {
 	if sb == nil {
 		panic("StringBuilder.NonEmpty: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:589
+//line strings/strings.gala:649
 	return sb.parts.Length() > 0
 }
 
-//line strings/strings.gala:590
+//line strings/strings.gala:650
 
 // Reset clears the builder content.
 func (sb *StringBuilder) Reset() {
 	if sb == nil {
 		panic("StringBuilder.Reset: receiver sb is a Ptr[strings.StringBuilder], but the caller passed nil")
 	}
-//line strings/strings.gala:593
+//line strings/strings.gala:653
 	sb.parts = cm.EmptyArray[string]()
 }

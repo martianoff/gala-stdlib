@@ -4,99 +4,7 @@ package std
 
 import _ "go.gala.fyi/stdlib/go_builtins"
 
-//line std/option.gala:4
-
-// isDefined returns true if the value is defined.
-// It handles Option types by checking defined field, bool types by their value,
-// nil as false, and all other types as true.
-func isDefined(opt any) bool {
-//line std/option.gala:8
-	{
-//line std/option.gala:8
-		if opt == nil {
-//line std/option.gala:8
-			return false
-		} else {
-//line std/option.gala:8
-			{
-//line std/option.gala:8
-				_subj := opt
-				var _tmp_6 bool
-				var _tmp_7 Option[any]
-				_tmp_3 := 0
-				switch _tmp_4 := any(_subj).(type) {
-				case ImmutableUnwrapper, Transparent:
-					var _tmp_5 bool
-					if _tmp_6, _tmp_5 = As[bool](_subj); _tmp_5 {
-						_tmp_3 = 1
-					} else if _tmp_7, _tmp_5 = As[Option[any]](_subj); _tmp_5 {
-						_tmp_3 = 2
-					}
-				case bool:
-					_tmp_6, _tmp_3 = _tmp_4, 1
-				case Option[any]:
-					_tmp_7, _tmp_3 = _tmp_4, 2
-				}
-				{
-					_tmp_b, _tmp_1 := _tmp_6, _tmp_3 == 1
-					if _tmp_1 {
-						b := _tmp_b
-//line std/option.gala:9
-						return b
-					} else {
-						_tmp_oi, _tmp_2 := _tmp_7, _tmp_3 == 2
-						if _tmp_2 {
-							oi := _tmp_oi
-//line std/option.gala:10
-							return oi.isSome()
-						} else {
-//line std/option.gala:11
-							return true
-						}
-					}
-				}
-//line std/option.gala:12
-			}
-		}
-//line std/option.gala:12
-	}
-}
-
-//line std/option.gala:13
-
-// getSomeValue returns the option's value if it is an Option, otherwise returns the value itself.
-func getSomeValue(opt any) any {
-//line std/option.gala:15
-	{
-//line std/option.gala:15
-		_subj := opt
-		var _tmp_12 Option[any]
-		_tmp_9 := 0
-		switch _tmp_10 := any(_subj).(type) {
-		case ImmutableUnwrapper, Transparent:
-			var _tmp_11 bool
-			if _tmp_12, _tmp_11 = As[Option[any]](_subj); _tmp_11 {
-				_tmp_9 = 1
-			}
-		case Option[any]:
-			_tmp_12, _tmp_9 = _tmp_10, 1
-		}
-		{
-			_tmp_oi, _tmp_8 := _tmp_12, _tmp_9 == 1
-			if _tmp_8 {
-				oi := _tmp_oi
-//line std/option.gala:16
-				return oi.Value.Get()
-			} else {
-//line std/option.gala:17
-				return opt
-			}
-		}
-//line std/option.gala:18
-	}
-}
-
-//line std/option.gala:18
+//line std/option.gala:3
 
 // Option represents an optional value: every instance of Option is either an instance
 // of Some containing a value, or None representing an empty value. Its zero
@@ -197,215 +105,215 @@ func NewOption[T any]() Option[T] {
 	return Option[T]{}
 }
 
-//line std/option.gala:27
+//line std/option.gala:12
 
 // Hash hashes Some by its value (see HashValue) and None as a constant, so an
 // Option of a hashable type is a HashSet element or HashMap key.
 func (o Option[T]) Hash() uint32 {
-//line std/option.gala:30
+//line std/option.gala:15
 	{
-//line std/option.gala:30
+//line std/option.gala:15
 		if o.isSome() {
-//line std/option.gala:30
+//line std/option.gala:15
 			return HashCombine(1, HashValue(o.Value.Get()))
 		} else {
-//line std/option.gala:30
+//line std/option.gala:15
 			return 0
 		}
-//line std/option.gala:30
+//line std/option.gala:15
 	}
 }
 
-//line std/option.gala:31
+//line std/option.gala:16
 
 // IsDefined returns true if the option is an instance of Some, false otherwise.
 func (o Option[T]) IsDefined() bool {
-//line std/option.gala:33
+//line std/option.gala:18
 	return o.isSome()
 }
 
-//line std/option.gala:34
+//line std/option.gala:19
 
 // IsEmpty returns true if the option is None, false otherwise.
 func (o Option[T]) IsEmpty() bool {
-//line std/option.gala:36
+//line std/option.gala:21
 	return o.isNone()
 }
 
-//line std/option.gala:37
+//line std/option.gala:22
 
 // Get returns the option's value if the option is Some, otherwise it panics.
 func (o Option[T]) Get() T {
-//line std/option.gala:40
+//line std/option.gala:25
 	if o.isNone() {
-//line std/option.gala:41
+//line std/option.gala:26
 		panic("Option.Get on None")
 	}
-//line std/option.gala:43
+//line std/option.gala:28
 	return o.Value.Get()
 }
 
-//line std/option.gala:45
+//line std/option.gala:30
 
 // GetOrElse returns the option's value if the option is Some, otherwise returns defaultValue. The argument is evaluated before the call either way.
 // defaultValue: the default value to return if the option is empty.
 func (o Option[T]) GetOrElse(defaultValue T) T {
-//line std/option.gala:49
+//line std/option.gala:34
 	if o.isSome() {
-//line std/option.gala:50
+//line std/option.gala:35
 		return o.Value.Get()
 	}
-//line std/option.gala:52
+//line std/option.gala:37
 	return defaultValue
 }
 
-//line std/option.gala:54
+//line std/option.gala:39
 
 // OrElse returns this Option if it is Some, otherwise returns alternative.
 func (o Option[T]) OrElse(alternative Option[T]) Option[T] {
-//line std/option.gala:57
+//line std/option.gala:42
 	if o.isSome() {
-//line std/option.gala:58
+//line std/option.gala:43
 		return o
 	}
-//line std/option.gala:60
+//line std/option.gala:45
 	return alternative
 }
 
-//line std/option.gala:62
+//line std/option.gala:47
 
 // OnSome executes a callback with the value if this is Some,
 // returns the original Option unchanged (for chaining).
 func (o Option[T]) OnSome(f func(T)) Option[T] {
-//line std/option.gala:66
+//line std/option.gala:51
 	if o.isSome() {
-//line std/option.gala:67
+//line std/option.gala:52
 		f(o.Value.Get())
 	}
-//line std/option.gala:69
+//line std/option.gala:54
 	return o
 }
 
-//line std/option.gala:71
+//line std/option.gala:56
 
 // OnNone executes a callback if this is None,
 // returns the original Option unchanged (for chaining).
 func (o Option[T]) OnNone(f func()) Option[T] {
-//line std/option.gala:75
+//line std/option.gala:60
 	if o.isNone() {
-//line std/option.gala:76
+//line std/option.gala:61
 		f()
 	}
-//line std/option.gala:78
+//line std/option.gala:63
 	return o
 }
 
-//line std/option.gala:80
+//line std/option.gala:65
 
 // ForEach applies the given procedure f to the option's value, if it is nonempty.
 // f: the procedure to apply.
 func (o Option[T]) ForEach(f func(T)) {
-//line std/option.gala:84
+//line std/option.gala:69
 	if o.isSome() {
-//line std/option.gala:85
+//line std/option.gala:70
 		f(o.Value.Get())
 	}
 }
 
-//line std/option.gala:88
+//line std/option.gala:73
 
 // Map builds a new option by applying a function to all values of this option.
 // f: the function to apply.
 // Returns a new Option containing the result of applying f to this option's value if it is nonempty.
 func Option_Map[U any, T any](o Option[T], f func(T) U) Option[U] {
-//line std/option.gala:93
+//line std/option.gala:78
 	if o.isSome() {
-//line std/option.gala:94
+//line std/option.gala:79
 		return Some[U]{}.Apply(f(o.Value.Get()))
 	}
-//line std/option.gala:96
+//line std/option.gala:81
 	return None[U]{}.Apply()
 }
 
-//line std/option.gala:98
+//line std/option.gala:83
 
 // FlatMap returns the result of applying f to this option's value if this option is nonempty.
 // Returns None if this option is empty.
 // f: the function to apply.
 func Option_FlatMap[U any, T any](o Option[T], f func(T) Option[U]) Option[U] {
-//line std/option.gala:103
+//line std/option.gala:88
 	if o.isSome() {
-//line std/option.gala:104
+//line std/option.gala:89
 		return f(o.Value.Get())
 	}
-//line std/option.gala:106
+//line std/option.gala:91
 	return None[U]{}.Apply()
 }
 
-//line std/option.gala:108
+//line std/option.gala:93
 
 // Filter returns this option if it is nonempty and applying the predicate p to this option's value returns true.
 // p: the predicate used for testing.
 func (o Option[T]) Filter(p func(T) bool) Option[T] {
-//line std/option.gala:112
+//line std/option.gala:97
 	if o.isSome() && p(o.Value.Get()) {
-//line std/option.gala:113
+//line std/option.gala:98
 		return o
 	}
-//line std/option.gala:115
+//line std/option.gala:100
 	return None[T]{}.Apply()
 }
 
-//line std/option.gala:117
+//line std/option.gala:102
 
 // Exists reports whether this option is nonempty and p holds for its value.
 // None never satisfies it.
 func (o Option[T]) Exists(p func(T) bool) bool {
-//line std/option.gala:120
+//line std/option.gala:105
 	return o.isSome() && p(o.Value.Get())
 }
 
-//line std/option.gala:121
+//line std/option.gala:106
 
 // ForAll reports whether p holds for this option's value, if it has one.
 // None satisfies it vacuously.
 func (o Option[T]) ForAll(p func(T) bool) bool {
-//line std/option.gala:124
+//line std/option.gala:109
 	return o.isNone() || p(o.Value.Get())
 }
 
-//line std/option.gala:125
+//line std/option.gala:110
 
 // When returns Some(value) if condition is true, None otherwise.
 func When[T any](condition bool, value T) Option[T] {
-//line std/option.gala:127
+//line std/option.gala:112
 	{
-//line std/option.gala:127
+//line std/option.gala:112
 		if condition {
-//line std/option.gala:127
+//line std/option.gala:112
 			return Some[T]{}.Apply(value)
 		} else {
-//line std/option.gala:127
+//line std/option.gala:112
 			return None[T]{}.Apply()
 		}
-//line std/option.gala:127
+//line std/option.gala:112
 	}
 }
 
-//line std/option.gala:128
+//line std/option.gala:113
 
 // Unless returns Some(value) if condition is false, None otherwise.
 func Unless[T any](condition bool, value T) Option[T] {
-//line std/option.gala:130
+//line std/option.gala:115
 	{
-//line std/option.gala:130
+//line std/option.gala:115
 		if !condition {
-//line std/option.gala:130
+//line std/option.gala:115
 			return Some[T]{}.Apply(value)
 		} else {
-//line std/option.gala:130
+//line std/option.gala:115
 			return None[T]{}.Apply()
 		}
-//line std/option.gala:130
+//line std/option.gala:115
 	}
 }

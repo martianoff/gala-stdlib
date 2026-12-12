@@ -61,57 +61,71 @@ func (r Regex) Matches(s string) bool {
 
 //line regex/regex.gala:34
 
-// FindFirst returns the first match as Option[string].
+// FindFirst returns the leftmost match as Option[string]. It is None when the
+// regex does not match, and Some("") when the leftmost match is empty.
 func (r Regex) FindFirst(s string) Option[string] {
-//line regex/regex.gala:37
-	var result = r.Re.Get().FindString(s)
-//line regex/regex.gala:38
-	return When(result != "", result)
+//line regex/regex.gala:40
+	var loc = r.Re.Get().FindStringIndex(s)
+//line regex/regex.gala:41
+	{
+//line regex/regex.gala:41
+		if loc == nil {
+//line regex/regex.gala:41
+			return None[string]{}.Apply()
+		} else {
+//line regex/regex.gala:41
+			return Some[string]{}.Apply(go_interop.ByteSubstring(s, loc[0], loc[1]))
+		}
+//line regex/regex.gala:41
+	}
 }
 
-//line regex/regex.gala:40
+//line regex/regex.gala:43
 
 // FindAll returns all non-overlapping matches as an Array.
 func (r Regex) FindAll(s string) Array[string] {
-//line regex/regex.gala:43
+//line regex/regex.gala:46
 	var matches = r.Re.Get().FindAllString(s, -1)
-//line regex/regex.gala:44
+//line regex/regex.gala:47
 	return ArrayFromSlice(matches)
 }
 
-//line regex/regex.gala:46
+//line regex/regex.gala:49
 
 // FindGroups returns the first match with capture groups as Option[Array[string]].
 func (r Regex) FindGroups(s string) Option[Array[string]] {
-//line regex/regex.gala:49
-	var result = r.Re.Get().FindStringSubmatch(s)
-//line regex/regex.gala:50
-	return When(result != nil, ArrayFromSlice(result))
-}
-
 //line regex/regex.gala:52
-
-// ReplaceAll replaces all matches with the replacement string.
-func (r Regex) ReplaceAll(s string, replacement string) string {
-//line regex/regex.gala:54
-	return r.Re.Get().ReplaceAllString(s, replacement)
+	var result = r.Re.Get().FindStringSubmatch(s)
+//line regex/regex.gala:53
+	return When(result != nil, ArrayFromSlice(result))
 }
 
 //line regex/regex.gala:55
 
+// ReplaceAll replaces all matches with the replacement string.
+func (r Regex) ReplaceAll(s string, replacement string) string {
+//line regex/regex.gala:57
+	return r.Re.Get().ReplaceAllString(s, replacement)
+}
+
+//line regex/regex.gala:58
+
 // Split splits the string by the regex pattern.
 func (r Regex) Split(s string) Array[string] {
-//line regex/regex.gala:58
+//line regex/regex.gala:61
 	var parts = r.Re.Get().Split(s, -1)
-//line regex/regex.gala:59
+//line regex/regex.gala:62
 	return ArrayFromSlice(parts)
 }
 
-//line regex/regex.gala:60
+//line regex/regex.gala:63
 
 // Unapply extracts capture groups from a string for pattern matching.
 // Returns Some with the captured groups (excluding full match) if the pattern matches,
-// None otherwise.
+// None otherwise. Like FindFirst it searches s rather than matching all of it
+// (anchor the pattern with ^ and $ for a whole-string match). A pattern without
+// capture groups gives Some of an empty Array when it matches, so
+// `case digits(_)` tests for a match.
 //
 // Usage in pattern matching:
 //
@@ -121,21 +135,26 @@ func (r Regex) Split(s string) Array[string] {
 //	    case _ => "no match"
 //	}
 func (r Regex) Unapply(s string) Option[Array[string]] {
-//line regex/regex.gala:73
+//line regex/regex.gala:79
 	var result = r.Re.Get().FindStringSubmatch(s)
-//line regex/regex.gala:74
-	if result == nil || len(result) < 2 {
-//line regex/regex.gala:75
-		return None[Array[string]]{}.Apply()
+//line regex/regex.gala:80
+	{
+//line regex/regex.gala:80
+		if result == nil {
+//line regex/regex.gala:80
+			return None[Array[string]]{}.Apply()
+		} else {
+//line regex/regex.gala:80
+			return Some[Array[string]]{}.Apply(ArrayFromSlice(go_interop.SliceFrom(result, 1)))
+		}
+//line regex/regex.gala:80
 	}
-//line regex/regex.gala:77
-	return Some[Array[string]]{}.Apply(ArrayFromSlice(go_interop.SliceFrom(result, 1)))
 }
 
-//line regex/regex.gala:79
+//line regex/regex.gala:82
 
 // String returns a human-readable representation.
 func (r Regex) String() string {
-//line regex/regex.gala:81
+//line regex/regex.gala:84
 	return fmt.Sprintf("Regex(%s)", r.Pattern.Get())
 }

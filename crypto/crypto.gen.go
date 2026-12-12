@@ -662,6 +662,7 @@ func GenerateEd25519KeyPair() Try[Ed25519KeyPair] {
 	}), func(pair Tuple[ed25519.PublicKey, ed25519.PrivateKey]) Ed25519KeyPair {
 //line crypto/crypto.gala:244
 		return Ed25519KeyPair{Public: NewImmutable(Ed25519PublicKey{bytes: NewImmutable(ArrayFromSlice[byte](pair.V1.Get()))}), Private: NewImmutable(Ed25519PrivateKey{bytes: NewImmutable(ArrayFromSlice[byte](pair.V2.Get()))})}
+//line crypto/crypto.gala:247
 	})
 }
 

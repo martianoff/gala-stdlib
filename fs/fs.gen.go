@@ -74,6 +74,7 @@ func ReadFile(path string) Try[Array[byte]] {
 	}), func(data []byte) Array[byte] {
 //line fs/fs.gala:42
 		return ArrayFromSlice(data)
+//line fs/fs.gala:42
 	})
 }
 
@@ -93,6 +94,7 @@ func ReadFileString(path string) Try[string] {
 	}), func(data []byte) string {
 //line fs/fs.gala:47
 		return string(data)
+//line fs/fs.gala:47
 	})
 }
 
@@ -129,6 +131,7 @@ func Stat(path string) Try[FileInfo] {
 	}), func(fi fs.FileInfo) FileInfo {
 //line fs/fs.gala:61
 		return fromGoFileInfo(fi)
+//line fs/fs.gala:61
 	})
 }
 
@@ -215,6 +218,7 @@ func ReadDir(path string) Try[Array[FileInfo]] {
 		}
 //line fs/fs.gala:107
 		return Success[Array[FileInfo]]{}.Apply(out)
+//line fs/fs.gala:108
 	})
 }
 

@@ -310,11 +310,13 @@ func runAsync[T any](body func() T, ec go_interop.ExecutionContext) Future[T] {
 	var onSuccess = func() {
 //line concurrent/future.gala:159
 		p.Success(body())
+//line concurrent/future.gala:159
 	}
 //line concurrent/future.gala:160
 	var onPanic = func(r any) {
 //line concurrent/future.gala:161
 		p.Failure(go_interop.PanicToError(r))
+//line concurrent/future.gala:162
 	}
 //line concurrent/future.gala:163
 	ec.ExecuteWithRecover(onSuccess, onPanic)
@@ -585,6 +587,7 @@ func (f Future[T]) WithTimeout(timeout Duration) Future[T] {
 	Future_whenComplete[T](f, func(r Try[T]) {
 //line concurrent/future.gala:277
 		Promise_Complete[T](p, r)
+//line concurrent/future.gala:278
 	})
 //line concurrent/future.gala:279
 	f.state.Get().ec.Execute(func() {
@@ -597,6 +600,7 @@ func (f Future[T]) WithTimeout(timeout Duration) Future[T] {
 //line concurrent/future.gala:286
 			f.Cancel()
 		}
+//line concurrent/future.gala:288
 	})
 //line concurrent/future.gala:289
 	return Promise_Future[T](p)
@@ -820,6 +824,7 @@ func Future_derive[U any, T any](f Future[T], handle func(Promise[U], Try[T])) F
 //line concurrent/future.gala:379
 			handle(p, r)
 		}
+//line concurrent/future.gala:381
 	})
 //line concurrent/future.gala:382
 	return Promise_Future[U](p)
@@ -836,6 +841,7 @@ func Future_Map[U any, T any](f Future[T], fn func(T) U) Future[U] {
 	return Future_derive[U, T](f, func(p Promise[U], r Try[T]) {
 //line concurrent/future.gala:390
 		Promise_Complete[U](p, Try_Map[U, T](r, fn))
+//line concurrent/future.gala:390
 	})
 }
 
@@ -850,6 +856,7 @@ func Future_FlatMap[U any, T any](f Future[T], fn func(T) Future[U]) Future[U] {
 	return Future_derive[U, T](f, func(p Promise[U], r Try[T]) {
 //line concurrent/future.gala:397
 		Promise_completeWith[U](p, Try_Map[Future[U], T](r, fn))
+//line concurrent/future.gala:397
 	})
 }
 
@@ -864,6 +871,7 @@ func (f Future[T]) Filter(predicate func(T) bool) Future[T] {
 	return Future_derive[T, T](f, func(p Promise[T], r Try[T]) {
 //line concurrent/future.gala:404
 		Promise_Complete[T](p, r.Filter(predicate))
+//line concurrent/future.gala:404
 	})
 }
 
@@ -878,6 +886,7 @@ func (f Future[T]) Recover(pf func(error) T) Future[T] {
 	return Future_derive[T, T](f, func(p Promise[T], r Try[T]) {
 //line concurrent/future.gala:411
 		Promise_Complete[T](p, r.Recover(pf))
+//line concurrent/future.gala:411
 	})
 }
 
@@ -920,6 +929,7 @@ func (f Future[T]) RecoverWith(pf func(error) Future[T]) Future[T] {
 				}
 			}
 		}()
+//line concurrent/future.gala:423
 	})
 }
 
@@ -933,6 +943,7 @@ func Future_Transform[U any, T any](f Future[T], s func(T) Try[U], fn func(error
 	return Future_derive[U, T](f, func(p Promise[U], r Try[T]) {
 //line concurrent/future.gala:429
 		Promise_Complete[U](p, Try_Transform[U, T](r, s, fn))
+//line concurrent/future.gala:429
 	})
 }
 
@@ -974,6 +985,7 @@ func Future_TransformWith[U any, T any](f Future[T], s func(T) Future[U], fn fun
 				}
 			}
 		}()
+//line concurrent/future.gala:440
 	})
 }
 
@@ -1025,8 +1037,11 @@ func Future_Zip3[U any, V any, T any](f Future[T], fu Future[U], fv Future[V]) F
 			return Future_Map[Tuple3[T, U, V], V](fv, func(v V) Tuple3[T, U, V] {
 //line concurrent/future.gala:470
 				return Tuple3[T, U, V]{V1: NewImmutable(t), V2: NewImmutable(u), V3: NewImmutable(v)}
+//line concurrent/future.gala:470
 			})
+//line concurrent/future.gala:470
 		})
+//line concurrent/future.gala:470
 	})
 }
 
@@ -1042,9 +1057,13 @@ func Future_Zip4[U any, V any, W any, T any](f Future[T], fu Future[U], fv Futur
 				return Future_Map[Tuple4[T, U, V, W], W](fw, func(w W) Tuple4[T, U, V, W] {
 //line concurrent/future.gala:476
 					return Tuple4[T, U, V, W]{V1: NewImmutable(t), V2: NewImmutable(u), V3: NewImmutable(v), V4: NewImmutable(w)}
+//line concurrent/future.gala:476
 				})
+//line concurrent/future.gala:476
 			})
+//line concurrent/future.gala:476
 		})
+//line concurrent/future.gala:476
 	})
 }
 
@@ -1062,10 +1081,15 @@ func Future_Zip5[U any, V any, W any, X any, T any](f Future[T], fu Future[U], f
 					return Future_Map[Tuple5[T, U, V, W, X], X](fx, func(x X) Tuple5[T, U, V, W, X] {
 //line concurrent/future.gala:483
 						return Tuple5[T, U, V, W, X]{V1: NewImmutable(t), V2: NewImmutable(u), V3: NewImmutable(v), V4: NewImmutable(w), V5: NewImmutable(x)}
+//line concurrent/future.gala:483
 					})
+//line concurrent/future.gala:483
 				})
+//line concurrent/future.gala:483
 			})
+//line concurrent/future.gala:483
 		})
+//line concurrent/future.gala:483
 	})
 }
 
@@ -1085,11 +1109,17 @@ func Future_Zip6[U any, V any, W any, X any, Y any, T any](f Future[T], fu Futur
 						return Future_Map[Tuple6[T, U, V, W, X, Y], Y](fy, func(y Y) Tuple6[T, U, V, W, X, Y] {
 //line concurrent/future.gala:491
 							return Tuple6[T, U, V, W, X, Y]{V1: NewImmutable(t), V2: NewImmutable(u), V3: NewImmutable(v), V4: NewImmutable(w), V5: NewImmutable(x), V6: NewImmutable(y)}
+//line concurrent/future.gala:491
 						})
+//line concurrent/future.gala:491
 					})
+//line concurrent/future.gala:491
 				})
+//line concurrent/future.gala:491
 			})
+//line concurrent/future.gala:491
 		})
+//line concurrent/future.gala:491
 	})
 }
 
@@ -1111,12 +1141,19 @@ func Future_Zip7[U any, V any, W any, X any, Y any, Z any, T any](f Future[T], f
 							return Future_Map[Tuple7[T, U, V, W, X, Y, Z], Z](fz, func(z Z) Tuple7[T, U, V, W, X, Y, Z] {
 //line concurrent/future.gala:500
 								return Tuple7[T, U, V, W, X, Y, Z]{V1: NewImmutable(t), V2: NewImmutable(u), V3: NewImmutable(v), V4: NewImmutable(w), V5: NewImmutable(x), V6: NewImmutable(y), V7: NewImmutable(z)}
+//line concurrent/future.gala:500
 							})
+//line concurrent/future.gala:500
 						})
+//line concurrent/future.gala:500
 					})
+//line concurrent/future.gala:500
 				})
+//line concurrent/future.gala:500
 			})
+//line concurrent/future.gala:500
 		})
+//line concurrent/future.gala:500
 	})
 }
 
@@ -1140,13 +1177,21 @@ func Future_Zip8[U any, V any, W any, X any, Y any, Z any, P any, T any](f Futur
 								return Future_Map[Tuple8[T, U, V, W, X, Y, Z, P], P](fp, func(p P) Tuple8[T, U, V, W, X, Y, Z, P] {
 //line concurrent/future.gala:510
 									return Tuple8[T, U, V, W, X, Y, Z, P]{V1: NewImmutable(t), V2: NewImmutable(u), V3: NewImmutable(v), V4: NewImmutable(w), V5: NewImmutable(x), V6: NewImmutable(y), V7: NewImmutable(z), V8: NewImmutable(p)}
+//line concurrent/future.gala:510
 								})
+//line concurrent/future.gala:510
 							})
+//line concurrent/future.gala:510
 						})
+//line concurrent/future.gala:510
 					})
+//line concurrent/future.gala:510
 				})
+//line concurrent/future.gala:510
 			})
+//line concurrent/future.gala:510
 		})
+//line concurrent/future.gala:510
 	})
 }
 
@@ -1172,14 +1217,23 @@ func Future_Zip9[U any, V any, W any, X any, Y any, Z any, P any, Q any, T any](
 									return Future_Map[Tuple9[T, U, V, W, X, Y, Z, P, Q], Q](fq, func(q Q) Tuple9[T, U, V, W, X, Y, Z, P, Q] {
 //line concurrent/future.gala:521
 										return Tuple9[T, U, V, W, X, Y, Z, P, Q]{V1: NewImmutable(t), V2: NewImmutable(u), V3: NewImmutable(v), V4: NewImmutable(w), V5: NewImmutable(x), V6: NewImmutable(y), V7: NewImmutable(z), V8: NewImmutable(p), V9: NewImmutable(q)}
+//line concurrent/future.gala:521
 									})
+//line concurrent/future.gala:521
 								})
+//line concurrent/future.gala:521
 							})
+//line concurrent/future.gala:521
 						})
+//line concurrent/future.gala:521
 					})
+//line concurrent/future.gala:521
 				})
+//line concurrent/future.gala:521
 			})
+//line concurrent/future.gala:521
 		})
+//line concurrent/future.gala:521
 	})
 }
 
@@ -1207,15 +1261,25 @@ func Future_Zip10[U any, V any, W any, X any, Y any, Z any, P any, Q any, R any,
 										return Future_Map[Tuple10[T, U, V, W, X, Y, Z, P, Q, R], R](fr, func(r R) Tuple10[T, U, V, W, X, Y, Z, P, Q, R] {
 //line concurrent/future.gala:533
 											return Tuple10[T, U, V, W, X, Y, Z, P, Q, R]{V1: NewImmutable(t), V2: NewImmutable(u), V3: NewImmutable(v), V4: NewImmutable(w), V5: NewImmutable(x), V6: NewImmutable(y), V7: NewImmutable(z), V8: NewImmutable(p), V9: NewImmutable(q), V10: NewImmutable(r)}
+//line concurrent/future.gala:533
 										})
+//line concurrent/future.gala:533
 									})
+//line concurrent/future.gala:533
 								})
+//line concurrent/future.gala:533
 							})
+//line concurrent/future.gala:533
 						})
+//line concurrent/future.gala:533
 					})
+//line concurrent/future.gala:533
 				})
+//line concurrent/future.gala:533
 			})
+//line concurrent/future.gala:533
 		})
+//line concurrent/future.gala:533
 	})
 }
 
@@ -1245,6 +1309,7 @@ func Future_AndThen[T any](f Future[T], callback func(Try[T])) Future[T] {
 		runCallback(f.state.Get().ec, r, callback)
 //line concurrent/future.gala:549
 		Promise_Complete[T](p, r)
+//line concurrent/future.gala:550
 	})
 }
 
@@ -1360,6 +1425,7 @@ func Sequence[T any](futures Array[Future[T]]) Future[Array[T]] {
 //line concurrent/future.gala:606
 			mu.Unlock()
 		})
+//line concurrent/future.gala:608
 	})
 //line concurrent/future.gala:610
 	return Promise_Future[Array[T]](p)
@@ -1379,6 +1445,7 @@ func FirstCompletedOf[T any](futures Array[Future[T]]) Future[T] {
 //line concurrent/future.gala:620
 			Promise_Complete[T](p, r)
 		})
+//line concurrent/future.gala:622
 	})
 //line concurrent/future.gala:624
 	return Promise_Future[T](p)
@@ -1414,6 +1481,7 @@ func Race[T any](futures Array[Future[T]]) Future[T] {
 				})
 			}
 		})
+//line concurrent/future.gala:649
 	})
 //line concurrent/future.gala:651
 	return Promise_Future[T](p)
@@ -1431,10 +1499,13 @@ func Traverse[T any, U any](items Array[T], fn func(T) Future[U]) Future[Array[U
 		return Try_Fold(applyGuarded(item, fn), func(err error) Future[U] {
 //line concurrent/future.gala:659
 			return FutureFailed[U](err, nil)
+//line concurrent/future.gala:659
 		}, func(stage Future[U]) Future[U] {
 //line concurrent/future.gala:659
 			return stage
+//line concurrent/future.gala:659
 		})
+//line concurrent/future.gala:659
 	})
 //line concurrent/future.gala:660
 	return Sequence[U](futures)

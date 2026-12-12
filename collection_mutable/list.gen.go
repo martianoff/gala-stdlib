@@ -958,6 +958,7 @@ func (l *List[T]) FilterNot(p func(T) bool) *List[T] {
 	return l.Filter(func(elem T) bool {
 //line collection_mutable/list.gala:506
 		return !p(elem)
+//line collection_mutable/list.gala:506
 	})
 }
 

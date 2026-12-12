@@ -279,6 +279,7 @@ func (p Process) Wait() Try[int] {
 		}
 //line subprocess/subprocess.gala:166
 		go_interop.CloseSignal(st.waitDone)
+//line subprocess/subprocess.gala:167
 	})
 //line subprocess/subprocess.gala:168
 	go_interop.WaitSignal(st.waitDone)

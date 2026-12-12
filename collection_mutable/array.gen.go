@@ -778,6 +778,7 @@ func (a *Array[T]) FilterNot(p func(T) bool) *Array[T] {
 	return a.Filter(func(elem T) bool {
 //line collection_mutable/array.gala:416
 		return !p(elem)
+//line collection_mutable/array.gala:416
 	})
 }
 

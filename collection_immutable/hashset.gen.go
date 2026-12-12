@@ -740,6 +740,7 @@ func (s HashSet[T]) FilterNot(p func(T) bool) HashSet[T] {
 	return s.Filter(func(elem T) bool {
 //line collection_immutable/hashset.gala:477
 		return !p(elem)
+//line collection_immutable/hashset.gala:477
 	})
 }
 
@@ -760,6 +761,7 @@ func HashSet_Collect[U any, T comparable](s HashSet[T], pf func(T) Option[U]) Ar
 //line collection_immutable/hashset.gala:487
 			EvalOperand(builder).Add(opt.Get())
 		}
+//line collection_immutable/hashset.gala:489
 	})
 //line collection_immutable/hashset.gala:490
 	return arrayBuilder_Result[U](builder)
@@ -796,6 +798,7 @@ func HashSet_FoldLeft[U any, T comparable](s HashSet[T], initial U, f func(U, T)
 	s.ForEach(func(elem T) {
 //line collection_immutable/hashset.gala:503
 		acc = f(acc, elem)
+//line collection_immutable/hashset.gala:504
 	})
 //line collection_immutable/hashset.gala:505
 	return acc
@@ -827,6 +830,7 @@ func (s HashSet[T]) Reduce(f func(T, T) T) T {
 //line collection_immutable/hashset.gala:521
 			acc = f(acc, elem)
 		}
+//line collection_immutable/hashset.gala:523
 	})
 //line collection_immutable/hashset.gala:524
 	return acc
@@ -922,6 +926,7 @@ func (s HashSet[T]) Head() T {
 //line collection_immutable/hashset.gala:576
 			found = true
 		}
+//line collection_immutable/hashset.gala:578
 	})
 //line collection_immutable/hashset.gala:579
 	return result
@@ -950,6 +955,7 @@ func (s HashSet[T]) ToGoSlice() []T {
 	s.ForEach(func(elem T) {
 //line collection_immutable/hashset.gala:594
 		result = go_interop.SliceAppend(result, elem)
+//line collection_immutable/hashset.gala:595
 	})
 //line collection_immutable/hashset.gala:596
 	return result
@@ -1001,6 +1007,7 @@ func (s HashSet[T]) String() string {
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
 //line collection_immutable/hashset.gala:621
 		first = false
+//line collection_immutable/hashset.gala:622
 	})
 //line collection_immutable/hashset.gala:623
 	return result + ")"
@@ -1030,6 +1037,7 @@ func (s HashSet[T]) MkString(sep string) string {
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
 //line collection_immutable/hashset.gala:638
 		first = false
+//line collection_immutable/hashset.gala:639
 	})
 //line collection_immutable/hashset.gala:640
 	return result
@@ -1079,25 +1087,41 @@ func (hse HashSetEmpty) Unapply(s any) Option[bool] {
 //line collection_immutable/hashset.gala:656
 		_subj := s
 		{
-			_tmp_set, _tmp_4 := As[HashSet[any]](_subj)
-			var _tmp_5 bool
-			if _tmp_4 {
+			_tmp_5, _tmp_4 := AsInstance[HashSetInstance](_subj)
+			_tmp_set := any(_tmp_5)
+			if _tmp_4 && _tmp_5.IsHashSet() {
 				set := _tmp_set
-				_tmp_5 = set.size.Get() == 0
-			}
-			if _tmp_5 {
 //line collection_immutable/hashset.gala:657
-				return Some[bool]{}.Apply(true)
-			} else {
+				{
+//line collection_immutable/hashset.gala:657
+					_subj := set
+					{
+						_tmp_e, _tmp_6 := As[emptiable](_subj)
+						var _tmp_7 bool
+						if _tmp_6 {
+							e := _tmp_e
+							_tmp_7 = e.IsEmpty()
+						}
+						if _tmp_7 {
 //line collection_immutable/hashset.gala:658
+							return Some[bool]{}.Apply(true)
+						} else {
+//line collection_immutable/hashset.gala:659
+							return None[bool]{}.Apply()
+						}
+					}
+//line collection_immutable/hashset.gala:660
+				}
+			} else {
+//line collection_immutable/hashset.gala:661
 				return None[bool]{}.Apply()
 			}
 		}
-//line collection_immutable/hashset.gala:659
+//line collection_immutable/hashset.gala:662
 	}
 }
 
-//line collection_immutable/hashset.gala:660
+//line collection_immutable/hashset.gala:663
 
 // HashSetNonEmpty extractor for pattern matching on non-empty sets.
 type HashSetNonEmpty struct {
@@ -1110,28 +1134,43 @@ func (s HashSetNonEmpty) Equal(other HashSetNonEmpty) bool {
 	return true
 }
 
-//line collection_immutable/hashset.gala:663
+//line collection_immutable/hashset.gala:666
 func (hsne HashSetNonEmpty) Unapply(s any) Option[any] {
-//line collection_immutable/hashset.gala:663
+//line collection_immutable/hashset.gala:666
 	{
-//line collection_immutable/hashset.gala:663
+//line collection_immutable/hashset.gala:666
 		_subj := s
 		{
-			_tmp_set, _tmp_6 := As[HashSet[any]](_subj)
-			var _tmp_7 bool
-			if _tmp_6 {
+			_tmp_9, _tmp_8 := AsInstance[HashSetInstance](_subj)
+			_tmp_set := any(_tmp_9)
+			if _tmp_8 && _tmp_9.IsHashSet() {
 				set := _tmp_set
-				_tmp_7 = set.size.Get() > 0
-			}
-			if _tmp_7 {
-				set := _tmp_set
-//line collection_immutable/hashset.gala:664
-				return Some[any]{}.Apply(set)
+//line collection_immutable/hashset.gala:667
+				{
+//line collection_immutable/hashset.gala:667
+					_subj := set
+					{
+						_tmp_e, _tmp_10 := As[emptiable](_subj)
+						var _tmp_11 bool
+						if _tmp_10 {
+							e := _tmp_e
+							_tmp_11 = !e.IsEmpty()
+						}
+						if _tmp_11 {
+//line collection_immutable/hashset.gala:668
+							return Some[any]{}.Apply(set)
+						} else {
+//line collection_immutable/hashset.gala:669
+							return None[any]{}.Apply()
+						}
+					}
+//line collection_immutable/hashset.gala:670
+				}
 			} else {
-//line collection_immutable/hashset.gala:665
+//line collection_immutable/hashset.gala:671
 				return None[any]{}.Apply()
 			}
 		}
-//line collection_immutable/hashset.gala:666
+//line collection_immutable/hashset.gala:672
 	}
 }
