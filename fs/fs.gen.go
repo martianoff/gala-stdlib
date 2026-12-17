@@ -330,3 +330,17 @@ func (_ StructMeta_FileInfo) FieldIsEmpty(t FileInfo, i int) bool {
 func (_ StructMeta_FileInfo) Empty() FileInfo {
 	return FileInfo{ModTime: NewImmutable(time_utils.StructMeta_Instant{}.Empty())}
 }
+func (_ StructMeta_FileInfo) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	if !omitFn(4) {
+		if c := FieldKeyClash("time_utils.Instant", time_utils.StructMeta_Instant{}.NumFields(), time_utils.StructMeta_Instant{}.FieldName, naming); c != "" {
+			return c
+		}
+		if c := (time_utils.StructMeta_Instant{}).KeyClash(naming, func(i int) bool {
+			_ = i
+			return false
+		}); c != "" {
+			return c
+		}
+	}
+	return ""
+}

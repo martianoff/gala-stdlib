@@ -1066,6 +1066,11 @@ func (_ StructMeta_Digest) Empty() Digest {
 	panic("Digest has private fields and no `func (d Digest) Validate() Try[Digest]` method, so it cannot be decoded")
 	return Digest{}
 }
+func (_ StructMeta_Digest) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
+}
 
 type StructMeta_Ed25519KeyPair struct {
 }
@@ -1157,6 +1162,19 @@ func (_ StructMeta_Ed25519KeyPair) FieldIsEmpty(t Ed25519KeyPair, i int) bool {
 func (_ StructMeta_Ed25519KeyPair) Empty() Ed25519KeyPair {
 	return Ed25519KeyPair{Public: NewImmutable(StructMeta_Ed25519PublicKey{}.Empty()), Private: NewImmutable(StructMeta_Ed25519PrivateKey{}.Empty())}
 }
+func (_ StructMeta_Ed25519KeyPair) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	if !omitFn(0) {
+		if c := FieldKeyClash("Ed25519PublicKey", StructMeta_Ed25519PublicKey{}.NumFields(), StructMeta_Ed25519PublicKey{}.FieldName, naming); c != "" {
+			return c
+		}
+	}
+	if !omitFn(1) {
+		if c := FieldKeyClash("Ed25519PrivateKey", StructMeta_Ed25519PrivateKey{}.NumFields(), StructMeta_Ed25519PrivateKey{}.FieldName, naming); c != "" {
+			return c
+		}
+	}
+	return ""
+}
 
 type StructMeta_Ed25519PrivateKey struct {
 }
@@ -1220,6 +1238,11 @@ func (_ StructMeta_Ed25519PrivateKey) FieldIsEmpty(t Ed25519PrivateKey, i int) b
 func (_ StructMeta_Ed25519PrivateKey) Empty() Ed25519PrivateKey {
 	panic("Ed25519PrivateKey has private fields and no `func (e Ed25519PrivateKey) Validate() Try[Ed25519PrivateKey]` method, so it cannot be decoded")
 	return Ed25519PrivateKey{}
+}
+func (_ StructMeta_Ed25519PrivateKey) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
 }
 
 type StructMeta_Ed25519PublicKey struct {
@@ -1285,6 +1308,11 @@ func (_ StructMeta_Ed25519PublicKey) Empty() Ed25519PublicKey {
 	panic("Ed25519PublicKey has private fields and no `func (e Ed25519PublicKey) Validate() Try[Ed25519PublicKey]` method, so it cannot be decoded")
 	return Ed25519PublicKey{}
 }
+func (_ StructMeta_Ed25519PublicKey) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
+}
 
 type StructMeta_HmacSha1 struct {
 }
@@ -1346,6 +1374,11 @@ func (_ StructMeta_HmacSha1) FieldIsEmpty(t HmacSha1, i int) bool {
 }
 func (_ StructMeta_HmacSha1) Empty() HmacSha1 {
 	return HmacSha1{}
+}
+func (_ StructMeta_HmacSha1) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
 }
 
 type StructMeta_HmacSha256 struct {
@@ -1409,6 +1442,11 @@ func (_ StructMeta_HmacSha256) FieldIsEmpty(t HmacSha256, i int) bool {
 func (_ StructMeta_HmacSha256) Empty() HmacSha256 {
 	return HmacSha256{}
 }
+func (_ StructMeta_HmacSha256) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
+}
 
 type StructMeta_HmacSha512 struct {
 }
@@ -1470,6 +1508,11 @@ func (_ StructMeta_HmacSha512) FieldIsEmpty(t HmacSha512, i int) bool {
 }
 func (_ StructMeta_HmacSha512) Empty() HmacSha512 {
 	return HmacSha512{}
+}
+func (_ StructMeta_HmacSha512) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
 }
 
 type StructMeta_Signature struct {
@@ -1534,6 +1577,11 @@ func (_ StructMeta_Signature) FieldIsEmpty(t Signature, i int) bool {
 func (_ StructMeta_Signature) Empty() Signature {
 	panic("Signature has private fields and no `func (s Signature) Validate() Try[Signature]` method, so it cannot be decoded")
 	return Signature{}
+}
+func (_ StructMeta_Signature) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
 }
 
 type StructMeta_X25519KeyPair struct {
@@ -1626,6 +1674,19 @@ func (_ StructMeta_X25519KeyPair) FieldIsEmpty(t X25519KeyPair, i int) bool {
 func (_ StructMeta_X25519KeyPair) Empty() X25519KeyPair {
 	return X25519KeyPair{Public: NewImmutable(StructMeta_X25519PublicKey{}.Empty()), Private: NewImmutable(StructMeta_X25519PrivateKey{}.Empty())}
 }
+func (_ StructMeta_X25519KeyPair) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	if !omitFn(0) {
+		if c := FieldKeyClash("X25519PublicKey", StructMeta_X25519PublicKey{}.NumFields(), StructMeta_X25519PublicKey{}.FieldName, naming); c != "" {
+			return c
+		}
+	}
+	if !omitFn(1) {
+		if c := FieldKeyClash("X25519PrivateKey", StructMeta_X25519PrivateKey{}.NumFields(), StructMeta_X25519PrivateKey{}.FieldName, naming); c != "" {
+			return c
+		}
+	}
+	return ""
+}
 
 type StructMeta_X25519PrivateKey struct {
 }
@@ -1690,6 +1751,11 @@ func (_ StructMeta_X25519PrivateKey) Empty() X25519PrivateKey {
 	panic("X25519PrivateKey has private fields and no `func (x X25519PrivateKey) Validate() Try[X25519PrivateKey]` method, so it cannot be decoded")
 	return X25519PrivateKey{}
 }
+func (_ StructMeta_X25519PrivateKey) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
+}
 
 type StructMeta_X25519PublicKey struct {
 }
@@ -1753,4 +1819,9 @@ func (_ StructMeta_X25519PublicKey) FieldIsEmpty(t X25519PublicKey, i int) bool 
 func (_ StructMeta_X25519PublicKey) Empty() X25519PublicKey {
 	panic("X25519PublicKey has private fields and no `func (x X25519PublicKey) Validate() Try[X25519PublicKey]` method, so it cannot be decoded")
 	return X25519PublicKey{}
+}
+func (_ StructMeta_X25519PublicKey) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
 }

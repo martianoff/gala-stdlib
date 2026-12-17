@@ -1894,6 +1894,11 @@ func (_ StructMeta_CancellationError) FieldIsEmpty(t CancellationError, i int) b
 func (_ StructMeta_CancellationError) Empty() CancellationError {
 	return CancellationError{}
 }
+func (_ StructMeta_CancellationError) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
+}
 
 type StructMeta_FutureError struct {
 }
@@ -1941,6 +1946,11 @@ func (_ StructMeta_FutureError) FieldIsEmpty(t FutureError, i int) bool {
 }
 func (_ StructMeta_FutureError) Empty() FutureError {
 	return FutureError{}
+}
+func (_ StructMeta_FutureError) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
 }
 
 type StructMeta_TimeoutError struct {
@@ -2004,4 +2014,18 @@ func (_ StructMeta_TimeoutError) FieldIsEmpty(t TimeoutError, i int) bool {
 }
 func (_ StructMeta_TimeoutError) Empty() TimeoutError {
 	return TimeoutError{Timeout: NewImmutable(StructMeta_Duration{}.Empty())}
+}
+func (_ StructMeta_TimeoutError) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	if !omitFn(0) {
+		if c := FieldKeyClash("time_utils.Duration", StructMeta_Duration{}.NumFields(), StructMeta_Duration{}.FieldName, naming); c != "" {
+			return c
+		}
+		if c := (StructMeta_Duration{}).KeyClash(naming, func(i int) bool {
+			_ = i
+			return false
+		}); c != "" {
+			return c
+		}
+	}
+	return ""
 }

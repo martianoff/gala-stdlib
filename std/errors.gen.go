@@ -89,3 +89,8 @@ func (_ StructMeta_NoSuchElementError) FieldIsEmpty(t NoSuchElementError, i int)
 func (_ StructMeta_NoSuchElementError) Empty() NoSuchElementError {
 	return NoSuchElementError{}
 }
+func (_ StructMeta_NoSuchElementError) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
+}

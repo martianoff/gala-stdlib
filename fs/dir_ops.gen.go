@@ -2,6 +2,7 @@
 
 package fs
 
+import "go.gala.fyi/stdlib/time_utils"
 import (
 	"io"
 	. "go.gala.fyi/stdlib/collection_immutable"
@@ -246,4 +247,21 @@ func (_ StructMeta_WalkEntry) FieldIsEmpty(t WalkEntry, i int) bool {
 }
 func (_ StructMeta_WalkEntry) Empty() WalkEntry {
 	return WalkEntry{Info: NewImmutable(StructMeta_FileInfo{}.Empty())}
+}
+func (_ StructMeta_WalkEntry) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	if !omitFn(1) {
+		if c := FieldKeyClash("FileInfo", StructMeta_FileInfo{}.NumFields(), StructMeta_FileInfo{}.FieldName, naming); c != "" {
+			return c
+		}
+		if c := FieldKeyClash("time_utils.Instant", time_utils.StructMeta_Instant{}.NumFields(), time_utils.StructMeta_Instant{}.FieldName, naming); c != "" {
+			return c
+		}
+		if c := (time_utils.StructMeta_Instant{}).KeyClash(naming, func(i int) bool {
+			_ = i
+			return false
+		}); c != "" {
+			return c
+		}
+	}
+	return ""
 }

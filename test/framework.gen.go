@@ -410,3 +410,8 @@ func (_ StructMeta_T) Empty() T {
 	panic("T has private fields and no `func (t T) Validate() Try[T]` method, so it cannot be decoded")
 	return T{}
 }
+func (_ StructMeta_T) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
+}

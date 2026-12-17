@@ -145,9 +145,23 @@ func BuildKeys(numFields int, fieldName func(int) string, naming Naming, config 
 
 //line json/helpers.gala:73
 
+// checkNestedKeys panics with clash, which a generated KeyClash method gave,
+// unless it is empty: two fields of a struct nested in the codec's type map
+// to the same key. Such fields take their keys from the naming alone, as
+// Rename and Omit reach only the codec type's own fields.
+func checkNestedKeys(clash string) {
+//line json/helpers.gala:79
+	if clash != "" {
+//line json/helpers.gala:80
+		panic(fmt.Sprintf("json: %s; its fields take their keys from the naming alone, so choose a naming that keeps them apart", clash))
+	}
+}
+
+//line json/helpers.gala:83
+
 // BuildKeysSimple computes keys with a naming strategy and no overrides.
 func BuildKeysSimple(numFields int, fieldName func(int) string, naming Naming) KeysConfig {
-//line json/helpers.gala:76
+//line json/helpers.gala:86
 	return BuildKeys(numFields, fieldName, naming, NewKeyConfig())
 }
 
@@ -263,4 +277,9 @@ func (_ StructMeta_KeysConfig) FieldIsEmpty(t KeysConfig, i int) bool {
 }
 func (_ StructMeta_KeysConfig) Empty() KeysConfig {
 	return KeysConfig{}
+}
+func (_ StructMeta_KeysConfig) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
 }

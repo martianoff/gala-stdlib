@@ -73,12 +73,10 @@ func (s Codec[T]) Unapply(v any) bool {
 // when the user calls Codec[T](naming).
 func (c Codec[T]) Apply(meta StructMeta[T], naming Naming) JsonEncoder[T] {
 //line json/json.gala:43
-	var config = NewKeyConfig().WithNaming(naming)
-//line json/json.gala:44
-	return JsonEncoder[T]{Meta: NewImmutable[StructMeta[T]](meta), Config: NewImmutable(config), Keys: NewImmutable(BuildKeysSimple(meta.NumFields(), meta.FieldName, naming))}
+	return namedEncoder[T](meta, NewKeyConfig().WithNaming(naming))
 }
 
-//line json/json.gala:50
+//line json/json.gala:44
 
 // JsonEncoder[T] is a fully typed JSON codec instance.
 // Created by Codec[T](naming) and configured via builder methods.
@@ -104,31 +102,31 @@ func (_ JsonEncoder[T]) IsJsonEncoder() bool {
 	return true
 }
 
-//line json/json.gala:59
+//line json/json.gala:53
 
 // Naming sets the field naming strategy and returns a new encoder.
 func (c JsonEncoder[T]) Naming(n Naming) JsonEncoder[T] {
-//line json/json.gala:62
-	return rebuildEncoder[T](c.Meta.Get(), c.Config.Get().WithNaming(n))
+//line json/json.gala:56
+	return namedEncoder[T](c.Meta.Get(), c.Config.Get().WithNaming(n))
 }
 
-//line json/json.gala:63
+//line json/json.gala:57
 
 // Omit excludes a field from serialization/deserialization.
 func (c JsonEncoder[T]) Omit(field string) JsonEncoder[T] {
-//line json/json.gala:66
+//line json/json.gala:60
 	return rebuildEncoder[T](c.Meta.Get(), c.Config.Get().WithOmit(field))
 }
 
-//line json/json.gala:67
+//line json/json.gala:61
 
 // Rename maps a GALA field name to a custom JSON key.
 func (c JsonEncoder[T]) Rename(field string, key string) JsonEncoder[T] {
-//line json/json.gala:70
+//line json/json.gala:64
 	return rebuildEncoder[T](c.Meta.Get(), c.Config.Get().WithRename(field, key))
 }
 
-//line json/json.gala:71
+//line json/json.gala:65
 
 // OmitEmpty leaves a field out of the encoded output whenever its value is
 // empty: "" for a string kind, 0 for a numeric kind, false for bool, None for
@@ -136,215 +134,232 @@ func (c JsonEncoder[T]) Rename(field string, key string) JsonEncoder[T] {
 // never empty. Decoding a document without the field gives it that empty
 // value, so an omitted field round-trips.
 func (c JsonEncoder[T]) OmitEmpty(field string) JsonEncoder[T] {
-//line json/json.gala:78
+//line json/json.gala:72
 	return rebuildEncoder[T](c.Meta.Get(), c.Config.Get().WithOmitEmpty(field))
 }
 
-//line json/json.gala:80
+//line json/json.gala:73
+
+// rebuildEncoder builds the codec for config. BuildKeys panics when two of
+// T's own fields get the same key.
 func rebuildEncoder[T any](meta StructMeta[T], config KeyConfig) JsonEncoder[T] {
-//line json/json.gala:81
+//line json/json.gala:77
 	return JsonEncoder[T]{Meta: NewImmutable[StructMeta[T]](meta), Config: NewImmutable(config), Keys: NewImmutable(BuildKeys(meta.NumFields(), meta.FieldName, config.NamingStrategy.Get(), config))}
 }
 
-//line json/json.gala:86
+//line json/json.gala:82
 
-// nameFnFromKeys returns a function that maps a field index to its serialized
-// key.  An empty key signals an omitted field.
-func nameFnFromKeys(keys Array[string]) func(int) string {
-//line json/json.gala:90
-	return func(i int) string {
-//line json/json.gala:90
-		return Array_GetOption[string](keys, i).GetOrElse("")
-//line json/json.gala:90
-	}
+// namedEncoder is rebuildEncoder for a step that sets the naming, the only
+// step that changes a nested struct's keys: it also panics when two fields
+// of a struct nested in a field the codec writes get the same key.
+func namedEncoder[T any](meta StructMeta[T], config KeyConfig) JsonEncoder[T] {
+//line json/json.gala:87
+	var encoder = rebuildEncoder[T](meta, config)
+//line json/json.gala:88
+	checkNestedKeys(meta.KeyClash(namingFn(config.NamingStrategy.Get()), omitFnFromKeys(encoder.Keys.Get().Keys.Get())))
+//line json/json.gala:89
+	return encoder
 }
 
 //line json/json.gala:91
 
-// omitFnFromKeys returns a function that tests whether a field index is
-// omitted — keys are pre-computed by BuildKeys and set to "" for omits.
-func omitFnFromKeys(keys Array[string]) func(int) bool {
+// nameFnFromKeys returns a function that maps a field index to its serialized
+// key.  An empty key signals an omitted field.
+func nameFnFromKeys(keys Array[string]) func(int) string {
 //line json/json.gala:95
-	return func(i int) bool {
+	return func(i int) string {
 //line json/json.gala:95
-		return Array_GetOption[string](keys, i).GetOrElse("") == ""
+		return Array_GetOption[string](keys, i).GetOrElse("")
 //line json/json.gala:95
 	}
 }
 
 //line json/json.gala:96
 
-// namingFn is the codec's naming strategy as the key converter StructMeta
-// threads into nested structs.
-func namingFn(n Naming) func(string) string {
-//line json/json.gala:99
-	return func(name string) string {
-//line json/json.gala:99
-		return ApplyNaming(name, n)
-//line json/json.gala:99
+// omitFnFromKeys returns a function that tests whether a field index is
+// omitted — keys are pre-computed by BuildKeys and set to "" for omits.
+func omitFnFromKeys(keys Array[string]) func(int) bool {
+//line json/json.gala:100
+	return func(i int) bool {
+//line json/json.gala:100
+		return Array_GetOption[string](keys, i).GetOrElse("") == ""
+//line json/json.gala:100
 	}
 }
 
-//line json/json.gala:100
+//line json/json.gala:101
+
+// namingFn is the codec's naming strategy as the key converter StructMeta
+// threads into nested structs.
+func namingFn(n Naming) func(string) string {
+//line json/json.gala:104
+	return func(name string) string {
+//line json/json.gala:104
+		return ApplyNaming(name, n)
+//line json/json.gala:104
+	}
+}
+
+//line json/json.gala:105
 
 // writer returns the function that writes one T as a JSON object, with the
 // codec's Naming/Rename/Omit/OmitEmpty applied. Array() and List() call it per
 // element. Omit is settled once per codec; OmitEmpty depends on the value, so
 // it is tested per value written.
 func (c JsonEncoder[T]) writer() func(FieldEncoder, T) {
-//line json/json.gala:106
+//line json/json.gala:111
 	var nameFn = nameFnFromKeys(c.Keys.Get().Keys.Get())
-//line json/json.gala:107
+//line json/json.gala:112
 	var omitFn = omitFnFromKeys(c.Keys.Get().Keys.Get())
-//line json/json.gala:108
+//line json/json.gala:113
 	var naming = namingFn(c.Config.Get().NamingStrategy.Get())
-//line json/json.gala:109
+//line json/json.gala:114
 	var omitIfEmpty = c.Keys.Get().OmitIfEmpty.Get()
-//line json/json.gala:110
+//line json/json.gala:115
 	if !omitIfEmpty.Exists(func(b bool) bool {
-//line json/json.gala:110
+//line json/json.gala:115
 		return b
 	}) {
-//line json/json.gala:111
+//line json/json.gala:116
 		return func(w FieldEncoder, v T) {
-//line json/json.gala:111
+//line json/json.gala:116
 			c.Meta.Get().EncodeFields(w, v, nameFn, omitFn, naming)
 		}
 	}
-//line json/json.gala:113
+//line json/json.gala:118
 	return func(w FieldEncoder, v T) {
-//line json/json.gala:114
+//line json/json.gala:119
 		var omitValueFn = func(i int) bool {
-//line json/json.gala:114
+//line json/json.gala:119
 			return omitFn(i) || (omitIfEmpty.Get(i) && c.Meta.Get().FieldIsEmpty(v, i))
 		}
-//line json/json.gala:115
+//line json/json.gala:120
 		c.Meta.Get().EncodeFields(w, v, nameFn, omitValueFn, naming)
 	}
 }
 
-//line json/json.gala:118
+//line json/json.gala:123
 
 // reader returns the function that reads one T from a JSON object. The key
 // lookup is built once, so decoding an array of T pays for it once.
 func (c JsonEncoder[T]) reader() func(FieldDecoder) T {
-//line json/json.gala:122
+//line json/json.gala:127
 	var lookup = buildLookup(c.Keys.Get().ReverseKeys.Get(), c.Meta.Get().NumFields(), c.Meta.Get().FieldName)
-//line json/json.gala:123
+//line json/json.gala:128
 	var naming = namingFn(c.Config.Get().NamingStrategy.Get())
-//line json/json.gala:124
+//line json/json.gala:129
 	return func(r FieldDecoder) T {
-//line json/json.gala:124
+//line json/json.gala:129
 		return c.Meta.Get().DecodeFields(r, lookup, naming)
 	}
 }
 
-//line json/json.gala:126
+//line json/json.gala:131
 
 // encodeJson runs write against a fresh encoder and returns the document. An
 // encoder panic (NaN, say) becomes a Failure.
 func encodeJson(write func(FieldEncoder)) Try[string] {
-//line json/json.gala:129
+//line json/json.gala:134
 	return Try[string]{}.Apply(func() string {
-//line json/json.gala:130
+//line json/json.gala:135
 		var w = NewJsonEncoder()
-//line json/json.gala:131
+//line json/json.gala:136
 		write(w)
-//line json/json.gala:132
+//line json/json.gala:137
 		return w.String()
-//line json/json.gala:133
+//line json/json.gala:138
 	})
 }
 
-//line json/json.gala:134
+//line json/json.gala:139
 
 // decodeJson runs read over the whole of s: the read must consume the
 // document, so trailing content is an error. A decoder panic (malformed
 // input, wrong shape, out-of-range number) becomes a Failure.
 func decodeJson[V any](s string, read func(FieldDecoder) V) Try[V] {
-//line json/json.gala:138
-	return Try[V]{}.Apply(func() V {
-//line json/json.gala:139
-		var r = NewJsonDecoder(s)
-//line json/json.gala:140
-		var v = read(r)
-//line json/json.gala:141
-		r.End()
-//line json/json.gala:142
-		return v
 //line json/json.gala:143
+	return Try[V]{}.Apply(func() V {
+//line json/json.gala:144
+		var r = NewJsonDecoder(s)
+//line json/json.gala:145
+		var v = read(r)
+//line json/json.gala:146
+		r.End()
+//line json/json.gala:147
+		return v
+//line json/json.gala:148
 	})
 }
 
-//line json/json.gala:144
+//line json/json.gala:149
 
 // Encode serializes a value to a compact JSON string (zero-reflection).
 func JsonEncoder_Encode[T any](c JsonEncoder[T], v T) Try[string] {
-//line json/json.gala:147
+//line json/json.gala:152
 	var write = c.writer()
-//line json/json.gala:148
+//line json/json.gala:153
 	return encodeJson(func(w FieldEncoder) {
-//line json/json.gala:148
+//line json/json.gala:153
 		write(w, v)
 	})
 }
 
-//line json/json.gala:150
+//line json/json.gala:155
 
 // EncodePretty serializes a value to a pretty-printed JSON string.
 func JsonEncoder_EncodePretty[T any](c JsonEncoder[T], v T) Try[string] {
-//line json/json.gala:153
+//line json/json.gala:158
 	return Try_FlatMap(JsonEncoder_Encode[T](c, v), func(s string) Try[string] {
-//line json/json.gala:153
+//line json/json.gala:158
 		return PrettyIndent(s, "  ")
-//line json/json.gala:153
+//line json/json.gala:158
 	})
 }
 
-//line json/json.gala:154
+//line json/json.gala:159
 
 // Decode deserializes a JSON string into Try[T] (zero-reflection).
 // DecodeFields panics on malformed input; Try() catches the panic and
 // surfaces it as a Failure.
 func JsonEncoder_Decode[T any](c JsonEncoder[T], s string) Try[T] {
-//line json/json.gala:158
+//line json/json.gala:163
 	return decodeJson(s, func(r FieldDecoder) T {
-//line json/json.gala:160
+//line json/json.gala:165
 		var read = c.reader()
-//line json/json.gala:161
+//line json/json.gala:166
 		return read(r)
-//line json/json.gala:162
+//line json/json.gala:167
 	})
 }
 
-//line json/json.gala:163
+//line json/json.gala:168
 
 // Unapply attempts to decode a JSON string using the codec's naming config.
 // Returns Option[T] for pattern matching support.
 func (c JsonEncoder[T]) Unapply(s string) Option[T] {
-//line json/json.gala:166
+//line json/json.gala:171
 	return Try_ToOption[T](JsonEncoder_Decode[T](c, s))
 }
 
-//line json/json.gala:167
+//line json/json.gala:172
 
 // Array returns a codec for a JSON document whose root is an array of T —
 // `[{"id":1},{"id":2}]` — with this codec's Naming/Rename/Omit/OmitEmpty applied to
 // every element.
 func JsonEncoder_Array[T any](c JsonEncoder[T]) JsonArrayEncoder[T] {
-//line json/json.gala:171
+//line json/json.gala:176
 	return JsonArrayEncoder[T]{Elem: NewImmutable(c)}
 }
 
-//line json/json.gala:172
+//line json/json.gala:177
 
 // List is Array for a List[T].
 func JsonEncoder_List[T any](c JsonEncoder[T]) JsonListEncoder[T] {
-//line json/json.gala:174
+//line json/json.gala:179
 	return JsonListEncoder[T]{Elem: NewImmutable(c)}
 }
 
-//line json/json.gala:175
+//line json/json.gala:180
 
 // JsonArrayEncoder[T] encodes and decodes a root JSON array of T objects.
 // Created by Codec[T](naming).Array(); configure the element codec first.
@@ -367,89 +382,89 @@ func (_ JsonArrayEncoder[T]) IsJsonArrayEncoder() bool {
 	return true
 }
 
-//line json/json.gala:181
+//line json/json.gala:186
 
 // encodeElems writes the elements as a JSON array.
 func JsonEncoder_encodeElems[T any](c JsonEncoder[T], vs Traversable[T]) Try[string] {
-//line json/json.gala:184
+//line json/json.gala:189
 	var write = c.writer()
-//line json/json.gala:185
+//line json/json.gala:190
 	return encodeJson(func(w FieldEncoder) {
-//line json/json.gala:186
+//line json/json.gala:191
 		w.WriteStartArray()
-//line json/json.gala:187
+//line json/json.gala:192
 		vs.ForEach(func(v T) {
-//line json/json.gala:187
+//line json/json.gala:192
 			write(w, v)
 		})
-//line json/json.gala:188
+//line json/json.gala:193
 		w.WriteEndArray()
 	})
 }
 
-//line json/json.gala:191
+//line json/json.gala:196
 
 // readElems reads a JSON array of objects, in order. Like the generated
 // decoder of an Array or List field, it collects into a Go slice and builds
 // the collection once, instead of a persistent Append per element.
 func readElems[T any](r FieldDecoder, read func(FieldDecoder) T) []T {
-//line json/json.gala:196
-	r.StartArray()
-//line json/json.gala:199
-	var buf = go_interop.SliceEmpty[T]()
-//line json/json.gala:200
-	for r.HasMoreElements() {
 //line json/json.gala:201
+	r.StartArray()
+//line json/json.gala:204
+	var buf = go_interop.SliceEmpty[T]()
+//line json/json.gala:205
+	for r.HasMoreElements() {
+//line json/json.gala:206
 		buf = go_interop.SliceAppend(buf, read(r))
 	}
-//line json/json.gala:203
+//line json/json.gala:208
 	r.EndArray()
-//line json/json.gala:204
+//line json/json.gala:209
 	return buf
 }
 
-//line json/json.gala:206
+//line json/json.gala:211
 
 // Encode serializes the elements as a compact JSON array.
 func JsonArrayEncoder_Encode[T any](c JsonArrayEncoder[T], vs Array[T]) Try[string] {
-//line json/json.gala:208
+//line json/json.gala:213
 	return JsonEncoder_encodeElems[T](c.Elem.Get(), vs)
 }
 
-//line json/json.gala:209
+//line json/json.gala:214
 
 // EncodePretty serializes the elements as a pretty-printed JSON array.
 func JsonArrayEncoder_EncodePretty[T any](c JsonArrayEncoder[T], vs Array[T]) Try[string] {
-//line json/json.gala:212
+//line json/json.gala:217
 	return Try_FlatMap(JsonArrayEncoder_Encode[T](c, vs), func(s string) Try[string] {
-//line json/json.gala:212
+//line json/json.gala:217
 		return PrettyIndent(s, "  ")
-//line json/json.gala:212
-	})
-}
-
-//line json/json.gala:213
-
-// Decode reads a JSON array of objects. Anything else at the root — an
-// object, a scalar, null — is a Failure.
-func JsonArrayEncoder_Decode[T any](c JsonArrayEncoder[T], s string) Try[Array[T]] {
-//line json/json.gala:217
-	return decodeJson(s, func(r FieldDecoder) Array[T] {
-//line json/json.gala:217
-		return ArrayFromSlice(readElems(r, c.Elem.Get().reader()))
 //line json/json.gala:217
 	})
 }
 
 //line json/json.gala:218
 
+// Decode reads a JSON array of objects. Anything else at the root — an
+// object, a scalar, null — is a Failure.
+func JsonArrayEncoder_Decode[T any](c JsonArrayEncoder[T], s string) Try[Array[T]] {
+//line json/json.gala:222
+	return decodeJson(s, func(r FieldDecoder) Array[T] {
+//line json/json.gala:222
+		return ArrayFromSlice(readElems(r, c.Elem.Get().reader()))
+//line json/json.gala:222
+	})
+}
+
+//line json/json.gala:223
+
 // Unapply decodes for pattern matching.
 func (c JsonArrayEncoder[T]) Unapply(s string) Option[Array[T]] {
-//line json/json.gala:220
+//line json/json.gala:225
 	return Try_ToOption[Array[T]](JsonArrayEncoder_Decode[T](c, s))
 }
 
-//line json/json.gala:221
+//line json/json.gala:226
 
 // JsonListEncoder[T] is JsonArrayEncoder[T] over List[T].
 // Created by Codec[T](naming).List().
@@ -472,47 +487,47 @@ func (_ JsonListEncoder[T]) IsJsonListEncoder() bool {
 	return true
 }
 
-//line json/json.gala:227
+//line json/json.gala:232
 
 // Encode serializes the elements as a compact JSON array.
 func JsonListEncoder_Encode[T any](c JsonListEncoder[T], vs List[T]) Try[string] {
-//line json/json.gala:229
+//line json/json.gala:234
 	return JsonEncoder_encodeElems[T](c.Elem.Get(), vs)
 }
 
-//line json/json.gala:230
+//line json/json.gala:235
 
 // EncodePretty serializes the elements as a pretty-printed JSON array.
 func JsonListEncoder_EncodePretty[T any](c JsonListEncoder[T], vs List[T]) Try[string] {
-//line json/json.gala:233
+//line json/json.gala:238
 	return Try_FlatMap(JsonListEncoder_Encode[T](c, vs), func(s string) Try[string] {
-//line json/json.gala:233
+//line json/json.gala:238
 		return PrettyIndent(s, "  ")
-//line json/json.gala:233
+//line json/json.gala:238
 	})
 }
 
-//line json/json.gala:234
+//line json/json.gala:239
 
 // Decode reads a JSON array of objects into a List.
 func JsonListEncoder_Decode[T any](c JsonListEncoder[T], s string) Try[List[T]] {
-//line json/json.gala:237
+//line json/json.gala:242
 	return decodeJson(s, func(r FieldDecoder) List[T] {
-//line json/json.gala:237
+//line json/json.gala:242
 		return ListFromSlice(readElems(r, c.Elem.Get().reader()))
-//line json/json.gala:237
+//line json/json.gala:242
 	})
 }
 
-//line json/json.gala:238
+//line json/json.gala:243
 
 // Unapply decodes for pattern matching.
 func (c JsonListEncoder[T]) Unapply(s string) Option[List[T]] {
-//line json/json.gala:240
+//line json/json.gala:245
 	return Try_ToOption[List[T]](JsonListEncoder_Decode[T](c, s))
 }
 
-//line json/json.gala:240
+//line json/json.gala:245
 
 // Value[T] is a codec for a JSON document of any shape a codec field can
 // have — a scalar (`42`, `"abc"`, `true`), an Option (None is `null`), an
@@ -555,16 +570,16 @@ func (s Value[T]) Unapply(v any) bool {
 	return false
 }
 
-//line json/json.gala:256
+//line json/json.gala:261
 
 // Apply creates a JsonValueEncoder[T]. The meta parameter is auto-injected by
 // the transpiler when the user calls Value[T]().
 func (c Value[T]) Apply(meta ValueMeta[T]) JsonValueEncoder[T] {
-//line json/json.gala:260
+//line json/json.gala:265
 	return JsonValueEncoder[T]{Meta: NewImmutable[ValueMeta[T]](meta), NamingStrategy: NewImmutable(AsIs{}.Apply())}
 }
 
-//line json/json.gala:261
+//line json/json.gala:266
 
 // JsonValueEncoder[T] is a fully typed JSON codec for a value of any codec
 // shape. Created by Value[T](); immutable.
@@ -588,80 +603,82 @@ func (_ JsonValueEncoder[T]) IsJsonValueEncoder() bool {
 	return true
 }
 
-//line json/json.gala:268
+//line json/json.gala:273
 
 // Naming sets the key naming for structs reached inside the value.
 func (c JsonValueEncoder[T]) Naming(n Naming) JsonValueEncoder[T] {
-//line json/json.gala:270
+//line json/json.gala:277
+	checkNestedKeys(c.Meta.Get().KeyClash(namingFn(n)))
+//line json/json.gala:278
 	return JsonValueEncoder[T]{Meta: Copy(c.Meta), NamingStrategy: NewImmutable(n)}
 }
 
-//line json/json.gala:271
+//line json/json.gala:280
 
 // Encode serializes the value to compact JSON.
 func JsonValueEncoder_Encode[T any](c JsonValueEncoder[T], v T) Try[string] {
-//line json/json.gala:274
+//line json/json.gala:283
 	return encodeJson(func(w FieldEncoder) {
-//line json/json.gala:274
+//line json/json.gala:283
 		c.Meta.Get().EncodeValue(w, v, namingFn(c.NamingStrategy.Get()))
-//line json/json.gala:274
-	})
-}
-
-//line json/json.gala:275
-
-// EncodePretty serializes the value to pretty-printed JSON.
-func JsonValueEncoder_EncodePretty[T any](c JsonValueEncoder[T], v T) Try[string] {
-//line json/json.gala:278
-	return Try_FlatMap(JsonValueEncoder_Encode[T](c, v), func(s string) Try[string] {
-//line json/json.gala:278
-		return PrettyIndent(s, "  ")
-//line json/json.gala:278
-	})
-}
-
-//line json/json.gala:279
-
-// Decode reads a JSON document of T's shape. A document of another shape, or
-// a number outside T's range, is a Failure.
-func JsonValueEncoder_Decode[T any](c JsonValueEncoder[T], s string) Try[T] {
-//line json/json.gala:283
-	return decodeJson(s, func(r FieldDecoder) T {
-//line json/json.gala:283
-		return c.Meta.Get().DecodeValue(r, namingFn(c.NamingStrategy.Get()))
 //line json/json.gala:283
 	})
 }
 
 //line json/json.gala:284
 
+// EncodePretty serializes the value to pretty-printed JSON.
+func JsonValueEncoder_EncodePretty[T any](c JsonValueEncoder[T], v T) Try[string] {
+//line json/json.gala:287
+	return Try_FlatMap(JsonValueEncoder_Encode[T](c, v), func(s string) Try[string] {
+//line json/json.gala:287
+		return PrettyIndent(s, "  ")
+//line json/json.gala:287
+	})
+}
+
+//line json/json.gala:288
+
+// Decode reads a JSON document of T's shape. A document of another shape, or
+// a number outside T's range, is a Failure.
+func JsonValueEncoder_Decode[T any](c JsonValueEncoder[T], s string) Try[T] {
+//line json/json.gala:292
+	return decodeJson(s, func(r FieldDecoder) T {
+//line json/json.gala:292
+		return c.Meta.Get().DecodeValue(r, namingFn(c.NamingStrategy.Get()))
+//line json/json.gala:292
+	})
+}
+
+//line json/json.gala:293
+
 // Unapply decodes for pattern matching.
 func (c JsonValueEncoder[T]) Unapply(s string) Option[T] {
-//line json/json.gala:286
+//line json/json.gala:295
 	return Try_ToOption[T](JsonValueEncoder_Decode[T](c, s))
 }
 
-//line json/json.gala:287
+//line json/json.gala:296
 
 // buildLookup turns the precomputed reverseKeys map (serialized key → GALA
 // field name) into the index-lookup function DecodeFields expects.
 func buildLookup(reverseKeys HashMap[string, string], numFields int, fieldName func(int) string) func(string) int {
-//line json/json.gala:295
+//line json/json.gala:304
 	var nameToIdx = EmptyHashMap[string, int]()
-//line json/json.gala:296
+//line json/json.gala:305
 	var i = 0
-//line json/json.gala:297
+//line json/json.gala:306
 	for i < numFields {
-//line json/json.gala:298
+//line json/json.gala:307
 		nameToIdx = EvalOperand(nameToIdx).Put(fieldName(i), i)
-//line json/json.gala:299
+//line json/json.gala:308
 		i = i + 1
 	}
-//line json/json.gala:301
+//line json/json.gala:310
 	return func(key string) int {
-//line json/json.gala:302
+//line json/json.gala:311
 		return Option_FlatMap(reverseKeys.Get(key), func(gName string) Option[int] {
-//line json/json.gala:302
+//line json/json.gala:311
 			return nameToIdx.Get(gName)
 		}).GetOrElse(-1)
 	}

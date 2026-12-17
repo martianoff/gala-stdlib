@@ -2,6 +2,8 @@
 
 package std
 
+import "fmt"
+
 //line std/meta.gala:2
 
 // FieldEncoder is the format-neutral interface used by the transpiler-generated
@@ -99,15 +101,22 @@ type FieldDecoder interface {
 // kind (rune included), false for bool, None for an Option, and no elements
 // for an Array, List or HashMap. A nested struct is never empty (as in Go's
 // encoding/json). An index out of range is not empty.
+//
+// KeyClash checks the structs nested in T, whose fields take their keys from
+// `naming` alone: it returns "" when each such struct's keys are distinct,
+// and otherwise a description of the first clash (see FieldKeyClash). T's
+// own fields are not checked, as a codec gives them keys of its own (Rename,
+// Omit), and neither are the structs held only by fields omitFn omits.
 type StructMeta[T any] interface {
 	NumFields() int
 	FieldName(i int) string
 	EncodeFields(w FieldEncoder, t T, nameFn func(int) string, omitFn func(int) bool, naming func(string) string)
 	DecodeFields(r FieldDecoder, lookup func(string) int, naming func(string) string) T
 	FieldIsEmpty(t T, i int) bool
+	KeyClash(naming func(string) string, omitFn func(int) bool) string
 }
 
-//line std/meta.gala:101
+//line std/meta.gala:108
 
 // ValueMeta[T] is the generic interface every transpiler-emitted
 // _ValueMeta_X type satisfies. Where StructMeta[T] describes the fields of a
@@ -122,7 +131,36 @@ type StructMeta[T any] interface {
 // _ValueMeta_X{} value. The encoding is the one a field of type T gets, so a
 // value and a field never disagree. `naming` converts GALA field names to
 // serialized keys for any struct reached inside the value.
+//
+// KeyClash checks every struct reached inside the value, as
+// StructMeta.KeyClash checks nested structs: "" when each one's keys under
+// `naming` are distinct, a description of the first clash otherwise.
 type ValueMeta[T any] interface {
 	EncodeValue(w FieldEncoder, v T, naming func(string) string)
 	DecodeValue(r FieldDecoder, naming func(string) string) T
+	KeyClash(naming func(string) string) string
+}
+
+//line std/meta.gala:131
+
+// FieldKeyClash returns "" when the numFields fields of the struct typeName
+// have distinct keys under `naming`, and otherwise names the first two fields
+// that share a key, with the key. Generated KeyClash methods call it once per
+// nested struct; it runs when a codec is built, not per value.
+func FieldKeyClash(typeName string, numFields int, fieldName func(int) string, naming func(string) string) string {
+//line std/meta.gala:140
+	for i := 1; i < numFields; i++ {
+//line std/meta.gala:141
+		var key = naming(fieldName(i))
+//line std/meta.gala:142
+		for j := 0; j < i; j++ {
+//line std/meta.gala:143
+			if naming(fieldName(j)) == key {
+//line std/meta.gala:144
+				return fmt.Sprintf("fields %s and %s of the struct %s both map to the key \"%s\"", fieldName(j), fieldName(i), typeName, key)
+			}
+		}
+	}
+//line std/meta.gala:148
+	return ""
 }

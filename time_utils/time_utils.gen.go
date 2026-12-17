@@ -1163,6 +1163,11 @@ func (_ StructMeta_Duration) Empty() Duration {
 	panic("Duration has private fields and no `func (d Duration) Validate() Try[Duration]` method, so it cannot be decoded")
 	return Duration{}
 }
+func (_ StructMeta_Duration) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
+}
 
 type StructMeta_Instant struct {
 }
@@ -1223,4 +1228,9 @@ func (_ StructMeta_Instant) FieldIsEmpty(t Instant, i int) bool {
 func (_ StructMeta_Instant) Empty() Instant {
 	panic("Instant has private fields and no `func (i Instant) Validate() Try[Instant]` method, so it cannot be decoded")
 	return Instant{}
+}
+func (_ StructMeta_Instant) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
 }
