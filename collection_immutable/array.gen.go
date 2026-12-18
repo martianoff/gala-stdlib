@@ -718,611 +718,667 @@ func copyNodeSlice[T any](src []*arrayNode[T]) []*arrayNode[T] {
 //line collection_immutable/array.gala:418
 
 // Helper to get value at index from tree. A loop rather than recursion: this is
-// the descent behind every Get, so it avoids a call per level.
+// the descent behind every Get, so it avoids a call per level. It repeats
+// leafFor's loop rather than calling it, to keep Get's path as short as it was.
 func getFromNode[T any](root *arrayNode[T], index int, depth int) T {
-//line collection_immutable/array.gala:422
-	var node = root
 //line collection_immutable/array.gala:423
-	var level = depth
+	var node = root
 //line collection_immutable/array.gala:424
-	for !node.isLeaf.Get() {
+	var level = depth
 //line collection_immutable/array.gala:425
-		node = node.children[(index>>(branchingBits.Get()*(level-1)))&branchingMask.Get()]
+	for !node.isLeaf.Get() {
 //line collection_immutable/array.gala:426
+		node = node.children[(index>>(branchingBits.Get()*(level-1)))&branchingMask.Get()]
+//line collection_immutable/array.gala:427
 		level--
 	}
-//line collection_immutable/array.gala:428
+//line collection_immutable/array.gala:429
 	return node.values[index&branchingMask.Get()]
 }
 
-//line collection_immutable/array.gala:430
+//line collection_immutable/array.gala:431
+
+// leafFor returns the leaf of the tree under root that holds index.
+func leafFor[T any](root *arrayNode[T], index int, depth int) *arrayNode[T] {
+//line collection_immutable/array.gala:434
+	var node = root
+//line collection_immutable/array.gala:435
+	var level = depth
+//line collection_immutable/array.gala:436
+	for !node.isLeaf.Get() {
+//line collection_immutable/array.gala:437
+		node = node.children[(index>>(branchingBits.Get()*(level-1)))&branchingMask.Get()]
+//line collection_immutable/array.gala:438
+		level--
+	}
+//line collection_immutable/array.gala:440
+	return node
+}
+
+//line collection_immutable/array.gala:442
 
 // Get returns the element at the given index. O(log32 n) = effectively constant.
 // Panics if index is out of bounds.
 func (a Array[T]) Get(index int) T {
-//line collection_immutable/array.gala:434
+//line collection_immutable/array.gala:446
 	if (index < 0) || (index >= a.length.Get()) {
-//line collection_immutable/array.gala:435
+//line collection_immutable/array.gala:447
 		panic(fmt.Sprintf("Array.Get: index %d out of bounds [0, %d)", index, a.length.Get()))
 	}
-//line collection_immutable/array.gala:439
+//line collection_immutable/array.gala:451
 	var prefix = a.prefixElems()
-//line collection_immutable/array.gala:440
+//line collection_immutable/array.gala:452
 	var prefixLen = len(prefix)
-//line collection_immutable/array.gala:441
+//line collection_immutable/array.gala:453
 	if index < prefixLen {
-//line collection_immutable/array.gala:443
+//line collection_immutable/array.gala:455
 		return prefix[index]
 	}
-//line collection_immutable/array.gala:447
+//line collection_immutable/array.gala:459
 	var treeIndex = index - prefixLen
-//line collection_immutable/array.gala:448
+//line collection_immutable/array.gala:460
 	return getFromNode[T](a.root.Get(), treeIndex, a.depth.Get())
 }
 
-//line collection_immutable/array.gala:450
+//line collection_immutable/array.gala:462
 
 // GetOption returns the element at index wrapped in Option.
 func Array_GetOption[T any](a Array[T], index int) Option[T] {
-//line collection_immutable/array.gala:453
+//line collection_immutable/array.gala:465
 	if (index < 0) || (index >= a.length.Get()) {
-//line collection_immutable/array.gala:454
+//line collection_immutable/array.gala:466
 		return None[T]{}.Apply()
 	}
-//line collection_immutable/array.gala:456
+//line collection_immutable/array.gala:468
 	return Some[T]{}.Apply(a.Get(index))
 }
 
-//line collection_immutable/array.gala:458
+//line collection_immutable/array.gala:470
 
 // Head returns the first element. O(log32 n) = effectively constant.
 // Panics if the array is empty.
 func (a Array[T]) Head() T {
-//line collection_immutable/array.gala:462
+//line collection_immutable/array.gala:474
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:463
+//line collection_immutable/array.gala:475
 		panic("Array.Head on empty array")
 	}
-//line collection_immutable/array.gala:465
+//line collection_immutable/array.gala:477
 	return a.Get(0)
 }
 
-//line collection_immutable/array.gala:467
+//line collection_immutable/array.gala:479
 
 // HeadOption returns the first element wrapped in Option.
 func (a Array[T]) HeadOption() Option[T] {
-//line collection_immutable/array.gala:470
+//line collection_immutable/array.gala:482
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:471
+//line collection_immutable/array.gala:483
 		return None[T]{}.Apply()
 	}
-//line collection_immutable/array.gala:473
+//line collection_immutable/array.gala:485
 	return Some[T]{}.Apply(a.Get(0))
 }
 
-//line collection_immutable/array.gala:475
+//line collection_immutable/array.gala:487
 
 // Last returns the last element. O(log32 n) = effectively constant.
 // Panics if the array is empty.
 func (a Array[T]) Last() T {
-//line collection_immutable/array.gala:479
+//line collection_immutable/array.gala:491
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:480
+//line collection_immutable/array.gala:492
 		panic("Array.Last on empty array")
 	}
-//line collection_immutable/array.gala:482
+//line collection_immutable/array.gala:494
 	return a.Get(a.length.Get() - 1)
 }
 
-//line collection_immutable/array.gala:484
+//line collection_immutable/array.gala:496
 
 // LastOption returns the last element wrapped in Option.
 func (a Array[T]) LastOption() Option[T] {
-//line collection_immutable/array.gala:487
+//line collection_immutable/array.gala:499
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:488
+//line collection_immutable/array.gala:500
 		return None[T]{}.Apply()
 	}
-//line collection_immutable/array.gala:490
+//line collection_immutable/array.gala:502
 	return Some[T]{}.Apply(a.Get(a.length.Get() - 1))
 }
 
-//line collection_immutable/array.gala:492
+//line collection_immutable/array.gala:504
 
 // Helper to update a value in the tree, returning new tree.
 func updateInNode[T any](node *arrayNode[T], index int, value T, depth int) *arrayNode[T] {
-//line collection_immutable/array.gala:495
+//line collection_immutable/array.gala:507
 	var newNode = copyNode[T](node)
-//line collection_immutable/array.gala:496
+//line collection_immutable/array.gala:508
 	var isNodeLeaf = newNode.isLeaf.Get()
-//line collection_immutable/array.gala:497
+//line collection_immutable/array.gala:509
 	if isNodeLeaf {
-//line collection_immutable/array.gala:498
+//line collection_immutable/array.gala:510
 		newNode.values[index&branchingMask.Get()] = value
-//line collection_immutable/array.gala:499
+//line collection_immutable/array.gala:511
 		return newNode
 	}
-//line collection_immutable/array.gala:501
+//line collection_immutable/array.gala:513
 	var childIndex = (index >> (branchingBits.Get() * (depth - 1))) & branchingMask.Get()
-//line collection_immutable/array.gala:502
+//line collection_immutable/array.gala:514
 	newNode.children[childIndex] = updateInNode[T](node.children[childIndex], index, value, depth-1)
-//line collection_immutable/array.gala:503
+//line collection_immutable/array.gala:515
 	return newNode
 }
 
-//line collection_immutable/array.gala:505
+//line collection_immutable/array.gala:517
 
 // Updated returns a new array with the element at index replaced. O(log32 n).
 func (a Array[T]) Updated(index int, value T) Array[T] {
-//line collection_immutable/array.gala:508
+//line collection_immutable/array.gala:520
 	if (index < 0) || (index >= a.length.Get()) {
-//line collection_immutable/array.gala:509
+//line collection_immutable/array.gala:521
 		panic(fmt.Sprintf("Array.Updated: index %d out of bounds [0, %d)", index, a.length.Get()))
 	}
-//line collection_immutable/array.gala:512
+//line collection_immutable/array.gala:524
 	var prefix = a.prefixElems()
-//line collection_immutable/array.gala:513
+//line collection_immutable/array.gala:525
 	var prefixLen = len(prefix)
-//line collection_immutable/array.gala:514
+//line collection_immutable/array.gala:526
 	if index < prefixLen {
-//line collection_immutable/array.gala:516
+//line collection_immutable/array.gala:528
 		var newPrefix = go_interop.SliceCopy(prefix)
-//line collection_immutable/array.gala:517
+//line collection_immutable/array.gala:529
 		NewImmutable(newPrefix).Get()[index] = value
-//line collection_immutable/array.gala:518
+//line collection_immutable/array.gala:530
 		return Array[T]{root: a.root, length: NewImmutable(a.length.Get()), depth: NewImmutable(a.depth.Get()), prefix: prefixOf(newPrefix)}
 	}
-//line collection_immutable/array.gala:522
+//line collection_immutable/array.gala:534
 	var treeIndex = index - prefixLen
-//line collection_immutable/array.gala:523
+//line collection_immutable/array.gala:535
 	var newRoot = updateInNode[T](a.root.Get(), treeIndex, value, a.depth.Get())
-//line collection_immutable/array.gala:524
+//line collection_immutable/array.gala:536
 	return Array[T]{root: SomePtr(newRoot), length: NewImmutable(a.length.Get()), depth: NewImmutable(a.depth.Get()), prefix: a.prefix}
 }
 
-//line collection_immutable/array.gala:526
+//line collection_immutable/array.gala:538
 
 // Helper to append to tree, potentially growing it.
 func appendToTree[T any](root *arrayNode[T], index int, value T, depth int) Tuple[*arrayNode[T], int] {
-//line collection_immutable/array.gala:530
+//line collection_immutable/array.gala:542
 	var maxCapacity = 1
-//line collection_immutable/array.gala:531
+//line collection_immutable/array.gala:543
 	for i := 0; i < depth; i++ {
-//line collection_immutable/array.gala:532
+//line collection_immutable/array.gala:544
 		maxCapacity = maxCapacity * branchingFactor.Get()
 	}
-//line collection_immutable/array.gala:535
+//line collection_immutable/array.gala:547
 	if index >= maxCapacity {
-//line collection_immutable/array.gala:537
+//line collection_immutable/array.gala:549
 		var newRoot = &arrayNode[T]{children: go_interop.SliceOf(root), isLeaf: NewImmutable(false)}
-//line collection_immutable/array.gala:538
+//line collection_immutable/array.gala:550
 		return appendToTree[T](newRoot, index, value, depth+1)
 	}
-//line collection_immutable/array.gala:541
+//line collection_immutable/array.gala:553
 	return Tuple[*arrayNode[T], int]{V1: NewImmutable(appendToNode[T](root, index, value, depth)), V2: NewImmutable(depth)}
 }
 
-//line collection_immutable/array.gala:543
+//line collection_immutable/array.gala:555
 
 // Helper to append to a node at specific depth.
 func appendToNode[T any](node *arrayNode[T], index int, value T, depth int) *arrayNode[T] {
-//line collection_immutable/array.gala:546
+//line collection_immutable/array.gala:558
 	var newNode = copyNode[T](node)
-//line collection_immutable/array.gala:547
+//line collection_immutable/array.gala:559
 	if depth == 1 {
-//line collection_immutable/array.gala:549
+//line collection_immutable/array.gala:561
 		newNode.values = go_interop.SliceAppend(newNode.values, value)
-//line collection_immutable/array.gala:550
+//line collection_immutable/array.gala:562
 		return newNode
 	}
-//line collection_immutable/array.gala:554
+//line collection_immutable/array.gala:566
 	var childIndex = (index >> (branchingBits.Get() * (depth - 1))) & branchingMask.Get()
-//line collection_immutable/array.gala:555
+//line collection_immutable/array.gala:567
 	if childIndex < len(node.children) {
-//line collection_immutable/array.gala:556
+//line collection_immutable/array.gala:568
 		newNode.children[childIndex] = appendToNode[T](node.children[childIndex], index, value, depth-1)
 	} else if childIndex == len(node.children) {
-//line collection_immutable/array.gala:559
+//line collection_immutable/array.gala:571
 		newNode.children = go_interop.SliceAppend(EvalOperand(newNode.children), newSubtree[T](value, depth-1))
 	} else {
-//line collection_immutable/array.gala:561
+//line collection_immutable/array.gala:573
 		panic(fmt.Sprintf("Array: append at index %d skips child slot %d", index, len(node.children)))
 	}
-//line collection_immutable/array.gala:563
+//line collection_immutable/array.gala:575
 	return newNode
 }
 
-//line collection_immutable/array.gala:565
+//line collection_immutable/array.gala:577
 
 // newSubtree builds the fresh path of nodes, depth levels down to a leaf, for
 // an element that starts a new subtree. The tree fills left to right, so the
 // element is the subtree's first and each node on the path has one child.
 func newSubtree[T any](value T, depth int) *arrayNode[T] {
-//line collection_immutable/array.gala:570
+//line collection_immutable/array.gala:582
 	{
-//line collection_immutable/array.gala:570
+//line collection_immutable/array.gala:582
 		if depth == 1 {
-//line collection_immutable/array.gala:570
+//line collection_immutable/array.gala:582
 			return &arrayNode[T]{values: go_interop.SliceOf(value), isLeaf: NewImmutable(true)}
 		} else {
-//line collection_immutable/array.gala:571
+//line collection_immutable/array.gala:583
 			return &arrayNode[T]{children: go_interop.SliceOf(newSubtree[T](value, depth-1)), isLeaf: NewImmutable(false)}
 		}
-//line collection_immutable/array.gala:571
+//line collection_immutable/array.gala:583
 	}
 }
 
-//line collection_immutable/array.gala:572
+//line collection_immutable/array.gala:584
 
 // Append adds an element to the end. O(log32 n) = effectively constant.
 func (a Array[T]) Append(value T) Array[T] {
-//line collection_immutable/array.gala:576
+//line collection_immutable/array.gala:588
 	var treeLen = a.length.Get() - len(a.prefixElems())
-//line collection_immutable/array.gala:578
+//line collection_immutable/array.gala:590
 	if treeLen == 0 {
-//line collection_immutable/array.gala:579
+//line collection_immutable/array.gala:591
 		return Array[T]{root: SomePtr(newSubtree[T](value, 1)), length: NewImmutable(a.length.Get() + 1), depth: NewImmutable(1), prefix: a.prefix}
 	}
-//line collection_immutable/array.gala:582
+//line collection_immutable/array.gala:594
 	var result = appendToTree[T](a.root.Get(), treeLen, value, a.depth.Get())
-//line collection_immutable/array.gala:583
+//line collection_immutable/array.gala:595
 	var newRoot = result.V1.Get()
-//line collection_immutable/array.gala:584
+//line collection_immutable/array.gala:596
 	var newDepth = result.V2.Get()
-//line collection_immutable/array.gala:585
+//line collection_immutable/array.gala:597
 	return Array[T]{root: SomePtr(newRoot), length: NewImmutable(a.length.Get() + 1), depth: NewImmutable(newDepth), prefix: a.prefix}
 }
 
-//line collection_immutable/array.gala:587
+//line collection_immutable/array.gala:599
 
 // AppendAll appends all elements from another array. An empty side returns
 // the other array as is.
 func (a Array[T]) AppendAll(other Array[T]) Array[T] {
-//line collection_immutable/array.gala:591
+//line collection_immutable/array.gala:603
 	if other.length.Get() == 0 {
-//line collection_immutable/array.gala:592
+//line collection_immutable/array.gala:604
 		return a
 	}
-//line collection_immutable/array.gala:594
+//line collection_immutable/array.gala:606
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:595
+//line collection_immutable/array.gala:607
 		return other
 	}
-//line collection_immutable/array.gala:597
+//line collection_immutable/array.gala:609
 	var builder = newArrayBuilder[T]()
-//line collection_immutable/array.gala:598
+//line collection_immutable/array.gala:610
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:599
+//line collection_immutable/array.gala:611
 		builder.Add(a.Get(i))
 	}
-//line collection_immutable/array.gala:601
+//line collection_immutable/array.gala:613
 	for i := 0; i < other.length.Get(); i++ {
-//line collection_immutable/array.gala:602
+//line collection_immutable/array.gala:614
 		builder.Add(other.Get(i))
 	}
-//line collection_immutable/array.gala:604
+//line collection_immutable/array.gala:616
 	return arrayBuilder_Result[T](builder)
 }
 
-//line collection_immutable/array.gala:606
+//line collection_immutable/array.gala:618
 
 // Prepend adds an element to the front. O(1) amortized - uses prefix buffer.
 // The prefix buffer is consolidated into the tree when it reaches 32 elements.
 func (a Array[T]) Prepend(value T) Array[T] {
-//line collection_immutable/array.gala:612
+//line collection_immutable/array.gala:624
 	var prefix = a.prefixElems()
-//line collection_immutable/array.gala:613
+//line collection_immutable/array.gala:625
 	var newPrefix = go_interop.SliceAppendAll(go_interop.SliceAppend(go_interop.SliceWithCapacity[T](len(prefix)+1), value), prefix)
-//line collection_immutable/array.gala:616
+//line collection_immutable/array.gala:628
 	if len(newPrefix) >= branchingFactor.Get() {
-//line collection_immutable/array.gala:617
+//line collection_immutable/array.gala:629
 		return a.consolidateWithPrefix(newPrefix)
 	}
-//line collection_immutable/array.gala:621
+//line collection_immutable/array.gala:633
 	return Array[T]{root: a.root, length: NewImmutable(a.length.Get() + 1), depth: NewImmutable(a.depth.Get()), prefix: prefixOf(newPrefix)}
 }
 
-//line collection_immutable/array.gala:623
+//line collection_immutable/array.gala:635
 
 // consolidateWithPrefix merges the prefix buffer into a new tree.
 // Uses arrayBuilder to avoid intermediate slice conversion.
 func (a Array[T]) consolidateWithPrefix(newPrefix []T) Array[T] {
-//line collection_immutable/array.gala:627
+//line collection_immutable/array.gala:639
 	var builder = newArrayBuilder[T]()
-//line collection_immutable/array.gala:630
+//line collection_immutable/array.gala:642
 	for i := 0; i < len(newPrefix); i++ {
-//line collection_immutable/array.gala:631
+//line collection_immutable/array.gala:643
 		builder.Add(newPrefix[i])
 	}
-//line collection_immutable/array.gala:635
+//line collection_immutable/array.gala:647
 	var treeLen = a.length.Get() - len(a.prefixElems())
-//line collection_immutable/array.gala:636
+//line collection_immutable/array.gala:648
 	a.root.ForEach(func(root *arrayNode[T]) {
-//line collection_immutable/array.gala:637
+//line collection_immutable/array.gala:649
 		for i := 0; i < treeLen; i++ {
-//line collection_immutable/array.gala:638
+//line collection_immutable/array.gala:650
 			builder.Add(getFromNode[T](EvalOperand(root), EvalOperand(i), a.depth.Get()))
 		}
-//line collection_immutable/array.gala:640
+//line collection_immutable/array.gala:652
 	})
-//line collection_immutable/array.gala:642
+//line collection_immutable/array.gala:654
 	return arrayBuilder_Result[T](builder)
 }
 
-//line collection_immutable/array.gala:644
+//line collection_immutable/array.gala:656
 
 // PrependAll prepends all elements from another array.
 func (a Array[T]) PrependAll(other Array[T]) Array[T] {
-//line collection_immutable/array.gala:646
+//line collection_immutable/array.gala:658
 	return other.AppendAll(a)
 }
 
-//line collection_immutable/array.gala:647
+//line collection_immutable/array.gala:659
 
 // Tail returns all elements except the first. O(n) for rebuilding.
 func (a Array[T]) Tail() Array[T] {
-//line collection_immutable/array.gala:650
+//line collection_immutable/array.gala:662
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:651
+//line collection_immutable/array.gala:663
 		panic("Array.Tail on empty array")
 	}
-//line collection_immutable/array.gala:653
+//line collection_immutable/array.gala:665
 	return a.Drop(1)
 }
 
-//line collection_immutable/array.gala:655
+//line collection_immutable/array.gala:667
 
 // TailOption returns the tail wrapped in Option.
 func Array_TailOption[T any](a Array[T]) Option[Array[T]] {
-//line collection_immutable/array.gala:658
+//line collection_immutable/array.gala:670
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:659
+//line collection_immutable/array.gala:671
 		return None[Array[T]]{}.Apply()
 	}
-//line collection_immutable/array.gala:661
+//line collection_immutable/array.gala:673
 	return Some[Array[T]]{}.Apply(a.Tail())
 }
 
-//line collection_immutable/array.gala:663
+//line collection_immutable/array.gala:675
 
 // Init returns all elements except the last. O(n) for rebuilding.
 func (a Array[T]) Init() Array[T] {
-//line collection_immutable/array.gala:666
+//line collection_immutable/array.gala:678
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:667
+//line collection_immutable/array.gala:679
 		panic("Array.Init on empty array")
 	}
-//line collection_immutable/array.gala:669
+//line collection_immutable/array.gala:681
 	return a.Take(a.length.Get() - 1)
 }
 
-//line collection_immutable/array.gala:671
+//line collection_immutable/array.gala:683
 
-// Take returns the first n elements. Uses arrayBuilder.
+// Take returns the first n elements. O(n).
 func (a Array[T]) Take(n int) Array[T] {
-//line collection_immutable/array.gala:674
-	if n <= 0 {
-//line collection_immutable/array.gala:675
-		return EmptyArray[T]()
-	}
-//line collection_immutable/array.gala:677
-	if n >= a.length.Get() {
-//line collection_immutable/array.gala:678
-		return a
-	}
-//line collection_immutable/array.gala:680
-	var builder = newArrayBuilder[T]()
-//line collection_immutable/array.gala:681
-	for i := 0; i < n; i++ {
-//line collection_immutable/array.gala:682
-		builder.Add(a.Get(i))
-	}
-//line collection_immutable/array.gala:684
-	return arrayBuilder_Result[T](builder)
+//line collection_immutable/array.gala:685
+	return a.Slice(0, n)
 }
 
 //line collection_immutable/array.gala:686
 
-// Drop returns all elements except the first n. Uses arrayBuilder.
+// Drop returns all elements except the first n. O(length - n).
 func (a Array[T]) Drop(n int) Array[T] {
-//line collection_immutable/array.gala:689
-	if n <= 0 {
-//line collection_immutable/array.gala:690
-		return a
-	}
-//line collection_immutable/array.gala:692
-	if n >= a.length.Get() {
-//line collection_immutable/array.gala:693
-		return EmptyArray[T]()
-	}
-//line collection_immutable/array.gala:695
-	var builder = newArrayBuilder[T]()
-//line collection_immutable/array.gala:696
-	for i := n; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:697
-		builder.Add(a.Get(i))
-	}
-//line collection_immutable/array.gala:699
-	return arrayBuilder_Result[T](builder)
+//line collection_immutable/array.gala:688
+	return a.Slice(n, a.length.Get())
 }
 
-//line collection_immutable/array.gala:701
+//line collection_immutable/array.gala:689
 
 // TakeWhile returns the longest prefix of elements that satisfy the predicate.
 // Uses arrayBuilder.
 func (a Array[T]) TakeWhile(p func(T) bool) Array[T] {
-//line collection_immutable/array.gala:705
+//line collection_immutable/array.gala:693
 	var builder = newArrayBuilder[T]()
-//line collection_immutable/array.gala:706
+//line collection_immutable/array.gala:694
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:707
+//line collection_immutable/array.gala:695
 		var elem = a.Get(i)
-//line collection_immutable/array.gala:708
+//line collection_immutable/array.gala:696
 		if !p(elem) {
-//line collection_immutable/array.gala:709
+//line collection_immutable/array.gala:697
 			return arrayBuilder_Result[T](builder)
 		}
-//line collection_immutable/array.gala:711
+//line collection_immutable/array.gala:699
 		builder.Add(elem)
 	}
-//line collection_immutable/array.gala:713
+//line collection_immutable/array.gala:701
 	return arrayBuilder_Result[T](builder)
 }
 
-//line collection_immutable/array.gala:715
+//line collection_immutable/array.gala:703
 
 // DropWhile drops the longest prefix of elements that satisfy the predicate.
 func (a Array[T]) DropWhile(p func(T) bool) Array[T] {
-//line collection_immutable/array.gala:718
+//line collection_immutable/array.gala:706
 	var start = 0
-//line collection_immutable/array.gala:719
+//line collection_immutable/array.gala:707
 	for start < a.length.Get() && p(a.Get(start)) {
-//line collection_immutable/array.gala:720
+//line collection_immutable/array.gala:708
 		start++
 	}
-//line collection_immutable/array.gala:722
+//line collection_immutable/array.gala:710
 	return a.Drop(start)
 }
 
-//line collection_immutable/array.gala:724
+//line collection_immutable/array.gala:712
 
-// Slice returns a subarray from start (inclusive) to end (exclusive).
+// Slice returns a subarray from start (inclusive) to end (exclusive). A start
+// below 0 counts as 0 and an end past the length as the length. The whole
+// array is returned as is; otherwise only the elements in the range are
+// copied, so the cost is O(end - start) whatever the array's length.
 func (a Array[T]) Slice(start int, end int) Array[T] {
-//line collection_immutable/array.gala:727
-	if start < 0 {
-//line collection_immutable/array.gala:728
-		start = 0
+//line collection_immutable/array.gala:718
+	var from = func() int {
+//line collection_immutable/array.gala:718
+		if start < 0 {
+//line collection_immutable/array.gala:718
+			return 0
+		} else {
+//line collection_immutable/array.gala:718
+			return start
+		}
+//line collection_immutable/array.gala:718
+	}()
+//line collection_immutable/array.gala:719
+	var until = func() int {
+//line collection_immutable/array.gala:719
+		if EvalOperand(end) > a.length.Get() {
+//line collection_immutable/array.gala:719
+			return a.length.Get()
+		} else {
+//line collection_immutable/array.gala:719
+			return end
+		}
+//line collection_immutable/array.gala:719
+	}()
+//line collection_immutable/array.gala:720
+	if from == 0 && until == a.length.Get() {
+//line collection_immutable/array.gala:721
+		return a
 	}
-//line collection_immutable/array.gala:730
-	if end > a.length.Get() {
-//line collection_immutable/array.gala:731
-		end = a.length.Get()
-	}
-//line collection_immutable/array.gala:733
-	if start >= end {
-//line collection_immutable/array.gala:734
+//line collection_immutable/array.gala:723
+	if from >= until {
+//line collection_immutable/array.gala:724
 		return EmptyArray[T]()
 	}
-//line collection_immutable/array.gala:736
-	return a.Drop(start).Take(end - start)
+//line collection_immutable/array.gala:726
+	return arrayFromOwnedSlice(a.copyRange(from, until))
 }
 
+//line collection_immutable/array.gala:728
+
+// copyRange copies the elements at indices [from, until) into a new slice, a
+// leaf at a time: one descent per leaf rather than one per element. Requires
+// 0 <= from < until <= a.length.
+func (a Array[T]) copyRange(from int, until int) []T {
+//line collection_immutable/array.gala:733
+	var prefix = a.prefixElems()
+//line collection_immutable/array.gala:734
+	var prefixLen = len(prefix)
+//line collection_immutable/array.gala:735
+	var out = go_interop.SliceWithCapacity[T](until - from)
+//line collection_immutable/array.gala:736
+	if from < prefixLen {
+//line collection_immutable/array.gala:737
+		var prefixEnd = func() int {
+//line collection_immutable/array.gala:737
+			if until < prefixLen {
+//line collection_immutable/array.gala:737
+				return until
+			} else {
+//line collection_immutable/array.gala:737
+				return prefixLen
+			}
+//line collection_immutable/array.gala:737
+		}()
 //line collection_immutable/array.gala:738
+		out = go_interop.SliceAppendAll(out, go_interop.Slice(prefix, from, prefixEnd))
+	}
+//line collection_immutable/array.gala:741
+	var i = func() int {
+//line collection_immutable/array.gala:741
+		if from > prefixLen {
+//line collection_immutable/array.gala:741
+			return from - prefixLen
+		} else {
+//line collection_immutable/array.gala:741
+			return 0
+		}
+//line collection_immutable/array.gala:741
+	}()
+//line collection_immutable/array.gala:742
+	var treeEnd = until - prefixLen
+//line collection_immutable/array.gala:743
+	for i < treeEnd {
+//line collection_immutable/array.gala:744
+		var values = leafFor(a.root.Get(), EvalOperand(i), a.depth.Get()).values
+//line collection_immutable/array.gala:745
+		var lo = i & branchingMask.Get()
+//line collection_immutable/array.gala:746
+		var hi = func() int {
+//line collection_immutable/array.gala:746
+			if lo+treeEnd-i < len(values) {
+//line collection_immutable/array.gala:746
+				return lo + treeEnd - i
+			} else {
+//line collection_immutable/array.gala:746
+				return len(values)
+			}
+//line collection_immutable/array.gala:746
+		}()
+//line collection_immutable/array.gala:747
+		out = go_interop.SliceAppendAll(out, go_interop.Slice(values, lo, hi))
+//line collection_immutable/array.gala:748
+		i += hi - lo
+	}
+//line collection_immutable/array.gala:750
+	return out
+}
+
+//line collection_immutable/array.gala:752
 
 // Contains checks if the array contains the given element. O(n).
 func (a Array[T]) Contains(elem T) bool {
-//line collection_immutable/array.gala:741
+//line collection_immutable/array.gala:755
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:742
+//line collection_immutable/array.gala:756
 		if Equal(a.Get(i), elem) {
-//line collection_immutable/array.gala:743
+//line collection_immutable/array.gala:757
 			return true
 		}
 	}
-//line collection_immutable/array.gala:746
+//line collection_immutable/array.gala:760
 	return false
 }
 
-//line collection_immutable/array.gala:748
+//line collection_immutable/array.gala:762
 
 // IndexOf returns the index of the first occurrence of elem, or -1 if not found.
 func (a Array[T]) IndexOf(elem T) int {
-//line collection_immutable/array.gala:751
+//line collection_immutable/array.gala:765
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:752
+//line collection_immutable/array.gala:766
 		if Equal(a.Get(i), elem) {
-//line collection_immutable/array.gala:753
+//line collection_immutable/array.gala:767
 			return i
 		}
 	}
-//line collection_immutable/array.gala:756
+//line collection_immutable/array.gala:770
 	return -1
 }
 
-//line collection_immutable/array.gala:758
+//line collection_immutable/array.gala:772
 
 // LastIndexOf returns the index of the last occurrence of elem, or -1 if not found.
 func (a Array[T]) LastIndexOf(elem T) int {
-//line collection_immutable/array.gala:761
+//line collection_immutable/array.gala:775
 	for i := a.length.Get() - 1; i >= 0; i-- {
-//line collection_immutable/array.gala:762
+//line collection_immutable/array.gala:776
 		if Equal(a.Get(i), elem) {
-//line collection_immutable/array.gala:763
+//line collection_immutable/array.gala:777
 			return i
 		}
 	}
-//line collection_immutable/array.gala:766
+//line collection_immutable/array.gala:780
 	return -1
 }
 
-//line collection_immutable/array.gala:768
+//line collection_immutable/array.gala:782
 
 // Reverse returns a new array with elements in reverse order. Uses arrayBuilder.
 func (a Array[T]) Reverse() Array[T] {
-//line collection_immutable/array.gala:771
+//line collection_immutable/array.gala:785
 	var builder = newArrayBuilder[T]()
-//line collection_immutable/array.gala:772
+//line collection_immutable/array.gala:786
 	for i := a.length.Get() - 1; i >= 0; i-- {
-//line collection_immutable/array.gala:773
+//line collection_immutable/array.gala:787
 		builder.Add(a.Get(i))
 	}
-//line collection_immutable/array.gala:775
+//line collection_immutable/array.gala:789
 	return arrayBuilder_Result[T](builder)
 }
 
-//line collection_immutable/array.gala:777
+//line collection_immutable/array.gala:791
 
 // Map applies a function to each element and returns a new array.
 // Uses arrayBuilder to avoid intermediate slice conversion.
 func Array_Map[U any, T any](a Array[T], f func(T) U) Array[U] {
-//line collection_immutable/array.gala:781
+//line collection_immutable/array.gala:795
 	var builder = newArrayBuilder[U]()
-//line collection_immutable/array.gala:782
+//line collection_immutable/array.gala:796
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:783
+//line collection_immutable/array.gala:797
 		builder.Add(f(a.Get(i)))
 	}
-//line collection_immutable/array.gala:785
+//line collection_immutable/array.gala:799
 	return arrayBuilder_Result[U](builder)
 }
 
-//line collection_immutable/array.gala:787
+//line collection_immutable/array.gala:801
 
 // FlatMap applies a function that returns an array to each element and flattens.
 // Uses arrayBuilder to avoid intermediate slice conversion.
 func Array_FlatMap[U any, T any](a Array[T], f func(T) Array[U]) Array[U] {
-//line collection_immutable/array.gala:791
-	var builder = newArrayBuilder[U]()
-//line collection_immutable/array.gala:792
-	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:793
-		var inner = f(a.Get(i))
-//line collection_immutable/array.gala:794
-		for j := 0; j < inner.Length(); j++ {
-//line collection_immutable/array.gala:795
-			builder.Add(inner.Get(j))
-		}
-	}
-//line collection_immutable/array.gala:798
-	return arrayBuilder_Result[U](builder)
-}
-
-//line collection_immutable/array.gala:800
-
-// Collect applies a partial function to each element and collects the results.
-// Elements for which the function returns None are filtered out.
-// Uses arrayBuilder to avoid intermediate slice conversion.
-func Array_Collect[U any, T any](a Array[T], pf func(T) Option[U]) Array[U] {
 //line collection_immutable/array.gala:805
 	var builder = newArrayBuilder[U]()
 //line collection_immutable/array.gala:806
 	for i := 0; i < a.length.Get(); i++ {
 //line collection_immutable/array.gala:807
-		var opt = pf(a.Get(i))
+		var inner = f(a.Get(i))
 //line collection_immutable/array.gala:808
-		if opt.IsDefined() {
+		for j := 0; j < inner.Length(); j++ {
 //line collection_immutable/array.gala:809
-			builder.Add(opt.Get())
+			builder.Add(inner.Get(j))
 		}
 	}
 //line collection_immutable/array.gala:812
@@ -1331,312 +1387,334 @@ func Array_Collect[U any, T any](a Array[T], pf func(T) Option[U]) Array[U] {
 
 //line collection_immutable/array.gala:814
 
+// Collect applies a partial function to each element and collects the results.
+// Elements for which the function returns None are filtered out.
+// Uses arrayBuilder to avoid intermediate slice conversion.
+func Array_Collect[U any, T any](a Array[T], pf func(T) Option[U]) Array[U] {
+//line collection_immutable/array.gala:819
+	var builder = newArrayBuilder[U]()
+//line collection_immutable/array.gala:820
+	for i := 0; i < a.length.Get(); i++ {
+//line collection_immutable/array.gala:821
+		var opt = pf(a.Get(i))
+//line collection_immutable/array.gala:822
+		if opt.IsDefined() {
+//line collection_immutable/array.gala:823
+			builder.Add(opt.Get())
+		}
+	}
+//line collection_immutable/array.gala:826
+	return arrayBuilder_Result[U](builder)
+}
+
+//line collection_immutable/array.gala:828
+
 // Concat returns a new array containing all elements of this array followed by
 // all elements of other, as AppendAll does.
 func (a Array[T]) Concat(other Array[T]) Array[T] {
-//line collection_immutable/array.gala:817
+//line collection_immutable/array.gala:831
 	return a.AppendAll(other)
 }
 
-//line collection_immutable/array.gala:818
+//line collection_immutable/array.gala:832
 
 // Filter returns a new array with only elements that satisfy the predicate.
 // Uses arrayBuilder to avoid intermediate slice conversion.
 func (a Array[T]) Filter(p func(T) bool) Array[T] {
-//line collection_immutable/array.gala:822
+//line collection_immutable/array.gala:836
 	var builder = newArrayBuilder[T]()
-//line collection_immutable/array.gala:823
+//line collection_immutable/array.gala:837
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:824
+//line collection_immutable/array.gala:838
 		var elem = a.Get(i)
-//line collection_immutable/array.gala:825
+//line collection_immutable/array.gala:839
 		if p(elem) {
-//line collection_immutable/array.gala:826
+//line collection_immutable/array.gala:840
 			builder.Add(elem)
 		}
 	}
-//line collection_immutable/array.gala:829
+//line collection_immutable/array.gala:843
 	return arrayBuilder_Result[T](builder)
 }
 
-//line collection_immutable/array.gala:831
+//line collection_immutable/array.gala:845
 
 // FilterNot returns a new array with elements that do not satisfy the predicate.
 func (a Array[T]) FilterNot(p func(T) bool) Array[T] {
-//line collection_immutable/array.gala:833
+//line collection_immutable/array.gala:847
 	return a.Filter(func(elem T) bool {
-//line collection_immutable/array.gala:833
+//line collection_immutable/array.gala:847
 		return !p(elem)
-//line collection_immutable/array.gala:833
+//line collection_immutable/array.gala:847
 	})
 }
 
-//line collection_immutable/array.gala:834
+//line collection_immutable/array.gala:848
 
 // Partition splits the array into two arrays based on a predicate.
 func (a Array[T]) Partition(p func(T) bool) Tuple[Array[T], Array[T]] {
-//line collection_immutable/array.gala:837
+//line collection_immutable/array.gala:851
 	var left = newArrayBuilder[T]()
-//line collection_immutable/array.gala:838
-	var right = newArrayBuilder[T]()
-//line collection_immutable/array.gala:839
-	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:840
-		var elem = a.Get(i)
-//line collection_immutable/array.gala:841
-		if p(elem) {
-//line collection_immutable/array.gala:842
-			left.Add(elem)
-		} else {
-//line collection_immutable/array.gala:844
-			right.Add(elem)
-		}
-	}
-//line collection_immutable/array.gala:847
-	return Tuple[Array[T], Array[T]]{V1: NewImmutable(arrayBuilder_Result[T](left)), V2: NewImmutable(arrayBuilder_Result[T](right))}
-}
-
-//line collection_immutable/array.gala:849
-
-// FoldLeft applies a binary operator from left to right.
-func Array_FoldLeft[U any, T any](a Array[T], initial U, f func(U, T) U) U {
 //line collection_immutable/array.gala:852
-	var acc = initial
+	var right = newArrayBuilder[T]()
 //line collection_immutable/array.gala:853
 	for i := 0; i < a.length.Get(); i++ {
 //line collection_immutable/array.gala:854
+		var elem = a.Get(i)
+//line collection_immutable/array.gala:855
+		if p(elem) {
+//line collection_immutable/array.gala:856
+			left.Add(elem)
+		} else {
+//line collection_immutable/array.gala:858
+			right.Add(elem)
+		}
+	}
+//line collection_immutable/array.gala:861
+	return Tuple[Array[T], Array[T]]{V1: NewImmutable(arrayBuilder_Result[T](left)), V2: NewImmutable(arrayBuilder_Result[T](right))}
+}
+
+//line collection_immutable/array.gala:863
+
+// FoldLeft applies a binary operator from left to right.
+func Array_FoldLeft[U any, T any](a Array[T], initial U, f func(U, T) U) U {
+//line collection_immutable/array.gala:866
+	var acc = initial
+//line collection_immutable/array.gala:867
+	for i := 0; i < a.length.Get(); i++ {
+//line collection_immutable/array.gala:868
 		acc = f(acc, a.Get(i))
 	}
-//line collection_immutable/array.gala:856
+//line collection_immutable/array.gala:870
 	return acc
 }
 
-//line collection_immutable/array.gala:858
+//line collection_immutable/array.gala:872
 
 // FoldRight applies a binary operator from right to left.
 func Array_FoldRight[U any, T any](a Array[T], initial U, f func(T, U) U) U {
-//line collection_immutable/array.gala:861
+//line collection_immutable/array.gala:875
 	var acc = initial
-//line collection_immutable/array.gala:862
+//line collection_immutable/array.gala:876
 	for i := a.length.Get() - 1; i >= 0; i-- {
-//line collection_immutable/array.gala:863
+//line collection_immutable/array.gala:877
 		acc = f(a.Get(i), acc)
 	}
-//line collection_immutable/array.gala:865
+//line collection_immutable/array.gala:879
 	return acc
 }
 
-//line collection_immutable/array.gala:867
+//line collection_immutable/array.gala:881
 
 // Reduce applies a binary operator from left to right, starting with the first element.
 // Panics if the array is empty.
 func (a Array[T]) Reduce(f func(T, T) T) T {
-//line collection_immutable/array.gala:871
+//line collection_immutable/array.gala:885
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:872
+//line collection_immutable/array.gala:886
 		panic("Array.Reduce on empty array")
 	}
-//line collection_immutable/array.gala:874
+//line collection_immutable/array.gala:888
 	var tail = a.Tail()
-//line collection_immutable/array.gala:875
+//line collection_immutable/array.gala:889
 	var head = a.Head()
-//line collection_immutable/array.gala:876
+//line collection_immutable/array.gala:890
 	return Array_FoldLeft[T](tail, head, f)
 }
 
-//line collection_immutable/array.gala:878
+//line collection_immutable/array.gala:892
 
 // ReduceOption is like Reduce but returns None for empty array.
 func Array_ReduceOption[T any](a Array[T], f func(T, T) T) Option[T] {
-//line collection_immutable/array.gala:881
+//line collection_immutable/array.gala:895
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:882
+//line collection_immutable/array.gala:896
 		return None[T]{}.Apply()
 	}
-//line collection_immutable/array.gala:884
+//line collection_immutable/array.gala:898
 	return Some[T]{}.Apply(a.Reduce(f))
 }
 
-//line collection_immutable/array.gala:886
+//line collection_immutable/array.gala:900
 
 // ForEach applies a function to each element for side effects.
 func (a Array[T]) ForEach(f func(T)) {
-//line collection_immutable/array.gala:889
+//line collection_immutable/array.gala:903
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:890
+//line collection_immutable/array.gala:904
 		f(a.Get(i))
 	}
 }
 
-//line collection_immutable/array.gala:893
+//line collection_immutable/array.gala:907
 
 // Exists returns true if any element satisfies the predicate.
 func (a Array[T]) Exists(p func(T) bool) bool {
-//line collection_immutable/array.gala:896
+//line collection_immutable/array.gala:910
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:897
+//line collection_immutable/array.gala:911
 		if p(a.Get(i)) {
-//line collection_immutable/array.gala:898
+//line collection_immutable/array.gala:912
 			return true
 		}
 	}
-//line collection_immutable/array.gala:901
+//line collection_immutable/array.gala:915
 	return false
 }
 
-//line collection_immutable/array.gala:903
+//line collection_immutable/array.gala:917
 
 // ForAll returns true if all elements satisfy the predicate.
 func (a Array[T]) ForAll(p func(T) bool) bool {
-//line collection_immutable/array.gala:906
+//line collection_immutable/array.gala:920
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:907
+//line collection_immutable/array.gala:921
 		if !p(a.Get(i)) {
-//line collection_immutable/array.gala:908
+//line collection_immutable/array.gala:922
 			return false
 		}
 	}
-//line collection_immutable/array.gala:911
+//line collection_immutable/array.gala:925
 	return true
 }
 
-//line collection_immutable/array.gala:913
+//line collection_immutable/array.gala:927
 
 // Find returns the first element that satisfies the predicate.
 func (a Array[T]) Find(p func(T) bool) Option[T] {
-//line collection_immutable/array.gala:916
+//line collection_immutable/array.gala:930
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:917
+//line collection_immutable/array.gala:931
 		var elem = a.Get(i)
-//line collection_immutable/array.gala:918
+//line collection_immutable/array.gala:932
 		if p(elem) {
-//line collection_immutable/array.gala:919
+//line collection_immutable/array.gala:933
 			return Some[T]{}.Apply(elem)
 		}
 	}
-//line collection_immutable/array.gala:922
+//line collection_immutable/array.gala:936
 	return None[T]{}.Apply()
 }
 
-//line collection_immutable/array.gala:924
+//line collection_immutable/array.gala:938
 
 // FindLast returns the last element that satisfies the predicate.
 func Array_FindLast[T any](a Array[T], p func(T) bool) Option[T] {
-//line collection_immutable/array.gala:927
+//line collection_immutable/array.gala:941
 	for i := a.length.Get() - 1; i >= 0; i-- {
-//line collection_immutable/array.gala:928
+//line collection_immutable/array.gala:942
 		var elem = a.Get(i)
-//line collection_immutable/array.gala:929
+//line collection_immutable/array.gala:943
 		if p(elem) {
-//line collection_immutable/array.gala:930
+//line collection_immutable/array.gala:944
 			return Some[T]{}.Apply(elem)
 		}
 	}
-//line collection_immutable/array.gala:933
+//line collection_immutable/array.gala:947
 	return None[T]{}.Apply()
 }
 
-//line collection_immutable/array.gala:935
+//line collection_immutable/array.gala:949
 
 // Count returns the number of elements satisfying the predicate.
 func (a Array[T]) Count(p func(T) bool) int {
-//line collection_immutable/array.gala:938
+//line collection_immutable/array.gala:952
 	return Array_FoldLeft[int, T](a, 0, func(acc int, elem T) int {
-//line collection_immutable/array.gala:939
+//line collection_immutable/array.gala:953
 		if p(elem) {
-//line collection_immutable/array.gala:940
+//line collection_immutable/array.gala:954
 			return acc + 1
 		}
-//line collection_immutable/array.gala:942
+//line collection_immutable/array.gala:956
 		return acc
 	})
 }
 
-//line collection_immutable/array.gala:945
+//line collection_immutable/array.gala:959
 
 // Zip combines two arrays into an array of tuples. Result length is the minimum.
 func Array_Zip[U any, T any](a Array[T], other Array[U]) Array[Tuple[T, U]] {
-//line collection_immutable/array.gala:948
+//line collection_immutable/array.gala:962
 	var minLen = a.length.Get()
-//line collection_immutable/array.gala:949
+//line collection_immutable/array.gala:963
 	if other.length.Get() < minLen {
-//line collection_immutable/array.gala:950
+//line collection_immutable/array.gala:964
 		minLen = other.length.Get()
 	}
-//line collection_immutable/array.gala:952
+//line collection_immutable/array.gala:966
 	var builder = newArrayBuilder[Tuple[T, U]]()
-//line collection_immutable/array.gala:953
+//line collection_immutable/array.gala:967
 	for i := 0; i < minLen; i++ {
-//line collection_immutable/array.gala:954
+//line collection_immutable/array.gala:968
 		builder.Add(Tuple[T, U]{V1: NewImmutable(a.Get(i)), V2: NewImmutable(other.Get(i))})
 	}
-//line collection_immutable/array.gala:956
+//line collection_immutable/array.gala:970
 	return arrayBuilder_Result[Tuple[T, U]](builder)
 }
 
-//line collection_immutable/array.gala:958
+//line collection_immutable/array.gala:972
 
 // ZipWithIndex pairs each element with its index.
 func Array_ZipWithIndex[T any](a Array[T]) Array[Tuple[T, int]] {
-//line collection_immutable/array.gala:961
+//line collection_immutable/array.gala:975
 	var builder = newArrayBuilder[Tuple[T, int]]()
-//line collection_immutable/array.gala:962
+//line collection_immutable/array.gala:976
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:963
+//line collection_immutable/array.gala:977
 		builder.Add(Tuple[T, int]{V1: NewImmutable(a.Get(i)), V2: NewImmutable(i)})
 	}
-//line collection_immutable/array.gala:965
+//line collection_immutable/array.gala:979
 	return arrayBuilder_Result[Tuple[T, int]](builder)
 }
 
-//line collection_immutable/array.gala:967
+//line collection_immutable/array.gala:981
 
 // Distinct returns a new array with duplicate elements removed, keeping the
 // first occurrence of each element in its original position. Elements are
 // compared with Equal: through a HashSet when T is a primitive type (a number,
 // string or bool), and against each kept element otherwise.
 func (a Array[T]) Distinct() Array[T] {
-//line collection_immutable/array.gala:972
+//line collection_immutable/array.gala:986
 	return a.Filter(firstOccurrence[T]())
 }
 
-//line collection_immutable/array.gala:973
+//line collection_immutable/array.gala:987
 
 // SplitAt splits the array at the given index.
 func (a Array[T]) SplitAt(n int) Tuple[Array[T], Array[T]] {
-//line collection_immutable/array.gala:975
+//line collection_immutable/array.gala:989
 	return Tuple[Array[T], Array[T]]{V1: NewImmutable(a.Take(n)), V2: NewImmutable(a.Drop(n))}
 }
 
-//line collection_immutable/array.gala:976
+//line collection_immutable/array.gala:990
 
 // Span splits the array into a prefix/suffix pair according to a predicate.
 // The first element contains the longest prefix of elements that satisfy p.
 func (a Array[T]) Span(p func(T) bool) Tuple[Array[T], Array[T]] {
-//line collection_immutable/array.gala:980
+//line collection_immutable/array.gala:994
 	var idx = 0
-//line collection_immutable/array.gala:981
+//line collection_immutable/array.gala:995
 	for idx < a.length.Get() && p(a.Get(idx)) {
-//line collection_immutable/array.gala:982
+//line collection_immutable/array.gala:996
 		idx++
 	}
-//line collection_immutable/array.gala:984
+//line collection_immutable/array.gala:998
 	return a.SplitAt(idx)
 }
 
-//line collection_immutable/array.gala:986
+//line collection_immutable/array.gala:1000
 
 // PartitionMap applies a function to each element and partitions results into Left and Right.
 func Array_PartitionMap[A any, B any, T any](a Array[T], f func(T) Either[A, B]) Tuple[Array[A], Array[B]] {
-//line collection_immutable/array.gala:989
+//line collection_immutable/array.gala:1003
 	var leftBuilder = newArrayBuilder[A]()
-//line collection_immutable/array.gala:990
+//line collection_immutable/array.gala:1004
 	var rightBuilder = newArrayBuilder[B]()
-//line collection_immutable/array.gala:991
+//line collection_immutable/array.gala:1005
 	for i := 0; EvalOperand(i) < a.length.Get(); i++ {
-//line collection_immutable/array.gala:992
+//line collection_immutable/array.gala:1006
 		func() {
-//line collection_immutable/array.gala:992
+//line collection_immutable/array.gala:1006
 			_subj := f(a.Get(i))
 			{
 				_tmp_2 := _unapply_Left_2e41107b(_subj)
@@ -1646,7 +1724,7 @@ func Array_PartitionMap[A any, B any, T any](a Array[T], f func(T) Either[A, B])
 				_tmp_l := _tmp_4
 				if _tmp_3 {
 					l := _tmp_l
-//line collection_immutable/array.gala:993
+//line collection_immutable/array.gala:1007
 					leftBuilder.Add(l)
 				} else {
 					_tmp_5 := _unapply_Right_2e41107b(_subj)
@@ -1656,7 +1734,7 @@ func Array_PartitionMap[A any, B any, T any](a Array[T], f func(T) Either[A, B])
 					_tmp_r := _tmp_7
 					if _tmp_6 {
 						r := _tmp_r
-//line collection_immutable/array.gala:994
+//line collection_immutable/array.gala:1008
 						rightBuilder.Add(r)
 					} else {
 						panic("gala: a std.Either matched none of its cases: it is a zero value, which a sealed type without a default case does not have")
@@ -1665,62 +1743,37 @@ func Array_PartitionMap[A any, B any, T any](a Array[T], f func(T) Either[A, B])
 			}
 		}()
 	}
-//line collection_immutable/array.gala:997
+//line collection_immutable/array.gala:1011
 	return Tuple[Array[A], Array[B]]{V1: NewImmutable(arrayBuilder_Result[A](leftBuilder)), V2: NewImmutable(arrayBuilder_Result[B](rightBuilder))}
 }
 
-//line collection_immutable/array.gala:999
+//line collection_immutable/array.gala:1013
 
 // GroupBy partitions this array into a map of arrays according to a discriminator function.
 func Array_GroupBy[K comparable, T any](a Array[T], f func(T) K) map[K]Array[T] {
-//line collection_immutable/array.gala:1002
+//line collection_immutable/array.gala:1016
 	var result = go_interop.MapEmpty[K, Array[T]]()
-//line collection_immutable/array.gala:1003
+//line collection_immutable/array.gala:1017
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:1004
+//line collection_immutable/array.gala:1018
 		var elem = a.Get(i)
-//line collection_immutable/array.gala:1005
+//line collection_immutable/array.gala:1019
 		var key = f(elem)
-//line collection_immutable/array.gala:1006
+//line collection_immutable/array.gala:1020
 		var existing = result[key]
-//line collection_immutable/array.gala:1007
+//line collection_immutable/array.gala:1021
 		result[key] = existing.Append(elem)
 	}
-//line collection_immutable/array.gala:1009
+//line collection_immutable/array.gala:1023
 	return result
 }
 
-//line collection_immutable/array.gala:1011
+//line collection_immutable/array.gala:1025
 
 // GroupMap partitions elements and maps values according to discriminator and value functions.
 func Array_GroupMap[K comparable, V any, T any](a Array[T], key func(T) K, value func(T) V) map[K]Array[V] {
-//line collection_immutable/array.gala:1014
-	var result = go_interop.MapEmpty[K, Array[V]]()
-//line collection_immutable/array.gala:1015
-	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:1016
-		var elem = a.Get(i)
-//line collection_immutable/array.gala:1017
-		var k = key(elem)
-//line collection_immutable/array.gala:1018
-		var v = value(elem)
-//line collection_immutable/array.gala:1019
-		var existing = result[k]
-//line collection_immutable/array.gala:1020
-		result[k] = existing.Append(v)
-	}
-//line collection_immutable/array.gala:1022
-	return result
-}
-
-//line collection_immutable/array.gala:1024
-
-// GroupMapReduce partitions elements, maps values, and reduces them with a combining function.
-func Array_GroupMapReduce[K comparable, V any, T any](a Array[T], key func(T) K, value func(T) V, reduce func(V, V) V) map[K]V {
-//line collection_immutable/array.gala:1027
-	var result = go_interop.MapEmpty[K, V]()
 //line collection_immutable/array.gala:1028
-	var seen = go_interop.MapEmpty[K, bool]()
+	var result = go_interop.MapEmpty[K, Array[V]]()
 //line collection_immutable/array.gala:1029
 	for i := 0; i < a.length.Get(); i++ {
 //line collection_immutable/array.gala:1030
@@ -1730,83 +1783,108 @@ func Array_GroupMapReduce[K comparable, V any, T any](a Array[T], key func(T) K,
 //line collection_immutable/array.gala:1032
 		var v = value(elem)
 //line collection_immutable/array.gala:1033
-		if seen[k] {
+		var existing = result[k]
 //line collection_immutable/array.gala:1034
-			result[k] = reduce(result[k], v)
-		} else {
-//line collection_immutable/array.gala:1036
-			result[k] = v
-//line collection_immutable/array.gala:1037
-			seen[k] = true
-		}
+		result[k] = existing.Append(v)
 	}
-//line collection_immutable/array.gala:1040
+//line collection_immutable/array.gala:1036
 	return result
 }
 
+//line collection_immutable/array.gala:1038
+
+// GroupMapReduce partitions elements, maps values, and reduces them with a combining function.
+func Array_GroupMapReduce[K comparable, V any, T any](a Array[T], key func(T) K, value func(T) V, reduce func(V, V) V) map[K]V {
+//line collection_immutable/array.gala:1041
+	var result = go_interop.MapEmpty[K, V]()
 //line collection_immutable/array.gala:1042
+	var seen = go_interop.MapEmpty[K, bool]()
+//line collection_immutable/array.gala:1043
+	for i := 0; i < a.length.Get(); i++ {
+//line collection_immutable/array.gala:1044
+		var elem = a.Get(i)
+//line collection_immutable/array.gala:1045
+		var k = key(elem)
+//line collection_immutable/array.gala:1046
+		var v = value(elem)
+//line collection_immutable/array.gala:1047
+		if seen[k] {
+//line collection_immutable/array.gala:1048
+			result[k] = reduce(result[k], v)
+		} else {
+//line collection_immutable/array.gala:1050
+			result[k] = v
+//line collection_immutable/array.gala:1051
+			seen[k] = true
+		}
+	}
+//line collection_immutable/array.gala:1054
+	return result
+}
+
+//line collection_immutable/array.gala:1056
 
 // Grouped splits the array into groups of size n.
 func Array_Grouped[T any](a Array[T], n int) Array[Array[T]] {
-//line collection_immutable/array.gala:1045
+//line collection_immutable/array.gala:1059
 	if n <= 0 {
-//line collection_immutable/array.gala:1046
+//line collection_immutable/array.gala:1060
 		panic("Array.Grouped: group size must be positive")
 	}
-//line collection_immutable/array.gala:1048
+//line collection_immutable/array.gala:1062
 	var builder = newArrayBuilder[Array[T]]()
-//line collection_immutable/array.gala:1049
+//line collection_immutable/array.gala:1063
 	for i := 0; i < a.length.Get(); i += n {
-//line collection_immutable/array.gala:1050
+//line collection_immutable/array.gala:1064
 		var end = i + n
-//line collection_immutable/array.gala:1051
+//line collection_immutable/array.gala:1065
 		if end > a.length.Get() {
-//line collection_immutable/array.gala:1052
+//line collection_immutable/array.gala:1066
 			end = a.length.Get()
 		}
-//line collection_immutable/array.gala:1054
+//line collection_immutable/array.gala:1068
 		builder.Add(a.Slice(i, end))
 	}
-//line collection_immutable/array.gala:1056
+//line collection_immutable/array.gala:1070
 	return arrayBuilder_Result[Array[T]](builder)
 }
 
-//line collection_immutable/array.gala:1058
+//line collection_immutable/array.gala:1072
 
 // Sliding returns a sliding window over the array.
 func Array_Sliding[T any](a Array[T], size int) Array[Array[T]] {
-//line collection_immutable/array.gala:1061
+//line collection_immutable/array.gala:1075
 	if size <= 0 {
-//line collection_immutable/array.gala:1062
+//line collection_immutable/array.gala:1076
 		panic("Array.Sliding: window size must be positive")
 	}
-//line collection_immutable/array.gala:1064
+//line collection_immutable/array.gala:1078
 	if a.length.Get() < size {
-//line collection_immutable/array.gala:1065
+//line collection_immutable/array.gala:1079
 		return EmptyArray[Array[T]]()
 	}
-//line collection_immutable/array.gala:1067
+//line collection_immutable/array.gala:1081
 	var builder = newArrayBuilder[Array[T]]()
-//line collection_immutable/array.gala:1068
+//line collection_immutable/array.gala:1082
 	var limit = a.length.Get() - size
-//line collection_immutable/array.gala:1069
+//line collection_immutable/array.gala:1083
 	for i := 0; i <= limit; i++ {
-//line collection_immutable/array.gala:1070
+//line collection_immutable/array.gala:1084
 		builder.Add(a.Slice(i, i+size))
 	}
-//line collection_immutable/array.gala:1072
+//line collection_immutable/array.gala:1086
 	return arrayBuilder_Result[Array[T]](builder)
 }
 
-//line collection_immutable/array.gala:1074
+//line collection_immutable/array.gala:1088
 
 // ToGoSlice converts the array to a Go slice. The slice is a fresh copy the caller owns.
 func (a Array[T]) ToGoSlice() []T {
-//line collection_immutable/array.gala:1077
+//line collection_immutable/array.gala:1091
 	var withPrefix = go_interop.SliceAppendAll(go_interop.SliceWithCapacity[T](a.length.Get()), a.prefixElems())
-//line collection_immutable/array.gala:1078
+//line collection_immutable/array.gala:1092
 	{
-//line collection_immutable/array.gala:1078
+//line collection_immutable/array.gala:1092
 		_subj := a.root.MatchView()
 		{
 			_tmp_8 := _unapply_Some_2e41107b(_subj)
@@ -1816,236 +1894,236 @@ func (a Array[T]) ToGoSlice() []T {
 			_tmp_root := _tmp_10
 			if _tmp_9 {
 				root := _tmp_root
-//line collection_immutable/array.gala:1079
+//line collection_immutable/array.gala:1093
 				return appendLeaves(withPrefix, root)
 			} else {
 				_tmp_11 := _unapply_None_2e41107b(_subj)
 				if _tmp_11 {
-//line collection_immutable/array.gala:1080
+//line collection_immutable/array.gala:1094
 					return withPrefix
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line collection_immutable/array.gala:1081
+//line collection_immutable/array.gala:1095
 	}
 }
 
-//line collection_immutable/array.gala:1083
+//line collection_immutable/array.gala:1097
 
 // appendLeaves appends every element under node to dst in index order, a whole
 // leaf at a time rather than descending from the root once per element.
 func appendLeaves[T any](dst []T, node *arrayNode[T]) []T {
-//line collection_immutable/array.gala:1087
+//line collection_immutable/array.gala:1101
 	if node.isLeaf.Get() {
-//line collection_immutable/array.gala:1088
+//line collection_immutable/array.gala:1102
 		return go_interop.SliceAppendAll(dst, node.values)
 	}
-//line collection_immutable/array.gala:1090
+//line collection_immutable/array.gala:1104
 	var out = dst
-//line collection_immutable/array.gala:1091
+//line collection_immutable/array.gala:1105
 	for i := 0; i < len(node.children); i++ {
-//line collection_immutable/array.gala:1092
+//line collection_immutable/array.gala:1106
 		out = appendLeaves(out, node.children[i])
 	}
-//line collection_immutable/array.gala:1094
+//line collection_immutable/array.gala:1108
 	return out
 }
 
-//line collection_immutable/array.gala:1096
+//line collection_immutable/array.gala:1110
 
 // ToList converts the array to a List.
 func Array_ToList[T any](a Array[T]) List[T] {
-//line collection_immutable/array.gala:1099
+//line collection_immutable/array.gala:1113
 	var result = emptyList[T]()
-//line collection_immutable/array.gala:1100
+//line collection_immutable/array.gala:1114
 	for i := a.length.Get() - 1; i >= 0; i-- {
-//line collection_immutable/array.gala:1101
+//line collection_immutable/array.gala:1115
 		result = consList[T](a.Get(i), result)
 	}
-//line collection_immutable/array.gala:1103
+//line collection_immutable/array.gala:1117
 	return result
 }
 
-//line collection_immutable/array.gala:1105
+//line collection_immutable/array.gala:1119
 
 // String returns a string representation of the array.
 func (a Array[T]) String() string {
-//line collection_immutable/array.gala:1108
+//line collection_immutable/array.gala:1122
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:1109
+//line collection_immutable/array.gala:1123
 		return "Array()"
 	}
-//line collection_immutable/array.gala:1111
+//line collection_immutable/array.gala:1125
 	var result = "Array("
-//line collection_immutable/array.gala:1112
+//line collection_immutable/array.gala:1126
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:1113
+//line collection_immutable/array.gala:1127
 		if i > 0 {
-//line collection_immutable/array.gala:1114
+//line collection_immutable/array.gala:1128
 			result = result + ", "
 		}
-//line collection_immutable/array.gala:1116
+//line collection_immutable/array.gala:1130
 		result = result + fmt.Sprintf("%v", Printed(a.Get(i)))
 	}
-//line collection_immutable/array.gala:1118
+//line collection_immutable/array.gala:1132
 	return result + ")"
 }
 
-//line collection_immutable/array.gala:1120
+//line collection_immutable/array.gala:1134
 
 // MkString joins elements into a string with separator.
 func (a Array[T]) MkString(sep string) string {
-//line collection_immutable/array.gala:1123
+//line collection_immutable/array.gala:1137
 	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:1124
+//line collection_immutable/array.gala:1138
 		return ""
 	}
-//line collection_immutable/array.gala:1126
+//line collection_immutable/array.gala:1140
 	var result = ""
-//line collection_immutable/array.gala:1127
+//line collection_immutable/array.gala:1141
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:1128
+//line collection_immutable/array.gala:1142
 		if i > 0 {
-//line collection_immutable/array.gala:1129
+//line collection_immutable/array.gala:1143
 			result = result + sep
 		}
-//line collection_immutable/array.gala:1131
+//line collection_immutable/array.gala:1145
 		result = result + fmt.Sprintf("%v", Printed(a.Get(i)))
 	}
-//line collection_immutable/array.gala:1133
+//line collection_immutable/array.gala:1147
 	return result
 }
 
-//line collection_immutable/array.gala:1137
+//line collection_immutable/array.gala:1151
 
 // lessToCompare orders x and y by less as a three-way comparison. If less reports
 // true both ways (a non-strict comparator such as <=), x and y count as equal, so
 // the sort keeps them in their original order.
 func lessToCompare[T any](less func(T, T) bool, x T, y T) int {
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 	{
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 		if less(x, y) {
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 			return (func() int {
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 				if less(y, x) {
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 					return 0
 				} else {
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 					return -1
 				}
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 			}())
 		} else {
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 			{
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 				if less(y, x) {
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 					return 1
 				} else {
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 					return 0
 				}
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 			}
 		}
-//line collection_immutable/array.gala:1142
+//line collection_immutable/array.gala:1156
 	}
 }
 
-//line collection_immutable/array.gala:1143
+//line collection_immutable/array.gala:1157
 
 // Sorted returns a new array with elements sorted in natural order.
 // Elements must be primitive types or implement std.Ordered[T].
 // The sort is stable: equal elements keep their original relative order.
 func (a Array[T]) Sorted() Array[T] {
-//line collection_immutable/array.gala:1148
+//line collection_immutable/array.gala:1162
 	if a.length.Get() <= 1 {
-//line collection_immutable/array.gala:1149
+//line collection_immutable/array.gala:1163
 		return a
 	}
-//line collection_immutable/array.gala:1151
+//line collection_immutable/array.gala:1165
 	var elements = a.ToGoSlice()
-//line collection_immutable/array.gala:1152
+//line collection_immutable/array.gala:1166
 	go_interop.SliceSortStable(elements, func(i int, j int) int {
-//line collection_immutable/array.gala:1152
+//line collection_immutable/array.gala:1166
 		return CompareValues(elements[i], elements[j])
-//line collection_immutable/array.gala:1152
+//line collection_immutable/array.gala:1166
 	})
-//line collection_immutable/array.gala:1153
+//line collection_immutable/array.gala:1167
 	return arrayFromOwnedSlice(elements)
 }
 
-//line collection_immutable/array.gala:1155
+//line collection_immutable/array.gala:1169
 
 // SortWith returns a new array sorted using the given comparison function.
 // The function should return true if x should come before y; it should be a strict
 // ordering (use <, not <=).
 // The sort is stable: elements that compare equal keep their original relative order.
 func (a Array[T]) SortWith(less func(T, T) bool) Array[T] {
-//line collection_immutable/array.gala:1161
+//line collection_immutable/array.gala:1175
 	if a.length.Get() <= 1 {
-//line collection_immutable/array.gala:1162
+//line collection_immutable/array.gala:1176
 		return a
 	}
-//line collection_immutable/array.gala:1164
+//line collection_immutable/array.gala:1178
 	var elements = a.ToGoSlice()
-//line collection_immutable/array.gala:1165
+//line collection_immutable/array.gala:1179
 	go_interop.SliceSortStable(elements, func(i int, j int) int {
-//line collection_immutable/array.gala:1165
+//line collection_immutable/array.gala:1179
 		return lessToCompare(less, elements[i], elements[j])
-//line collection_immutable/array.gala:1165
+//line collection_immutable/array.gala:1179
 	})
-//line collection_immutable/array.gala:1166
+//line collection_immutable/array.gala:1180
 	return arrayFromOwnedSlice(elements)
 }
 
-//line collection_immutable/array.gala:1168
+//line collection_immutable/array.gala:1182
 
 // SortBy returns a new array sorted by a key extracted from each element.
 // Keys must be primitive types or implement std.Ordered.
 // The sort is stable: elements with equal keys keep their original relative order.
 // f runs once per element: keys are computed up front, not on every comparison.
 func Array_SortBy[K comparable, T any](a Array[T], f func(T) K) Array[T] {
-//line collection_immutable/array.gala:1174
+//line collection_immutable/array.gala:1188
 	if a.length.Get() <= 1 {
-//line collection_immutable/array.gala:1175
+//line collection_immutable/array.gala:1189
 		return a
 	}
-//line collection_immutable/array.gala:1177
+//line collection_immutable/array.gala:1191
 	var elements = a.ToGoSlice()
-//line collection_immutable/array.gala:1178
+//line collection_immutable/array.gala:1192
 	var keys = go_interop.SliceWithSize[K](a.length.Get())
-//line collection_immutable/array.gala:1179
+//line collection_immutable/array.gala:1193
 	for i := 0; EvalOperand(i) < a.length.Get(); i++ {
-//line collection_immutable/array.gala:1180
+//line collection_immutable/array.gala:1194
 		NewImmutable(keys).Get()[i] = f(elements[i])
 	}
-//line collection_immutable/array.gala:1182
+//line collection_immutable/array.gala:1196
 	go_interop.SliceSortStable(elements, func(i int, j int) int {
-//line collection_immutable/array.gala:1182
+//line collection_immutable/array.gala:1196
 		return CompareValues(keys[i], keys[j])
-//line collection_immutable/array.gala:1182
+//line collection_immutable/array.gala:1196
 	})
-//line collection_immutable/array.gala:1183
+//line collection_immutable/array.gala:1197
 	return arrayFromOwnedSlice(elements)
 }
 
-//line collection_immutable/array.gala:1185
+//line collection_immutable/array.gala:1199
 
 // SeqDrop implements the Seq interface for sequence pattern matching.
 // Returns the array with the first n elements removed.
 func (a Array[T]) SeqDrop(n int) any {
-//line collection_immutable/array.gala:1188
+//line collection_immutable/array.gala:1202
 	return a.Drop(n)
 }
 
-//line collection_immutable/array.gala:1189
+//line collection_immutable/array.gala:1203
 
 // emptiable is a collection that tells whether it is empty, whatever its
 // element type: what an extractor of `any` reads of an `Array[_]`, whose
@@ -2054,7 +2132,7 @@ type emptiable interface {
 	IsEmpty() bool
 }
 
-//line collection_immutable/array.gala:1196
+//line collection_immutable/array.gala:1210
 
 // ArrayEmpty extractor for pattern matching
 type ArrayEmpty struct {
@@ -2067,20 +2145,20 @@ func (s ArrayEmpty) Equal(other ArrayEmpty) bool {
 	return true
 }
 
-//line collection_immutable/array.gala:1199
+//line collection_immutable/array.gala:1213
 func (ae ArrayEmpty) Unapply(a any) Option[bool] {
-//line collection_immutable/array.gala:1199
+//line collection_immutable/array.gala:1213
 	{
-//line collection_immutable/array.gala:1199
+//line collection_immutable/array.gala:1213
 		_subj := a
 		{
 			_tmp_13, _tmp_12 := AsInstance[ArrayInstance](_subj)
 			_tmp_arr := any(_tmp_13)
 			if _tmp_12 && _tmp_13.IsArray() {
 				arr := _tmp_arr
-//line collection_immutable/array.gala:1200
+//line collection_immutable/array.gala:1214
 				{
-//line collection_immutable/array.gala:1200
+//line collection_immutable/array.gala:1214
 					_subj := arr
 					{
 						_tmp_e, _tmp_14 := As[emptiable](_subj)
@@ -2090,25 +2168,25 @@ func (ae ArrayEmpty) Unapply(a any) Option[bool] {
 							_tmp_15 = e.IsEmpty()
 						}
 						if _tmp_15 {
-//line collection_immutable/array.gala:1201
+//line collection_immutable/array.gala:1215
 							return Some[bool]{}.Apply(true)
 						} else {
-//line collection_immutable/array.gala:1202
+//line collection_immutable/array.gala:1216
 							return None[bool]{}.Apply()
 						}
 					}
-//line collection_immutable/array.gala:1203
+//line collection_immutable/array.gala:1217
 				}
 			} else {
-//line collection_immutable/array.gala:1204
+//line collection_immutable/array.gala:1218
 				return None[bool]{}.Apply()
 			}
 		}
-//line collection_immutable/array.gala:1205
+//line collection_immutable/array.gala:1219
 	}
 }
 
-//line collection_immutable/array.gala:1206
+//line collection_immutable/array.gala:1220
 
 // ArrayNonEmpty extractor for pattern matching
 type ArrayNonEmpty struct {
@@ -2121,20 +2199,20 @@ func (s ArrayNonEmpty) Equal(other ArrayNonEmpty) bool {
 	return true
 }
 
-//line collection_immutable/array.gala:1209
+//line collection_immutable/array.gala:1223
 func (ane ArrayNonEmpty) Unapply(a any) Option[any] {
-//line collection_immutable/array.gala:1209
+//line collection_immutable/array.gala:1223
 	{
-//line collection_immutable/array.gala:1209
+//line collection_immutable/array.gala:1223
 		_subj := a
 		{
 			_tmp_17, _tmp_16 := AsInstance[ArrayInstance](_subj)
 			_tmp_arr := any(_tmp_17)
 			if _tmp_16 && _tmp_17.IsArray() {
 				arr := _tmp_arr
-//line collection_immutable/array.gala:1210
+//line collection_immutable/array.gala:1224
 				{
-//line collection_immutable/array.gala:1210
+//line collection_immutable/array.gala:1224
 					_subj := arr
 					{
 						_tmp_e, _tmp_18 := As[emptiable](_subj)
@@ -2144,21 +2222,21 @@ func (ane ArrayNonEmpty) Unapply(a any) Option[any] {
 							_tmp_19 = !e.IsEmpty()
 						}
 						if _tmp_19 {
-//line collection_immutable/array.gala:1211
+//line collection_immutable/array.gala:1225
 							return Some[any]{}.Apply(arr)
 						} else {
-//line collection_immutable/array.gala:1212
+//line collection_immutable/array.gala:1226
 							return None[any]{}.Apply()
 						}
 					}
-//line collection_immutable/array.gala:1213
+//line collection_immutable/array.gala:1227
 				}
 			} else {
-//line collection_immutable/array.gala:1214
+//line collection_immutable/array.gala:1228
 				return None[any]{}.Apply()
 			}
 		}
-//line collection_immutable/array.gala:1215
+//line collection_immutable/array.gala:1229
 	}
 }
 func _unapply_Left_2e41107b[_T0 any, _T1 any](v Either[_T0, _T1]) Option[_T0] {

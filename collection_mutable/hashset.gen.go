@@ -8,30 +8,32 @@ import (
 	. "go.gala.fyi/stdlib/std"
 )
 
-//line collection_mutable/hashset.gala:22
+//line collection_mutable/hashset.gala:28
 
 // Initial number of buckets
 var hashSetInitialBuckets Immutable[int] = NewImmutable[int](16)
 
-//line collection_mutable/hashset.gala:24
+//line collection_mutable/hashset.gala:30
 
 // Load factor threshold for resizing
 var hashSetLoadFactor Immutable[float64] = NewImmutable[float64](0.75)
 
-//line collection_mutable/hashset.gala:27
+//line collection_mutable/hashset.gala:33
 
-// hashSetEntry represents an entry in a bucket.
+// hashSetEntry is an element of a HashSet with its hash. next is the index
+// plus one of the next element in the same bucket, 0 at the end of the chain,
+// or -1 once the element was removed.
 type hashSetEntry[T comparable] struct {
-	value    Immutable[T]
-	hashCode Immutable[uint32]
-	next     OptionPtr[hashSetEntry[T]]
+	value    T
+	hashCode uint32
+	next     int32
 }
 
 func (s hashSetEntry[T]) Copy() hashSetEntry[T] {
-	return hashSetEntry[T]{value: s.value.Copy(), hashCode: s.hashCode, next: Copy(s.next)}
+	return hashSetEntry[T]{value: Copy(s.value), hashCode: s.hashCode, next: s.next}
 }
 func (s hashSetEntry[T]) Equal(other hashSetEntry[T]) bool {
-	return s.value.Equal(other.value) && s.hashCode.Get() == other.hashCode.Get() && Equal(s.next, other.next)
+	return Equal(s.value, other.value) && s.hashCode == other.hashCode && s.next == other.next
 }
 
 type hashSetEntryInstance interface {
@@ -42,20 +44,25 @@ func (_ hashSetEntry[T]) IshashSetEntry() bool {
 	return true
 }
 
-//line collection_mutable/hashset.gala:34
+//line collection_mutable/hashset.gala:42
 
 // HashSet represents a mutable hash-based set.
+//
+// buckets[b] is the index plus one of the newest entry in bucket b, or 0 when
+// the bucket is empty. Remove leaves a hole in entries that the next rehash
+// compacts away.
 type HashSet[T comparable] struct {
-	buckets    []OptionPtr[hashSetEntry[T]]
+	buckets    []int32
+	entries    []hashSetEntry[T]
 	size       int
 	bucketMask uint32
 }
 
 func (s HashSet[T]) Copy() HashSet[T] {
-	return HashSet[T]{buckets: Copy(s.buckets), size: s.size, bucketMask: s.bucketMask}
+	return HashSet[T]{buckets: Copy(s.buckets), entries: Copy(s.entries), size: s.size, bucketMask: s.bucketMask}
 }
 func (s HashSet[T]) Equal(other HashSet[T]) bool {
-	return Equal(s.buckets, other.buckets) && s.size == other.size && s.bucketMask == other.bucketMask
+	return Equal(s.buckets, other.buckets) && Equal(s.entries, other.entries) && s.size == other.size && s.bucketMask == other.bucketMask
 }
 
 type HashSetInstance interface {
@@ -66,127 +73,127 @@ func (_ HashSet[T]) IsHashSet() bool {
 	return true
 }
 
-//line collection_mutable/hashset.gala:41
+//line collection_mutable/hashset.gala:54
 
 // EmptyHashSet returns a new empty HashSet.
 func EmptyHashSet[T comparable]() *HashSet[T] {
-//line collection_mutable/hashset.gala:44
-	var buckets = go_interop.SliceWithSize[OptionPtr[hashSetEntry[T]]](hashSetInitialBuckets.Get())
-//line collection_mutable/hashset.gala:45
+//line collection_mutable/hashset.gala:57
+	var buckets = go_interop.SliceWithSize[int32](hashSetInitialBuckets.Get())
+//line collection_mutable/hashset.gala:58
 	return &HashSet[T]{buckets: buckets, size: 0, bucketMask: uint32(hashSetInitialBuckets.Get() - 1)}
 }
 
-//line collection_mutable/hashset.gala:47
+//line collection_mutable/hashset.gala:60
 
 // HashSetOf creates a HashSet from variadic arguments.
 // Example: HashSetOf[int](1, 2, 3) creates HashSet(1, 2, 3)
 func HashSetOf[T comparable](elements ...T) *HashSet[T] {
-//line collection_mutable/hashset.gala:51
+//line collection_mutable/hashset.gala:64
 	var result = EmptyHashSet[T]()
-//line collection_mutable/hashset.gala:52
+//line collection_mutable/hashset.gala:65
 	for i := 0; i < len(elements); i++ {
-//line collection_mutable/hashset.gala:53
+//line collection_mutable/hashset.gala:66
 		result.Add(elements[i])
 	}
-//line collection_mutable/hashset.gala:55
+//line collection_mutable/hashset.gala:68
 	return result
 }
 
-//line collection_mutable/hashset.gala:57
+//line collection_mutable/hashset.gala:70
 
 // HashSetFromSlice creates a HashSet from a slice.
 func HashSetFromSlice[T comparable](elements []T) *HashSet[T] {
-//line collection_mutable/hashset.gala:60
+//line collection_mutable/hashset.gala:73
 	var result = EmptyHashSet[T]()
-//line collection_mutable/hashset.gala:61
+//line collection_mutable/hashset.gala:74
 	for i := 0; i < len(elements); i++ {
-//line collection_mutable/hashset.gala:62
+//line collection_mutable/hashset.gala:75
 		result.Add(elements[i])
 	}
-//line collection_mutable/hashset.gala:64
+//line collection_mutable/hashset.gala:77
 	return result
 }
 
-//line collection_mutable/hashset.gala:66
+//line collection_mutable/hashset.gala:79
 
 // firstOccurrence returns a predicate that holds for each element the first
 // time an Equal element is seen, for Distinct. It looks elements up in a
 // HashSet when T is a type HashesByValue covers, and otherwise compares each
 // one with Equal against the elements kept so far.
 func firstOccurrence[T any]() func(T) bool {
-//line collection_mutable/hashset.gala:72
+//line collection_mutable/hashset.gala:85
 	var zero T
-//line collection_mutable/hashset.gala:73
+//line collection_mutable/hashset.gala:86
 	if HashesByValue(zero) {
-//line collection_mutable/hashset.gala:74
+//line collection_mutable/hashset.gala:87
 		var seen = EmptyHashSet[any]()
-//line collection_mutable/hashset.gala:75
+//line collection_mutable/hashset.gala:88
 		return func(elem T) bool {
-//line collection_mutable/hashset.gala:75
+//line collection_mutable/hashset.gala:88
 			return seen.Add(elem)
 		}
 	}
-//line collection_mutable/hashset.gala:77
+//line collection_mutable/hashset.gala:90
 	var kept = EmptyArray[T]()
-//line collection_mutable/hashset.gala:78
+//line collection_mutable/hashset.gala:91
 	return func(elem T) bool {
-//line collection_mutable/hashset.gala:79
+//line collection_mutable/hashset.gala:92
 		if kept.Contains(elem) {
-//line collection_mutable/hashset.gala:80
+//line collection_mutable/hashset.gala:93
 			return false
 		}
-//line collection_mutable/hashset.gala:82
+//line collection_mutable/hashset.gala:95
 		kept.Append(elem)
-//line collection_mutable/hashset.gala:83
+//line collection_mutable/hashset.gala:96
 		return true
 	}
 }
 
-//line collection_mutable/hashset.gala:88
+//line collection_mutable/hashset.gala:101
 
 // IsEmpty returns true if the set is empty.
 func (s *HashSet[T]) IsEmpty() bool {
 	if s == nil {
 		panic("HashSet.IsEmpty: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:90
+//line collection_mutable/hashset.gala:103
 	return s.size == 0
 }
 
-//line collection_mutable/hashset.gala:91
+//line collection_mutable/hashset.gala:104
 
 // NonEmpty returns true if the set is not empty.
 func (s *HashSet[T]) NonEmpty() bool {
 	if s == nil {
 		panic("HashSet.NonEmpty: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:93
+//line collection_mutable/hashset.gala:106
 	return s.size > 0
 }
 
-//line collection_mutable/hashset.gala:94
+//line collection_mutable/hashset.gala:107
 
 // Size returns the number of elements. O(1).
 func (s *HashSet[T]) Size() int {
 	if s == nil {
 		panic("HashSet.Size: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:96
+//line collection_mutable/hashset.gala:109
 	return s.size
 }
 
-//line collection_mutable/hashset.gala:97
+//line collection_mutable/hashset.gala:110
 
 // Length is an alias for Size.
 func (s *HashSet[T]) Length() int {
 	if s == nil {
 		panic("HashSet.Length: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:99
+//line collection_mutable/hashset.gala:112
 	return s.size
 }
 
-//line collection_mutable/hashset.gala:102
+//line collection_mutable/hashset.gala:115
 
 // Add adds an element to the set. O(1) amortized.
 // Returns true if the element was added (not already present).
@@ -194,88 +201,171 @@ func (s *HashSet[T]) Add(elem T) bool {
 	if s == nil {
 		panic("HashSet.Add: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:106
+//line collection_mutable/hashset.gala:119
 	var hashCode = HashKeyOf(elem)
-//line collection_mutable/hashset.gala:107
-	var idx = int(hashCode & s.bucketMask)
-//line collection_mutable/hashset.gala:110
-	var entry = s.buckets[idx]
-//line collection_mutable/hashset.gala:111
-	for entry.IsDefined() {
-//line collection_mutable/hashset.gala:112
-		var node = entry.Get()
-//line collection_mutable/hashset.gala:113
-		if node.hashCode.Get() == hashCode && EqualComparable(node.value.Get(), elem) {
-//line collection_mutable/hashset.gala:114
-			return false
-		}
-//line collection_mutable/hashset.gala:116
-		entry = node.next
-	}
 //line collection_mutable/hashset.gala:120
-	s.buckets[idx] = SomePtr(&hashSetEntry[T]{value: NewImmutable(elem), hashCode: NewImmutable(hashCode), next: s.buckets[idx]})
+	if s.indexOf(elem, hashCode) >= 0 {
 //line collection_mutable/hashset.gala:121
-	s.size++
+		return false
+	}
+//line collection_mutable/hashset.gala:123
+	if EvalOperand(len(s.entries)) >= entryLimit(len(s.buckets), hashSetLoadFactor.Get()) {
 //line collection_mutable/hashset.gala:124
-	if float64(s.size) > float64(len(s.buckets))*hashSetLoadFactor.Get() {
-//line collection_mutable/hashset.gala:125
-		s.resize()
+		s.rehash()
+	} else if go_interop.SliceCap(s.entries) == 0 {
+//line collection_mutable/hashset.gala:126
+		s.entries = go_interop.SliceWithCapacity[hashSetEntry[T]](entryLimit(len(s.buckets), hashSetLoadFactor.Get()))
 	}
 //line collection_mutable/hashset.gala:128
+	var idx = int(hashCode & s.bucketMask)
+//line collection_mutable/hashset.gala:129
+	s.entries = go_interop.SliceAppend(s.entries, hashSetEntry[T]{value: elem, hashCode: hashCode, next: s.buckets[idx]})
+//line collection_mutable/hashset.gala:130
+	s.buckets[idx] = int32(len(s.entries))
+//line collection_mutable/hashset.gala:131
+	s.size++
+//line collection_mutable/hashset.gala:132
 	return true
 }
 
-//line collection_mutable/hashset.gala:130
-
-// resize doubles the bucket array and rehashes all entries.
-func (s *HashSet[T]) resize() {
-//line collection_mutable/hashset.gala:133
-	var newSize = len(s.buckets) * 2
 //line collection_mutable/hashset.gala:134
-	var newBuckets = go_interop.SliceWithSize[OptionPtr[hashSetEntry[T]]](newSize)
-//line collection_mutable/hashset.gala:135
-	var newMask = uint32(newSize - 1)
+
+// indexOf returns the index of elem, whose hash is hashCode, or -1 when the
+// set does not hold it.
+func (s *HashSet[T]) indexOf(elem T, hashCode uint32) int {
 //line collection_mutable/hashset.gala:138
-	for i := 0; i < len(s.buckets); i++ {
+	var e = int(s.buckets[int(hashCode&s.bucketMask)])
 //line collection_mutable/hashset.gala:139
-		var entry = s.buckets[i]
+	for e != 0 {
 //line collection_mutable/hashset.gala:140
-		for entry.IsDefined() {
+		var i = e - 1
 //line collection_mutable/hashset.gala:141
-			var node = entry.Get()
+		if s.entries[i].hashCode == hashCode && EqualComparable(s.entries[i].value, elem) {
 //line collection_mutable/hashset.gala:142
-			var nextEntry = node.next
-//line collection_mutable/hashset.gala:143
-			var newIdx = int(node.hashCode.Get() & newMask)
-//line collection_mutable/hashset.gala:144
-			node.next = newBuckets[newIdx]
-//line collection_mutable/hashset.gala:145
-			newBuckets[newIdx] = entry
-//line collection_mutable/hashset.gala:146
-			entry = nextEntry
+			return i
 		}
+//line collection_mutable/hashset.gala:144
+		e = int(s.entries[i].next)
 	}
-//line collection_mutable/hashset.gala:150
-	s.buckets = newBuckets
-//line collection_mutable/hashset.gala:151
-	s.bucketMask = newMask
+//line collection_mutable/hashset.gala:146
+	return -1
 }
 
-//line collection_mutable/hashset.gala:153
+//line collection_mutable/hashset.gala:148
+
+// entryLimit returns how many entries a hash table with bucketCount buckets
+// holds before it rehashes.
+func entryLimit(bucketCount int, loadFactor float64) int {
+//line collection_mutable/hashset.gala:151
+	return int(float64(bucketCount) * loadFactor)
+}
+
+//line collection_mutable/hashset.gala:152
+
+// rehash makes room for one more element. When the set is more than half as
+// full as the load factor allows, it doubles the buckets and moves the
+// elements to a new slice sized for them; otherwise it compacts the holes
+// Remove left in place, so a set that keeps removing and adding reuses its
+// slots instead of growing. Either way it keeps the elements' order.
+func (s *HashSet[T]) rehash() {
+//line collection_mutable/hashset.gala:159
+	var bucketCount = len(s.buckets)
+//line collection_mutable/hashset.gala:160
+	for float64(s.size) > float64(bucketCount)*hashSetLoadFactor.Get()/2 {
+//line collection_mutable/hashset.gala:161
+		bucketCount = bucketCount * 2
+	}
+//line collection_mutable/hashset.gala:163
+	if bucketCount == len(s.buckets) {
+//line collection_mutable/hashset.gala:164
+		s.compact()
+//line collection_mutable/hashset.gala:165
+		clearBuckets(s.buckets)
+	} else {
+//line collection_mutable/hashset.gala:167
+		var entries = go_interop.SliceWithCapacity[hashSetEntry[T]](entryLimit(bucketCount, hashSetLoadFactor.Get()))
+//line collection_mutable/hashset.gala:168
+		for i := 0; i < len(s.entries); i++ {
+//line collection_mutable/hashset.gala:169
+			if s.entries[i].next >= 0 {
+//line collection_mutable/hashset.gala:170
+				entries = go_interop.SliceAppend(entries, s.entries[i])
+			}
+		}
+//line collection_mutable/hashset.gala:173
+		s.entries = entries
+//line collection_mutable/hashset.gala:174
+		s.buckets = go_interop.SliceWithSize[int32](bucketCount)
+//line collection_mutable/hashset.gala:175
+		s.bucketMask = uint32(bucketCount - 1)
+	}
+//line collection_mutable/hashset.gala:177
+	for i := 0; i < len(s.entries); i++ {
+//line collection_mutable/hashset.gala:178
+		var idx = int(s.entries[i].hashCode & s.bucketMask)
+//line collection_mutable/hashset.gala:179
+		s.entries[i].next = s.buckets[idx]
+//line collection_mutable/hashset.gala:180
+		s.buckets[idx] = int32(i + 1)
+	}
+}
+
+//line collection_mutable/hashset.gala:183
+
+// compact moves the elements left over the holes Remove left, keeping their
+// order, and shortens entries to them. It does not relink the buckets.
+func (s *HashSet[T]) compact() {
+//line collection_mutable/hashset.gala:187
+	var used = len(s.entries)
+//line collection_mutable/hashset.gala:188
+	var kept = 0
+//line collection_mutable/hashset.gala:189
+	for i := 0; i < used; i++ {
+//line collection_mutable/hashset.gala:190
+		if s.entries[i].next >= 0 {
+//line collection_mutable/hashset.gala:191
+			s.entries[kept] = s.entries[i]
+//line collection_mutable/hashset.gala:192
+			kept++
+		}
+	}
+//line collection_mutable/hashset.gala:195
+	var zero hashSetEntry[T]
+//line collection_mutable/hashset.gala:196
+	for i := kept; i < used; i++ {
+//line collection_mutable/hashset.gala:197
+		s.entries[i] = zero
+	}
+//line collection_mutable/hashset.gala:199
+	s.entries = go_interop.SliceTo(s.entries, kept)
+}
+
+//line collection_mutable/hashset.gala:201
+
+// clearBuckets empties every bucket of a hash table.
+func clearBuckets(buckets []int32) {
+//line collection_mutable/hashset.gala:204
+	for i := 0; i < len(buckets); i++ {
+//line collection_mutable/hashset.gala:205
+		buckets[i] = 0
+	}
+}
+
+//line collection_mutable/hashset.gala:208
 
 // AddAll adds all elements from a slice. O(m) where m = elements.Size().
 func (s *HashSet[T]) AddAll(elements []T) {
 	if s == nil {
 		panic("HashSet.AddAll: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:156
+//line collection_mutable/hashset.gala:211
 	for i := 0; i < len(elements); i++ {
-//line collection_mutable/hashset.gala:157
+//line collection_mutable/hashset.gala:212
 		s.Add(elements[i])
 	}
 }
 
-//line collection_mutable/hashset.gala:160
+//line collection_mutable/hashset.gala:215
 
 // AddFrom adds all elements from another HashSet.
 func (s *HashSet[T]) AddFrom(other *HashSet[T]) {
@@ -285,14 +375,14 @@ func (s *HashSet[T]) AddFrom(other *HashSet[T]) {
 	if other == nil {
 		panic("HashSet.AddFrom: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:163
+//line collection_mutable/hashset.gala:218
 	other.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:164
+//line collection_mutable/hashset.gala:219
 		s.Add(elem)
 	})
 }
 
-//line collection_mutable/hashset.gala:167
+//line collection_mutable/hashset.gala:222
 
 // Remove removes an element from the set. O(1) amortized.
 // Returns true if the element was removed (was present).
@@ -300,57 +390,68 @@ func (s *HashSet[T]) Remove(elem T) bool {
 	if s == nil {
 		panic("HashSet.Remove: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:171
+//line collection_mutable/hashset.gala:226
 	var hashCode = HashKeyOf(elem)
-//line collection_mutable/hashset.gala:172
+//line collection_mutable/hashset.gala:227
 	var idx = int(hashCode & s.bucketMask)
-//line collection_mutable/hashset.gala:174
-	var prev = EmptyOptionPtr[hashSetEntry[T]]()
-//line collection_mutable/hashset.gala:175
-	var entry = s.buckets[idx]
-//line collection_mutable/hashset.gala:176
-	for entry.IsDefined() {
-//line collection_mutable/hashset.gala:177
-		var node = entry.Get()
-//line collection_mutable/hashset.gala:178
-		if node.hashCode.Get() == hashCode && EqualComparable(node.value.Get(), elem) {
-//line collection_mutable/hashset.gala:179
-			if prev.IsEmpty() {
-//line collection_mutable/hashset.gala:180
-				s.buckets[idx] = node.next
+//line collection_mutable/hashset.gala:228
+	var prev = 0
+//line collection_mutable/hashset.gala:229
+	var e = int(s.buckets[idx])
+//line collection_mutable/hashset.gala:230
+	for e != 0 {
+//line collection_mutable/hashset.gala:231
+		var i = e - 1
+//line collection_mutable/hashset.gala:232
+		if s.entries[i].hashCode == hashCode && EqualComparable(s.entries[i].value, elem) {
+//line collection_mutable/hashset.gala:233
+			if prev == 0 {
+//line collection_mutable/hashset.gala:234
+				s.buckets[idx] = s.entries[i].next
 			} else {
-//line collection_mutable/hashset.gala:182
-				prev.Get().next = node.next
+//line collection_mutable/hashset.gala:236
+				s.entries[prev-1].next = s.entries[i].next
 			}
-//line collection_mutable/hashset.gala:184
+//line collection_mutable/hashset.gala:238
+			var zero hashSetEntry[T]
+//line collection_mutable/hashset.gala:239
+			s.entries[i] = zero
+//line collection_mutable/hashset.gala:240
+			s.entries[i].next = -1
+//line collection_mutable/hashset.gala:241
 			s.size--
-//line collection_mutable/hashset.gala:185
+//line collection_mutable/hashset.gala:242
+			if s.size == 0 {
+//line collection_mutable/hashset.gala:243
+				s.entries = go_interop.SliceTo(s.entries, 0)
+			}
+//line collection_mutable/hashset.gala:245
 			return true
 		}
-//line collection_mutable/hashset.gala:187
-		prev = entry
-//line collection_mutable/hashset.gala:188
-		entry = node.next
+//line collection_mutable/hashset.gala:247
+		prev = e
+//line collection_mutable/hashset.gala:248
+		e = int(s.entries[i].next)
 	}
-//line collection_mutable/hashset.gala:190
+//line collection_mutable/hashset.gala:250
 	return false
 }
 
-//line collection_mutable/hashset.gala:192
+//line collection_mutable/hashset.gala:252
 
 // RemoveAll removes all elements from a slice.
 func (s *HashSet[T]) RemoveAll(elements []T) {
 	if s == nil {
 		panic("HashSet.RemoveAll: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:195
+//line collection_mutable/hashset.gala:255
 	for i := 0; i < len(elements); i++ {
-//line collection_mutable/hashset.gala:196
+//line collection_mutable/hashset.gala:256
 		s.Remove(elements[i])
 	}
 }
 
-//line collection_mutable/hashset.gala:199
+//line collection_mutable/hashset.gala:259
 
 // RemoveFrom removes all elements that are in another HashSet.
 func (s *HashSet[T]) RemoveFrom(other *HashSet[T]) {
@@ -360,77 +461,71 @@ func (s *HashSet[T]) RemoveFrom(other *HashSet[T]) {
 	if other == nil {
 		panic("HashSet.RemoveFrom: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:202
+//line collection_mutable/hashset.gala:262
 	other.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:203
+//line collection_mutable/hashset.gala:263
 		s.Remove(elem)
 	})
 }
 
-//line collection_mutable/hashset.gala:206
+//line collection_mutable/hashset.gala:266
 
-// Clear removes all elements. O(n) to clear buckets.
+// Clear removes all elements. O(n): it empties only the buckets that hold
+// elements, and the set keeps its buckets and the capacity of its entries, so
+// refilling it allocates nothing until it grows past its old size.
 func (s *HashSet[T]) Clear() {
 	if s == nil {
 		panic("HashSet.Clear: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:209
-	s.buckets = go_interop.SliceWithSize[OptionPtr[hashSetEntry[T]]](hashSetInitialBuckets.Get())
-//line collection_mutable/hashset.gala:210
+//line collection_mutable/hashset.gala:271
+	var zero hashSetEntry[T]
+//line collection_mutable/hashset.gala:272
+	for i := 0; i < len(s.entries); i++ {
+//line collection_mutable/hashset.gala:273
+		if s.entries[i].next >= 0 {
+//line collection_mutable/hashset.gala:274
+			s.buckets[int(s.entries[i].hashCode&s.bucketMask)] = 0
+		}
+//line collection_mutable/hashset.gala:276
+		s.entries[i] = zero
+	}
+//line collection_mutable/hashset.gala:278
+	s.entries = go_interop.SliceTo(s.entries, 0)
+//line collection_mutable/hashset.gala:279
 	s.size = 0
-//line collection_mutable/hashset.gala:211
-	s.bucketMask = uint32(hashSetInitialBuckets.Get() - 1)
 }
 
-//line collection_mutable/hashset.gala:215
+//line collection_mutable/hashset.gala:283
 
 // Contains checks if the set contains the given element. O(1) average.
 func (s *HashSet[T]) Contains(elem T) bool {
 	if s == nil {
 		panic("HashSet.Contains: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:218
-	var hashCode = HashKeyOf(elem)
-//line collection_mutable/hashset.gala:219
-	var idx = int(hashCode & s.bucketMask)
-//line collection_mutable/hashset.gala:221
-	var entry = s.buckets[idx]
-//line collection_mutable/hashset.gala:222
-	for entry.IsDefined() {
-//line collection_mutable/hashset.gala:223
-		var node = entry.Get()
-//line collection_mutable/hashset.gala:224
-		if node.hashCode.Get() == hashCode && EqualComparable(node.value.Get(), elem) {
-//line collection_mutable/hashset.gala:225
-			return true
-		}
-//line collection_mutable/hashset.gala:227
-		entry = node.next
-	}
-//line collection_mutable/hashset.gala:229
-	return false
+//line collection_mutable/hashset.gala:285
+	return s.indexOf(elem, HashKeyOf(elem)) >= 0
 }
 
-//line collection_mutable/hashset.gala:231
+//line collection_mutable/hashset.gala:286
 
 // ContainsAll returns true if the set contains all elements from a slice.
 func (s *HashSet[T]) ContainsAll(elements []T) bool {
 	if s == nil {
 		panic("HashSet.ContainsAll: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:234
+//line collection_mutable/hashset.gala:289
 	for i := 0; i < len(elements); i++ {
-//line collection_mutable/hashset.gala:235
+//line collection_mutable/hashset.gala:290
 		if !s.Contains(elements[i]) {
-//line collection_mutable/hashset.gala:236
+//line collection_mutable/hashset.gala:291
 			return false
 		}
 	}
-//line collection_mutable/hashset.gala:239
+//line collection_mutable/hashset.gala:294
 	return true
 }
 
-//line collection_mutable/hashset.gala:243
+//line collection_mutable/hashset.gala:298
 
 // Union returns a new set containing all elements from both sets.
 func (s *HashSet[T]) Union(other *HashSet[T]) *HashSet[T] {
@@ -440,15 +535,15 @@ func (s *HashSet[T]) Union(other *HashSet[T]) *HashSet[T] {
 	if other == nil {
 		panic("HashSet.Union: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:246
+//line collection_mutable/hashset.gala:301
 	var result = s.Clone()
-//line collection_mutable/hashset.gala:247
+//line collection_mutable/hashset.gala:302
 	result.AddFrom(other)
-//line collection_mutable/hashset.gala:248
+//line collection_mutable/hashset.gala:303
 	return result
 }
 
-//line collection_mutable/hashset.gala:250
+//line collection_mutable/hashset.gala:305
 
 // Intersect returns a new set containing only elements present in both sets.
 func (s *HashSet[T]) Intersect(other *HashSet[T]) *HashSet[T] {
@@ -458,32 +553,32 @@ func (s *HashSet[T]) Intersect(other *HashSet[T]) *HashSet[T] {
 	if other == nil {
 		panic("HashSet.Intersect: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:254
+//line collection_mutable/hashset.gala:309
 	if s.Size() <= other.Size() {
-//line collection_mutable/hashset.gala:255
+//line collection_mutable/hashset.gala:310
 		return HashSet_FoldLeft[*HashSet[T], T](s, EmptyHashSet[T](), func(acc *HashSet[T], elem T) *HashSet[T] {
-//line collection_mutable/hashset.gala:256
+//line collection_mutable/hashset.gala:311
 			if other.Contains(elem) {
-//line collection_mutable/hashset.gala:257
+//line collection_mutable/hashset.gala:312
 				acc.Add(elem)
 			}
-//line collection_mutable/hashset.gala:259
+//line collection_mutable/hashset.gala:314
 			return acc
 		})
 	}
-//line collection_mutable/hashset.gala:262
+//line collection_mutable/hashset.gala:317
 	return HashSet_FoldLeft[*HashSet[T], T](other, EmptyHashSet[T](), func(acc *HashSet[T], elem T) *HashSet[T] {
-//line collection_mutable/hashset.gala:263
+//line collection_mutable/hashset.gala:318
 		if s.Contains(elem) {
-//line collection_mutable/hashset.gala:264
+//line collection_mutable/hashset.gala:319
 			acc.Add(elem)
 		}
-//line collection_mutable/hashset.gala:266
+//line collection_mutable/hashset.gala:321
 		return acc
 	})
 }
 
-//line collection_mutable/hashset.gala:269
+//line collection_mutable/hashset.gala:324
 
 // Diff returns a new set containing elements in this set but not in other.
 func (s *HashSet[T]) Diff(other *HashSet[T]) *HashSet[T] {
@@ -493,19 +588,19 @@ func (s *HashSet[T]) Diff(other *HashSet[T]) *HashSet[T] {
 	if other == nil {
 		panic("HashSet.Diff: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:272
+//line collection_mutable/hashset.gala:327
 	return HashSet_FoldLeft[*HashSet[T], T](s, EmptyHashSet[T](), func(acc *HashSet[T], elem T) *HashSet[T] {
-//line collection_mutable/hashset.gala:273
+//line collection_mutable/hashset.gala:328
 		if !other.Contains(elem) {
-//line collection_mutable/hashset.gala:274
+//line collection_mutable/hashset.gala:329
 			acc.Add(elem)
 		}
-//line collection_mutable/hashset.gala:276
+//line collection_mutable/hashset.gala:331
 		return acc
 	})
 }
 
-//line collection_mutable/hashset.gala:279
+//line collection_mutable/hashset.gala:334
 
 // SymmetricDiff returns a new set containing elements in either set but not both.
 func (s *HashSet[T]) SymmetricDiff(other *HashSet[T]) *HashSet[T] {
@@ -515,30 +610,30 @@ func (s *HashSet[T]) SymmetricDiff(other *HashSet[T]) *HashSet[T] {
 	if other == nil {
 		panic("HashSet.SymmetricDiff: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:282
+//line collection_mutable/hashset.gala:337
 	var fromS = HashSet_FoldLeft[*HashSet[T], T](s, EmptyHashSet[T](), func(acc *HashSet[T], elem T) *HashSet[T] {
-//line collection_mutable/hashset.gala:283
+//line collection_mutable/hashset.gala:338
 		if !other.Contains(elem) {
-//line collection_mutable/hashset.gala:284
+//line collection_mutable/hashset.gala:339
 			acc.Add(elem)
 		}
-//line collection_mutable/hashset.gala:286
+//line collection_mutable/hashset.gala:341
 		return acc
-//line collection_mutable/hashset.gala:287
+//line collection_mutable/hashset.gala:342
 	})
-//line collection_mutable/hashset.gala:288
+//line collection_mutable/hashset.gala:343
 	return HashSet_FoldLeft[*HashSet[T], T](other, fromS, func(acc *HashSet[T], elem T) *HashSet[T] {
-//line collection_mutable/hashset.gala:289
+//line collection_mutable/hashset.gala:344
 		if !s.Contains(elem) {
-//line collection_mutable/hashset.gala:290
+//line collection_mutable/hashset.gala:345
 			acc.Add(elem)
 		}
-//line collection_mutable/hashset.gala:292
+//line collection_mutable/hashset.gala:347
 		return acc
 	})
 }
 
-//line collection_mutable/hashset.gala:295
+//line collection_mutable/hashset.gala:350
 
 // SubsetOf returns true if this set is a subset of other.
 func (s *HashSet[T]) SubsetOf(other *HashSet[T]) bool {
@@ -548,19 +643,19 @@ func (s *HashSet[T]) SubsetOf(other *HashSet[T]) bool {
 	if other == nil {
 		panic("HashSet.SubsetOf: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:298
+//line collection_mutable/hashset.gala:353
 	if s.Size() > other.Size() {
-//line collection_mutable/hashset.gala:299
+//line collection_mutable/hashset.gala:354
 		return false
 	}
-//line collection_mutable/hashset.gala:301
+//line collection_mutable/hashset.gala:356
 	return HashSet_FoldLeft[bool, T](s, true, func(acc bool, elem T) bool {
-//line collection_mutable/hashset.gala:301
+//line collection_mutable/hashset.gala:356
 		return acc && other.Contains(elem)
 	})
 }
 
-//line collection_mutable/hashset.gala:303
+//line collection_mutable/hashset.gala:358
 
 // SupersetOf returns true if this set is a superset of other.
 func (s *HashSet[T]) SupersetOf(other *HashSet[T]) bool {
@@ -570,11 +665,11 @@ func (s *HashSet[T]) SupersetOf(other *HashSet[T]) bool {
 	if other == nil {
 		panic("HashSet.SupersetOf: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:305
+//line collection_mutable/hashset.gala:360
 	return other.SubsetOf(s)
 }
 
-//line collection_mutable/hashset.gala:306
+//line collection_mutable/hashset.gala:361
 
 // Disjoint returns true if the sets have no elements in common.
 func (s *HashSet[T]) Disjoint(other *HashSet[T]) bool {
@@ -584,22 +679,22 @@ func (s *HashSet[T]) Disjoint(other *HashSet[T]) bool {
 	if other == nil {
 		panic("HashSet.Disjoint: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:309
+//line collection_mutable/hashset.gala:364
 	if s.Size() <= other.Size() {
-//line collection_mutable/hashset.gala:310
+//line collection_mutable/hashset.gala:365
 		return HashSet_FoldLeft[bool, T](s, true, func(acc bool, elem T) bool {
-//line collection_mutable/hashset.gala:310
+//line collection_mutable/hashset.gala:365
 			return acc && !other.Contains(elem)
 		})
 	}
-//line collection_mutable/hashset.gala:312
+//line collection_mutable/hashset.gala:367
 	return HashSet_FoldLeft[bool, T](other, true, func(acc bool, elem T) bool {
-//line collection_mutable/hashset.gala:312
+//line collection_mutable/hashset.gala:367
 		return acc && !s.Contains(elem)
 	})
 }
 
-//line collection_mutable/hashset.gala:316
+//line collection_mutable/hashset.gala:371
 
 // UnionInPlace adds all elements from other to this set.
 func (s *HashSet[T]) UnionInPlace(other *HashSet[T]) {
@@ -609,11 +704,11 @@ func (s *HashSet[T]) UnionInPlace(other *HashSet[T]) {
 	if other == nil {
 		panic("HashSet.UnionInPlace: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:319
+//line collection_mutable/hashset.gala:374
 	s.AddFrom(other)
 }
 
-//line collection_mutable/hashset.gala:321
+//line collection_mutable/hashset.gala:376
 
 // IntersectInPlace removes elements not in other.
 func (s *HashSet[T]) IntersectInPlace(other *HashSet[T]) {
@@ -623,22 +718,22 @@ func (s *HashSet[T]) IntersectInPlace(other *HashSet[T]) {
 	if other == nil {
 		panic("HashSet.IntersectInPlace: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:324
+//line collection_mutable/hashset.gala:379
 	var toRemove []T
-//line collection_mutable/hashset.gala:325
+//line collection_mutable/hashset.gala:380
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:326
+//line collection_mutable/hashset.gala:381
 		if !other.Contains(elem) {
-//line collection_mutable/hashset.gala:327
+//line collection_mutable/hashset.gala:382
 			toRemove = go_interop.SliceAppend(toRemove, elem)
 		}
-//line collection_mutable/hashset.gala:329
+//line collection_mutable/hashset.gala:384
 	})
-//line collection_mutable/hashset.gala:330
+//line collection_mutable/hashset.gala:385
 	s.RemoveAll(toRemove)
 }
 
-//line collection_mutable/hashset.gala:332
+//line collection_mutable/hashset.gala:387
 
 // DiffInPlace removes elements that are in other.
 func (s *HashSet[T]) DiffInPlace(other *HashSet[T]) {
@@ -648,68 +743,63 @@ func (s *HashSet[T]) DiffInPlace(other *HashSet[T]) {
 	if other == nil {
 		panic("HashSet.DiffInPlace: parameter other is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:335
+//line collection_mutable/hashset.gala:390
 	s.RemoveFrom(other)
 }
 
-//line collection_mutable/hashset.gala:339
+//line collection_mutable/hashset.gala:394
 
-// ForEach applies a function to each element for side effects.
+// ForEach applies a function to each element for side effects, in the order
+// the elements were added.
 func (s *HashSet[T]) ForEach(f func(T)) {
 	if s == nil {
 		panic("HashSet.ForEach: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:342
-	for i := 0; i < len(s.buckets); i++ {
-//line collection_mutable/hashset.gala:343
-		var entry = s.buckets[i]
-//line collection_mutable/hashset.gala:344
-		for entry.IsDefined() {
-//line collection_mutable/hashset.gala:345
-			var node = entry.Get()
-//line collection_mutable/hashset.gala:346
-			f(node.value.Get())
-//line collection_mutable/hashset.gala:347
-			entry = node.next
+//line collection_mutable/hashset.gala:398
+	for i := 0; i < len(s.entries); i++ {
+//line collection_mutable/hashset.gala:399
+		if s.entries[i].next >= 0 {
+//line collection_mutable/hashset.gala:400
+			f(s.entries[i].value)
 		}
 	}
 }
 
-//line collection_mutable/hashset.gala:353
+//line collection_mutable/hashset.gala:406
 
 // Filter returns a new HashSet with only elements that satisfy the predicate.
 func (s *HashSet[T]) Filter(p func(T) bool) *HashSet[T] {
 	if s == nil {
 		panic("HashSet.Filter: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:356
+//line collection_mutable/hashset.gala:409
 	return HashSet_FoldLeft[*HashSet[T], T](s, EmptyHashSet[T](), func(acc *HashSet[T], elem T) *HashSet[T] {
-//line collection_mutable/hashset.gala:357
+//line collection_mutable/hashset.gala:410
 		if p(elem) {
-//line collection_mutable/hashset.gala:358
+//line collection_mutable/hashset.gala:411
 			acc.Add(elem)
 		}
-//line collection_mutable/hashset.gala:360
+//line collection_mutable/hashset.gala:413
 		return acc
 	})
 }
 
-//line collection_mutable/hashset.gala:363
+//line collection_mutable/hashset.gala:416
 
 // FilterNot returns a new HashSet with elements that do not satisfy the predicate.
 func (s *HashSet[T]) FilterNot(p func(T) bool) *HashSet[T] {
 	if s == nil {
 		panic("HashSet.FilterNot: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:365
+//line collection_mutable/hashset.gala:418
 	return s.Filter(func(elem T) bool {
-//line collection_mutable/hashset.gala:365
+//line collection_mutable/hashset.gala:418
 		return !p(elem)
-//line collection_mutable/hashset.gala:365
+//line collection_mutable/hashset.gala:418
 	})
 }
 
-//line collection_mutable/hashset.gala:366
+//line collection_mutable/hashset.gala:419
 
 // Collect applies a partial function to each element and collects the results.
 // Elements for which the function returns None are filtered out.
@@ -718,102 +808,102 @@ func HashSet_Collect[U any, T comparable](s *HashSet[T], pf func(T) Option[U]) *
 	if s == nil {
 		panic("HashSet.Collect: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:371
+//line collection_mutable/hashset.gala:424
 	var result = EmptyArray[U]()
-//line collection_mutable/hashset.gala:372
+//line collection_mutable/hashset.gala:425
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:373
+//line collection_mutable/hashset.gala:426
 		var opt = pf(elem)
-//line collection_mutable/hashset.gala:374
+//line collection_mutable/hashset.gala:427
 		if opt.IsDefined() {
-//line collection_mutable/hashset.gala:375
+//line collection_mutable/hashset.gala:428
 			result.Append(opt.Get())
 		}
-//line collection_mutable/hashset.gala:377
+//line collection_mutable/hashset.gala:430
 	})
-//line collection_mutable/hashset.gala:378
+//line collection_mutable/hashset.gala:431
 	return result
 }
 
-//line collection_mutable/hashset.gala:380
+//line collection_mutable/hashset.gala:433
 
 // Partition splits the set into two sets based on a predicate.
 func (s *HashSet[T]) Partition(p func(T) bool) Tuple[*HashSet[T], *HashSet[T]] {
 	if s == nil {
 		panic("HashSet.Partition: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:383
+//line collection_mutable/hashset.gala:436
 	var left = EmptyHashSet[T]()
-//line collection_mutable/hashset.gala:384
+//line collection_mutable/hashset.gala:437
 	var right = EmptyHashSet[T]()
-//line collection_mutable/hashset.gala:385
+//line collection_mutable/hashset.gala:438
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:386
+//line collection_mutable/hashset.gala:439
 		if p(elem) {
-//line collection_mutable/hashset.gala:387
+//line collection_mutable/hashset.gala:440
 			left.Add(elem)
 		} else {
-//line collection_mutable/hashset.gala:389
+//line collection_mutable/hashset.gala:442
 			right.Add(elem)
 		}
-//line collection_mutable/hashset.gala:391
+//line collection_mutable/hashset.gala:444
 	})
-//line collection_mutable/hashset.gala:392
+//line collection_mutable/hashset.gala:445
 	return Tuple[*HashSet[T], *HashSet[T]]{V1: NewImmutable(left), V2: NewImmutable(right)}
 }
 
-//line collection_mutable/hashset.gala:394
+//line collection_mutable/hashset.gala:447
 
 // Map applies a function to each element and returns a new set.
 func HashSet_Map[U comparable, T comparable](s *HashSet[T], f func(T) U) *HashSet[U] {
 	if s == nil {
 		panic("HashSet.Map: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:397
+//line collection_mutable/hashset.gala:450
 	return HashSet_FoldLeft[*HashSet[U], T](s, EmptyHashSet[U](), func(acc *HashSet[U], elem T) *HashSet[U] {
-//line collection_mutable/hashset.gala:398
+//line collection_mutable/hashset.gala:451
 		acc.Add(f(elem))
-//line collection_mutable/hashset.gala:399
+//line collection_mutable/hashset.gala:452
 		return acc
 	})
 }
 
-//line collection_mutable/hashset.gala:402
+//line collection_mutable/hashset.gala:455
 
 // FlatMap applies a function that returns a set to each element and flattens.
 func HashSet_FlatMap[U comparable, T comparable](s *HashSet[T], f func(T) *HashSet[U]) *HashSet[U] {
 	if s == nil {
 		panic("HashSet.FlatMap: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:405
+//line collection_mutable/hashset.gala:458
 	return HashSet_FoldLeft[*HashSet[U], T](s, EmptyHashSet[U](), func(acc *HashSet[U], elem T) *HashSet[U] {
-//line collection_mutable/hashset.gala:406
+//line collection_mutable/hashset.gala:459
 		acc.AddFrom(f(elem))
-//line collection_mutable/hashset.gala:407
+//line collection_mutable/hashset.gala:460
 		return acc
 	})
 }
 
-//line collection_mutable/hashset.gala:412
+//line collection_mutable/hashset.gala:465
 
 // FoldLeft applies a binary operator from left to right.
 func HashSet_FoldLeft[U any, T comparable](s *HashSet[T], initial U, f func(U, T) U) U {
 	if s == nil {
 		panic("HashSet.FoldLeft: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:415
+//line collection_mutable/hashset.gala:468
 	var acc = initial
-//line collection_mutable/hashset.gala:416
+//line collection_mutable/hashset.gala:469
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:417
+//line collection_mutable/hashset.gala:470
 		acc = f(acc, elem)
-//line collection_mutable/hashset.gala:418
+//line collection_mutable/hashset.gala:471
 	})
-//line collection_mutable/hashset.gala:419
+//line collection_mutable/hashset.gala:472
 	return acc
 }
 
-//line collection_mutable/hashset.gala:421
+//line collection_mutable/hashset.gala:474
 
 // Reduce applies a binary operator, starting with the first element.
 // Panics if the set is empty.
@@ -821,116 +911,116 @@ func (s *HashSet[T]) Reduce(f func(T, T) T) T {
 	if s == nil {
 		panic("HashSet.Reduce: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:425
+//line collection_mutable/hashset.gala:478
 	if s.Size() == 0 {
-//line collection_mutable/hashset.gala:426
+//line collection_mutable/hashset.gala:479
 		panic("HashSet.Reduce on empty set")
 	}
-//line collection_mutable/hashset.gala:428
+//line collection_mutable/hashset.gala:481
 	var first = true
-//line collection_mutable/hashset.gala:429
+//line collection_mutable/hashset.gala:482
 	var acc T
-//line collection_mutable/hashset.gala:430
+//line collection_mutable/hashset.gala:483
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:431
+//line collection_mutable/hashset.gala:484
 		if first {
-//line collection_mutable/hashset.gala:432
+//line collection_mutable/hashset.gala:485
 			acc = elem
-//line collection_mutable/hashset.gala:433
+//line collection_mutable/hashset.gala:486
 			first = false
 		} else {
-//line collection_mutable/hashset.gala:435
+//line collection_mutable/hashset.gala:488
 			acc = f(acc, elem)
 		}
-//line collection_mutable/hashset.gala:437
+//line collection_mutable/hashset.gala:490
 	})
-//line collection_mutable/hashset.gala:438
+//line collection_mutable/hashset.gala:491
 	return acc
 }
 
-//line collection_mutable/hashset.gala:440
+//line collection_mutable/hashset.gala:493
 
 // ReduceOption is like Reduce but returns None for empty set.
 func HashSet_ReduceOption[T comparable](s *HashSet[T], f func(T, T) T) Option[T] {
 	if s == nil {
 		panic("HashSet.ReduceOption: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:443
+//line collection_mutable/hashset.gala:496
 	if s.Size() == 0 {
-//line collection_mutable/hashset.gala:444
+//line collection_mutable/hashset.gala:497
 		return None[T]{}.Apply()
 	}
-//line collection_mutable/hashset.gala:446
+//line collection_mutable/hashset.gala:499
 	return Some[T]{}.Apply(s.Reduce(f))
 }
 
-//line collection_mutable/hashset.gala:450
+//line collection_mutable/hashset.gala:503
 
 // Exists returns true if any element satisfies the predicate.
 func (s *HashSet[T]) Exists(p func(T) bool) bool {
 	if s == nil {
 		panic("HashSet.Exists: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:453
+//line collection_mutable/hashset.gala:506
 	return HashSet_FoldLeft[bool, T](s, false, func(acc bool, elem T) bool {
-//line collection_mutable/hashset.gala:453
+//line collection_mutable/hashset.gala:506
 		return acc || p(elem)
 	})
 }
 
-//line collection_mutable/hashset.gala:455
+//line collection_mutable/hashset.gala:508
 
 // ForAll returns true if all elements satisfy the predicate.
 func (s *HashSet[T]) ForAll(p func(T) bool) bool {
 	if s == nil {
 		panic("HashSet.ForAll: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:458
+//line collection_mutable/hashset.gala:511
 	return HashSet_FoldLeft[bool, T](s, true, func(acc bool, elem T) bool {
-//line collection_mutable/hashset.gala:458
+//line collection_mutable/hashset.gala:511
 		return acc && p(elem)
 	})
 }
 
-//line collection_mutable/hashset.gala:460
+//line collection_mutable/hashset.gala:513
 
 // Find returns the first element that satisfies the predicate.
 func (s *HashSet[T]) Find(p func(T) bool) Option[T] {
 	if s == nil {
 		panic("HashSet.Find: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:463
+//line collection_mutable/hashset.gala:516
 	return HashSet_FoldLeft[Option[T], T](s, None[T]{}.Apply(), func(acc Option[T], elem T) Option[T] {
-//line collection_mutable/hashset.gala:464
+//line collection_mutable/hashset.gala:517
 		if acc.IsEmpty() && p(elem) {
-//line collection_mutable/hashset.gala:465
+//line collection_mutable/hashset.gala:518
 			return Some[T]{}.Apply(elem)
 		}
-//line collection_mutable/hashset.gala:467
+//line collection_mutable/hashset.gala:520
 		return acc
 	})
 }
 
-//line collection_mutable/hashset.gala:470
+//line collection_mutable/hashset.gala:523
 
 // Count returns the number of elements satisfying the predicate.
 func (s *HashSet[T]) Count(p func(T) bool) int {
 	if s == nil {
 		panic("HashSet.Count: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:473
+//line collection_mutable/hashset.gala:526
 	return HashSet_FoldLeft[int, T](s, 0, func(acc int, elem T) int {
-//line collection_mutable/hashset.gala:474
+//line collection_mutable/hashset.gala:527
 		if p(elem) {
-//line collection_mutable/hashset.gala:475
+//line collection_mutable/hashset.gala:528
 			return acc + 1
 		}
-//line collection_mutable/hashset.gala:477
+//line collection_mutable/hashset.gala:530
 		return acc
 	})
 }
 
-//line collection_mutable/hashset.gala:482
+//line collection_mutable/hashset.gala:535
 
 // Head returns an arbitrary element from the set.
 // Panics if the set is empty.
@@ -938,217 +1028,217 @@ func (s *HashSet[T]) Head() T {
 	if s == nil {
 		panic("HashSet.Head: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:486
+//line collection_mutable/hashset.gala:539
 	if s.Size() == 0 {
-//line collection_mutable/hashset.gala:487
+//line collection_mutable/hashset.gala:540
 		panic("HashSet.Head on empty set")
 	}
-//line collection_mutable/hashset.gala:489
+//line collection_mutable/hashset.gala:542
 	var result T
-//line collection_mutable/hashset.gala:490
+//line collection_mutable/hashset.gala:543
 	var found = false
-//line collection_mutable/hashset.gala:491
+//line collection_mutable/hashset.gala:544
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:492
+//line collection_mutable/hashset.gala:545
 		if !found {
-//line collection_mutable/hashset.gala:493
+//line collection_mutable/hashset.gala:546
 			result = elem
-//line collection_mutable/hashset.gala:494
+//line collection_mutable/hashset.gala:547
 			found = true
 		}
-//line collection_mutable/hashset.gala:496
+//line collection_mutable/hashset.gala:549
 	})
-//line collection_mutable/hashset.gala:497
+//line collection_mutable/hashset.gala:550
 	return result
 }
 
-//line collection_mutable/hashset.gala:499
+//line collection_mutable/hashset.gala:552
 
 // HeadOption returns an arbitrary element wrapped in Option.
 func (s *HashSet[T]) HeadOption() Option[T] {
 	if s == nil {
 		panic("HashSet.HeadOption: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:502
+//line collection_mutable/hashset.gala:555
 	if s.Size() == 0 {
-//line collection_mutable/hashset.gala:503
+//line collection_mutable/hashset.gala:556
 		return None[T]{}.Apply()
 	}
-//line collection_mutable/hashset.gala:505
+//line collection_mutable/hashset.gala:558
 	return Some[T]{}.Apply(s.Head())
 }
 
-//line collection_mutable/hashset.gala:509
+//line collection_mutable/hashset.gala:562
 
 // ToGoSlice converts the set to a Go slice.
 func (s *HashSet[T]) ToGoSlice() []T {
 	if s == nil {
 		panic("HashSet.ToGoSlice: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:512
+//line collection_mutable/hashset.gala:565
 	var result []T
-//line collection_mutable/hashset.gala:513
+//line collection_mutable/hashset.gala:566
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:514
+//line collection_mutable/hashset.gala:567
 		result = go_interop.SliceAppend(result, elem)
-//line collection_mutable/hashset.gala:515
+//line collection_mutable/hashset.gala:568
 	})
-//line collection_mutable/hashset.gala:516
+//line collection_mutable/hashset.gala:569
 	return result
 }
 
-//line collection_mutable/hashset.gala:518
+//line collection_mutable/hashset.gala:571
 
 // ToArray converts the set to a mutable Array.
 func HashSet_ToArray[T comparable](s *HashSet[T]) *Array[T] {
 	if s == nil {
 		panic("HashSet.ToArray: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:521
+//line collection_mutable/hashset.gala:574
 	var result = ArrayWithCapacity[T](s.Size())
-//line collection_mutable/hashset.gala:522
+//line collection_mutable/hashset.gala:575
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:523
+//line collection_mutable/hashset.gala:576
 		result.Append(elem)
-//line collection_mutable/hashset.gala:524
+//line collection_mutable/hashset.gala:577
 	})
-//line collection_mutable/hashset.gala:525
+//line collection_mutable/hashset.gala:578
 	return result
 }
 
-//line collection_mutable/hashset.gala:527
+//line collection_mutable/hashset.gala:580
 
 // ToList converts the set to a mutable List.
 func HashSet_ToList[T comparable](s *HashSet[T]) *List[T] {
 	if s == nil {
 		panic("HashSet.ToList: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:530
+//line collection_mutable/hashset.gala:583
 	var result = EmptyList[T]()
-//line collection_mutable/hashset.gala:531
+//line collection_mutable/hashset.gala:584
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:532
+//line collection_mutable/hashset.gala:585
 		result.Append(elem)
-//line collection_mutable/hashset.gala:533
+//line collection_mutable/hashset.gala:586
 	})
-//line collection_mutable/hashset.gala:534
+//line collection_mutable/hashset.gala:587
 	return result
 }
 
-//line collection_mutable/hashset.gala:536
+//line collection_mutable/hashset.gala:589
 
 // Clone creates a shallow copy of the set.
 func (s *HashSet[T]) Clone() *HashSet[T] {
 	if s == nil {
 		panic("HashSet.Clone: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:539
+//line collection_mutable/hashset.gala:592
 	var result = EmptyHashSet[T]()
-//line collection_mutable/hashset.gala:540
+//line collection_mutable/hashset.gala:593
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:541
+//line collection_mutable/hashset.gala:594
 		result.Add(elem)
-//line collection_mutable/hashset.gala:542
+//line collection_mutable/hashset.gala:595
 	})
-//line collection_mutable/hashset.gala:543
+//line collection_mutable/hashset.gala:596
 	return result
 }
 
-//line collection_mutable/hashset.gala:545
+//line collection_mutable/hashset.gala:598
 
 // String returns a string representation of the set.
 func (s *HashSet[T]) String() string {
 	if s == nil {
 		panic("HashSet.String: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:548
+//line collection_mutable/hashset.gala:601
 	if s.Size() == 0 {
-//line collection_mutable/hashset.gala:549
+//line collection_mutable/hashset.gala:602
 		return "HashSet()"
 	}
-//line collection_mutable/hashset.gala:551
+//line collection_mutable/hashset.gala:604
 	var result = "HashSet("
-//line collection_mutable/hashset.gala:552
+//line collection_mutable/hashset.gala:605
 	var first = true
-//line collection_mutable/hashset.gala:553
+//line collection_mutable/hashset.gala:606
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:554
+//line collection_mutable/hashset.gala:607
 		if !first {
-//line collection_mutable/hashset.gala:555
+//line collection_mutable/hashset.gala:608
 			result = result + ", "
 		}
-//line collection_mutable/hashset.gala:557
+//line collection_mutable/hashset.gala:610
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_mutable/hashset.gala:558
+//line collection_mutable/hashset.gala:611
 		first = false
-//line collection_mutable/hashset.gala:559
+//line collection_mutable/hashset.gala:612
 	})
-//line collection_mutable/hashset.gala:560
+//line collection_mutable/hashset.gala:613
 	return result + ")"
 }
 
-//line collection_mutable/hashset.gala:562
+//line collection_mutable/hashset.gala:615
 
 // MkString joins elements into a string with separator.
 func (s *HashSet[T]) MkString(sep string) string {
 	if s == nil {
 		panic("HashSet.MkString: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:565
+//line collection_mutable/hashset.gala:618
 	if s.Size() == 0 {
-//line collection_mutable/hashset.gala:566
+//line collection_mutable/hashset.gala:619
 		return ""
 	}
-//line collection_mutable/hashset.gala:568
+//line collection_mutable/hashset.gala:621
 	var result = ""
-//line collection_mutable/hashset.gala:569
+//line collection_mutable/hashset.gala:622
 	var first = true
-//line collection_mutable/hashset.gala:570
+//line collection_mutable/hashset.gala:623
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:571
+//line collection_mutable/hashset.gala:624
 		if !first {
-//line collection_mutable/hashset.gala:572
+//line collection_mutable/hashset.gala:625
 			result = result + sep
 		}
-//line collection_mutable/hashset.gala:574
+//line collection_mutable/hashset.gala:627
 		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_mutable/hashset.gala:575
+//line collection_mutable/hashset.gala:628
 		first = false
-//line collection_mutable/hashset.gala:576
+//line collection_mutable/hashset.gala:629
 	})
-//line collection_mutable/hashset.gala:577
+//line collection_mutable/hashset.gala:630
 	return result
 }
 
-//line collection_mutable/hashset.gala:581
+//line collection_mutable/hashset.gala:634
 
 // Sorted returns a mutable Array of elements sorted in natural order.
 func HashSet_Sorted[T comparable](s *HashSet[T]) *Array[T] {
 	if s == nil {
 		panic("HashSet.Sorted: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:583
+//line collection_mutable/hashset.gala:636
 	return HashSet_ToArray[T](s).Sorted()
 }
 
-//line collection_mutable/hashset.gala:584
+//line collection_mutable/hashset.gala:637
 
 // SortWith returns a mutable Array of elements sorted using the given comparison function.
 func HashSet_SortWith[T comparable](s *HashSet[T], less func(T, T) bool) *Array[T] {
 	if s == nil {
 		panic("HashSet.SortWith: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:586
+//line collection_mutable/hashset.gala:639
 	return HashSet_ToArray[T](s).SortWith(less)
 }
 
-//line collection_mutable/hashset.gala:587
+//line collection_mutable/hashset.gala:640
 
 // SortBy returns a mutable Array of elements sorted by a key extracted from each element.
 func HashSet_SortBy[K comparable, T comparable](s *HashSet[T], f func(T) K) *Array[T] {
 	if s == nil {
 		panic("HashSet.SortBy: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:589
+//line collection_mutable/hashset.gala:642
 	return Array_SortBy(HashSet_ToArray[T](s), f)
 }
