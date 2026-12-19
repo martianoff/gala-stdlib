@@ -1507,115 +1507,74 @@ func (l *List[T]) String() string {
 	if l == nil {
 		panic("List.String: receiver l is a Ptr[collection_mutable.List[T]], but the caller passed nil")
 	}
-//line collection_mutable/list.gala:794
-	if l.length == 0 {
-//line collection_mutable/list.gala:795
-		return "List()"
-	}
-//line collection_mutable/list.gala:797
-	var result = "List("
-//line collection_mutable/list.gala:798
-	var current = l.head
-//line collection_mutable/list.gala:799
-	var first = true
-//line collection_mutable/list.gala:800
-	for current.IsDefined() {
-//line collection_mutable/list.gala:801
-		var node = current.Get()
-//line collection_mutable/list.gala:802
-		if !first {
-//line collection_mutable/list.gala:803
-			result = result + ", "
-		}
-//line collection_mutable/list.gala:805
-		result = result + fmt.Sprintf("%v", Printed(node.value))
-//line collection_mutable/list.gala:806
-		current = node.next
-//line collection_mutable/list.gala:807
-		first = false
-	}
-//line collection_mutable/list.gala:809
-	return result + ")"
+//line collection_mutable/list.gala:793
+	return fmt.Sprintf("List(%s)", l.MkString(", "))
 }
 
-//line collection_mutable/list.gala:811
+//line collection_mutable/list.gala:794
 
 // MkString joins elements into a string with separator.
 func (l *List[T]) MkString(sep string) string {
 	if l == nil {
 		panic("List.MkString: receiver l is a Ptr[collection_mutable.List[T]], but the caller passed nil")
 	}
-//line collection_mutable/list.gala:814
-	if l.length == 0 {
-//line collection_mutable/list.gala:815
-		return ""
-	}
-//line collection_mutable/list.gala:817
-	var result = ""
-//line collection_mutable/list.gala:818
+//line collection_mutable/list.gala:797
+	var parts = go_interop.SliceWithCapacity[string](l.length)
+//line collection_mutable/list.gala:798
 	var current = l.head
-//line collection_mutable/list.gala:819
-	var first = true
-//line collection_mutable/list.gala:820
+//line collection_mutable/list.gala:799
 	for current.IsDefined() {
-//line collection_mutable/list.gala:821
+//line collection_mutable/list.gala:800
 		var node = current.Get()
-//line collection_mutable/list.gala:822
-		if !first {
-//line collection_mutable/list.gala:823
-			result = result + sep
-		}
-//line collection_mutable/list.gala:825
-		result = result + fmt.Sprintf("%v", Printed(node.value))
-//line collection_mutable/list.gala:826
+//line collection_mutable/list.gala:801
+		parts = go_interop.SliceAppend(parts, fmt.Sprintf("%v", Printed(node.value)))
+//line collection_mutable/list.gala:802
 		current = node.next
-//line collection_mutable/list.gala:827
-		first = false
 	}
-//line collection_mutable/list.gala:829
-	return result
+//line collection_mutable/list.gala:804
+	return go_interop.JoinStrings(parts, sep)
 }
 
-//line collection_mutable/list.gala:833
+//line collection_mutable/list.gala:808
 
 // Sorted returns a new List with elements sorted in natural order.
 func (l *List[T]) Sorted() *List[T] {
 	if l == nil {
 		panic("List.Sorted: receiver l is a Ptr[collection_mutable.List[T]], but the caller passed nil")
 	}
-//line collection_mutable/list.gala:835
+//line collection_mutable/list.gala:810
 	return Array_ToList[T](List_ToArray[T](l).Sorted())
 }
 
-//line collection_mutable/list.gala:836
+//line collection_mutable/list.gala:811
 
 // SortWith returns a new List sorted using the given comparison function.
 func (l *List[T]) SortWith(less func(T, T) bool) *List[T] {
 	if l == nil {
 		panic("List.SortWith: receiver l is a Ptr[collection_mutable.List[T]], but the caller passed nil")
 	}
-//line collection_mutable/list.gala:838
+//line collection_mutable/list.gala:813
 	return Array_ToList[T](List_ToArray[T](l).SortWith(less))
 }
 
-//line collection_mutable/list.gala:839
+//line collection_mutable/list.gala:814
 
 // SortBy returns a new List sorted by a key extracted from each element.
 func List_SortBy[K comparable, T any](l *List[T], f func(T) K) *List[T] {
 	if l == nil {
 		panic("List.SortBy: receiver l is a Ptr[collection_mutable.List[T]], but the caller passed nil")
 	}
-//line collection_mutable/list.gala:841
+//line collection_mutable/list.gala:816
 	return Array_ToList[T](Array_SortBy(List_ToArray[T](l), f))
 }
 
-//line collection_mutable/list.gala:842
+//line collection_mutable/list.gala:817
 
 // SeqDrop implements the Seq interface for sequence pattern matching.
 func (l *List[T]) SeqDrop(n int) any {
 	if l == nil {
 		panic("List.SeqDrop: receiver l is a Ptr[collection_mutable.List[T]], but the caller passed nil")
 	}
-//line collection_mutable/list.gala:844
+//line collection_mutable/list.gala:819
 	return l.Drop(n)
 }

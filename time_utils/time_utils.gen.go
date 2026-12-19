@@ -1027,37 +1027,256 @@ func (i Instant) TruncateToDay() Instant {
 
 //line time_utils/time_utils.gala:448
 
-// Sleep pauses execution for the given duration.
-func Sleep(d Duration) {
-//line time_utils/time_utils.gala:451
-	time.Sleep(d.ToGoDuration())
+// TimeOfDay is a time of day on a 24-hour clock, with no date and no time
+// zone: hour 0-23, minute and second 0-59, nanosecond 0-999999999. It is held
+// as nanoseconds since midnight, orders by its clock reading (Compare, which
+// makes it an Ordered), and is put on a date as an Instant by On.
+// All operations return new TimeOfDay values (immutable).
+type TimeOfDay struct {
+	nanos Immutable[int64]
 }
 
-//line time_utils/time_utils.gala:453
-
-// After returns the instant after the given duration from now.
-func After(d Duration) Instant {
-//line time_utils/time_utils.gala:455
-	return Now().Plus(d)
+func (s TimeOfDay) Copy() TimeOfDay {
+	return TimeOfDay{nanos: s.nanos}
+}
+func (s TimeOfDay) Equal(other TimeOfDay) bool {
+	return s.nanos.Get() == other.nanos.Get()
 }
 
-//line time_utils/time_utils.gala:456
+//line time_utils/time_utils.gala:457
 
-// SinceNow is the time since the instant: positive if it is in the past.
-func (i Instant) SinceNow() Duration {
-//line time_utils/time_utils.gala:458
-	return Now().Since(i)
-}
-
-//line time_utils/time_utils.gala:459
-
-// UntilNow is the time left until the instant: negative if it is in the past.
-func (i Instant) UntilNow() Duration {
-//line time_utils/time_utils.gala:461
-	return Now().Until(i)
+// TimeOfDayOf creates a TimeOfDay from its clock fields. It is None when one is
+// out of range: an hour outside 0-23, a minute or second outside 0-59, or a
+// nanosecond outside 0-999999999.
+func TimeOfDayOf(hour int, minute int, second int, nanosecond int) Option[TimeOfDay] {
+//line time_utils/time_utils.gala:462
+	{
+//line time_utils/time_utils.gala:462
+		if hour < 0 || hour > 23 || minute < 0 || minute > 59 || second < 0 || second > 59 || nanosecond < 0 || nanosecond > 999999999 {
+//line time_utils/time_utils.gala:462
+			return None[TimeOfDay]{}.Apply()
+		} else {
+//line time_utils/time_utils.gala:463
+			return Some[TimeOfDay]{}.Apply(TimeOfDay{nanos: NewImmutable(((int64(hour)*60+int64(minute))*60+int64(second))*1000000000 + int64(nanosecond))})
+		}
+//line time_utils/time_utils.gala:463
+	}
 }
 
 //line time_utils/time_utils.gala:464
+
+// Midnight returns 00:00, the first time of day.
+func Midnight() TimeOfDay {
+//line time_utils/time_utils.gala:466
+	return TimeOfDay{nanos: NewImmutable(int64(0))}
+}
+
+//line time_utils/time_utils.gala:467
+
+// ParseTimeOfDay parses a time of day with the given layout, such as
+// time.Kitchen ("3:04PM"), time.TimeOnly ("15:04:05") or "15:04". It is None
+// when value does not parse. A layout with date or zone elements, such as
+// time.Stamp, parses too: the time of day is the clock reading written in
+// value, and the rest is dropped. It is None for a layout with no hour, as a
+// date-only one has none: Go reads its value as midnight, which is not a time
+// of day written. A layout counts as having an hour when its text contains "15"
+// or "3" (the 15, 3 and 03 elements); literal text with one in it counts too.
+func ParseTimeOfDay(layout string, value string) Option[TimeOfDay] {
+//line time_utils/time_utils.gala:477
+	{
+//line time_utils/time_utils.gala:477
+		if strings.Contains(layout, "15") || strings.Contains(layout, "3") {
+//line time_utils/time_utils.gala:478
+			return Option_FlatMap(Try_ToOption[time.Time](GoTry(time.Parse(layout, value))), func(g time.Time) Option[TimeOfDay] {
+//line time_utils/time_utils.gala:478
+				return TimeOfDayOf(g.Hour(), g.Minute(), g.Second(), g.Nanosecond())
+			})
+		} else {
+//line time_utils/time_utils.gala:479
+			return None[TimeOfDay]{}.Apply()
+		}
+//line time_utils/time_utils.gala:479
+	}
+}
+
+//line time_utils/time_utils.gala:480
+
+// Hour returns the hour (0-23).
+func (t TimeOfDay) Hour() int {
+//line time_utils/time_utils.gala:482
+	return int(t.nanos.Get() / (3600 * 1000000000))
+}
+
+//line time_utils/time_utils.gala:483
+
+// Minute returns the minute (0-59).
+func (t TimeOfDay) Minute() int {
+//line time_utils/time_utils.gala:485
+	return int(t.nanos.Get() / (60 * 1000000000) % 60)
+}
+
+//line time_utils/time_utils.gala:486
+
+// Second returns the second (0-59).
+func (t TimeOfDay) Second() int {
+//line time_utils/time_utils.gala:488
+	return int(t.nanos.Get() / 1000000000 % 60)
+}
+
+//line time_utils/time_utils.gala:489
+
+// Nanosecond returns the nanosecond within the second (0-999999999).
+func (t TimeOfDay) Nanosecond() int {
+//line time_utils/time_utils.gala:491
+	return int(t.nanos.Get() % 1000000000)
+}
+
+//line time_utils/time_utils.gala:492
+
+// SinceMidnight returns the Duration from midnight to this time of day.
+func (t TimeOfDay) SinceMidnight() Duration {
+//line time_utils/time_utils.gala:494
+	return Nanoseconds(t.nanos.Get())
+}
+
+//line time_utils/time_utils.gala:495
+
+// On returns the Instant at this time of day, in UTC, on the UTC date of date;
+// date's own time of day is dropped. It panics when the result is outside the
+// times an Instant holds.
+func (t TimeOfDay) On(date Instant) Instant {
+//line time_utils/time_utils.gala:500
+	return Instant{sec: NewImmutable(date.sec.Get() - floorMod(date.sec.Get(), 86400)), nsec: NewImmutable(int64(0))}.Plus(t.SinceMidnight())
+}
+
+//line time_utils/time_utils.gala:501
+
+// Format formats the time of day using the given layout. Date elements of the
+// layout read January 1 of year 0, the date Go gives a time of day it parses.
+func (t TimeOfDay) Format(layout string) string {
+//line time_utils/time_utils.gala:505
+	return time.Date(0, time.January, 1, 0, 0, 0, 0, time.UTC).Add(t.SinceMidnight().ToGoDuration()).Format(layout)
+}
+
+//line time_utils/time_utils.gala:506
+
+// String returns the time of day as 15:04:05, with the fraction of a second
+// when it has one (15:04:05.5).
+func (t TimeOfDay) String() string {
+//line time_utils/time_utils.gala:509
+	return t.Format("15:04:05.999999999")
+}
+
+//line time_utils/time_utils.gala:510
+
+// Compare compares two times of day.
+// Returns -1 if t < other, 0 if t == other, 1 if t > other.
+func (t TimeOfDay) Compare(other TimeOfDay) int {
+//line time_utils/time_utils.gala:513
+	return CompareInt(t.nanos.Get(), other.nanos.Get())
+}
+
+//line time_utils/time_utils.gala:514
+
+// Equals returns true if two times of day are the same.
+func (t TimeOfDay) Equals(other TimeOfDay) bool {
+//line time_utils/time_utils.gala:516
+	return t.nanos.Get() == other.nanos.Get()
+}
+
+//line time_utils/time_utils.gala:517
+
+// IsBefore returns true if this time of day is earlier in the day than another.
+func (t TimeOfDay) IsBefore(other TimeOfDay) bool {
+//line time_utils/time_utils.gala:519
+	return t.nanos.Get() < other.nanos.Get()
+}
+
+//line time_utils/time_utils.gala:520
+
+// IsAfter returns true if this time of day is later in the day than another.
+func (t TimeOfDay) IsAfter(other TimeOfDay) bool {
+//line time_utils/time_utils.gala:522
+	return t.nanos.Get() > other.nanos.Get()
+}
+
+//line time_utils/time_utils.gala:523
+
+// Min returns the earlier of two times of day.
+func (t TimeOfDay) Min(other TimeOfDay) TimeOfDay {
+//line time_utils/time_utils.gala:525
+	{
+//line time_utils/time_utils.gala:525
+		if t.IsBefore(other) {
+//line time_utils/time_utils.gala:525
+			return t
+		} else {
+//line time_utils/time_utils.gala:525
+			return other
+		}
+//line time_utils/time_utils.gala:525
+	}
+}
+
+//line time_utils/time_utils.gala:526
+
+// Max returns the later of two times of day.
+func (t TimeOfDay) Max(other TimeOfDay) TimeOfDay {
+//line time_utils/time_utils.gala:528
+	{
+//line time_utils/time_utils.gala:528
+		if t.IsAfter(other) {
+//line time_utils/time_utils.gala:528
+			return t
+		} else {
+//line time_utils/time_utils.gala:528
+			return other
+		}
+//line time_utils/time_utils.gala:528
+	}
+}
+
+//line time_utils/time_utils.gala:529
+
+// TimeOfDay returns the time of day of the Instant, in UTC.
+func (i Instant) TimeOfDay() TimeOfDay {
+//line time_utils/time_utils.gala:531
+	return TimeOfDay{nanos: NewImmutable(floorMod(i.sec.Get(), 86400)*1000000000 + i.nsec.Get())}
+}
+
+//line time_utils/time_utils.gala:534
+
+// Sleep pauses execution for the given duration.
+func Sleep(d Duration) {
+//line time_utils/time_utils.gala:537
+	time.Sleep(d.ToGoDuration())
+}
+
+//line time_utils/time_utils.gala:539
+
+// After returns the instant after the given duration from now.
+func After(d Duration) Instant {
+//line time_utils/time_utils.gala:541
+	return Now().Plus(d)
+}
+
+//line time_utils/time_utils.gala:542
+
+// SinceNow is the time since the instant: positive if it is in the past.
+func (i Instant) SinceNow() Duration {
+//line time_utils/time_utils.gala:544
+	return Now().Since(i)
+}
+
+//line time_utils/time_utils.gala:545
+
+// UntilNow is the time left until the instant: negative if it is in the past.
+func (i Instant) UntilNow() Duration {
+//line time_utils/time_utils.gala:547
+	return Now().Until(i)
+}
+
+//line time_utils/time_utils.gala:550
 
 // InstantComponents extracts year, month, day, hour, minute, second.
 type InstantComponents struct {
@@ -1070,13 +1289,13 @@ func (s InstantComponents) Equal(other InstantComponents) bool {
 	return true
 }
 
-//line time_utils/time_utils.gala:468
+//line time_utils/time_utils.gala:554
 func (c InstantComponents) Unapply(i Instant) Option[Tuple6[int, int, int, int, int, int]] {
-//line time_utils/time_utils.gala:469
+//line time_utils/time_utils.gala:555
 	return Some[Tuple6[int, int, int, int, int, int]]{}.Apply(Tuple6[int, int, int, int, int, int]{V1: NewImmutable(i.Year()), V2: NewImmutable(i.Month()), V3: NewImmutable(i.Day()), V4: NewImmutable(i.Hour()), V5: NewImmutable(i.Minute()), V6: NewImmutable(i.Second())})
 }
 
-//line time_utils/time_utils.gala:471
+//line time_utils/time_utils.gala:557
 
 // DateOnly extracts just year, month, day.
 type DateOnly struct {
@@ -1089,13 +1308,13 @@ func (s DateOnly) Equal(other DateOnly) bool {
 	return true
 }
 
-//line time_utils/time_utils.gala:475
+//line time_utils/time_utils.gala:561
 func (d DateOnly) Unapply(i Instant) Option[Tuple3[int, int, int]] {
-//line time_utils/time_utils.gala:476
+//line time_utils/time_utils.gala:562
 	return Some[Tuple3[int, int, int]]{}.Apply(Tuple3[int, int, int]{V1: NewImmutable(i.Year()), V2: NewImmutable(i.Month()), V3: NewImmutable(i.Day())})
 }
 
-//line time_utils/time_utils.gala:478
+//line time_utils/time_utils.gala:564
 
 // TimeOnly extracts just hour, minute, second.
 type TimeOnly struct {
@@ -1108,9 +1327,9 @@ func (s TimeOnly) Equal(other TimeOnly) bool {
 	return true
 }
 
-//line time_utils/time_utils.gala:482
+//line time_utils/time_utils.gala:568
 func (t TimeOnly) Unapply(i Instant) Option[Tuple3[int, int, int]] {
-//line time_utils/time_utils.gala:483
+//line time_utils/time_utils.gala:569
 	return Some[Tuple3[int, int, int]]{}.Apply(Tuple3[int, int, int]{V1: NewImmutable(i.Hour()), V2: NewImmutable(i.Minute()), V3: NewImmutable(i.Second())})
 }
 
@@ -1230,6 +1449,61 @@ func (_ StructMeta_Instant) Empty() Instant {
 	return Instant{}
 }
 func (_ StructMeta_Instant) KeyClash(naming func(string) string, omitFn func(int) bool) string {
+	_ = naming
+	_ = omitFn
+	return ""
+}
+
+type StructMeta_TimeOfDay struct {
+}
+
+func (_ StructMeta_TimeOfDay) NumFields() int {
+	return 1
+}
+func (_ StructMeta_TimeOfDay) FieldName(i int) string {
+	switch i {
+	case 0:
+		return "nanos"
+	default:
+		return ""
+	}
+}
+func (_ StructMeta_TimeOfDay) EncodeFields(w FieldEncoder, t TimeOfDay, nameFn func(int) string, omitFn func(int) bool, naming func(string) string) {
+	w.WriteStartObject()
+	if !omitFn(0) {
+		w.WriteKey(nameFn(0))
+		w.WriteInt64(t.nanos.Get())
+	}
+	w.WriteEndObject()
+}
+func (_ StructMeta_TimeOfDay) DecodeFields(r FieldDecoder, lookup func(string) int, naming func(string) string) TimeOfDay {
+	panic("TimeOfDay has private fields and no `func (t TimeOfDay) Validate() Try[TimeOfDay]` method, so it cannot be decoded")
+	var _nanos int64
+	r.StartObject()
+	for r.HasMoreFields() {
+		key := r.ReadKey()
+		switch lookup(key) {
+		case 0:
+			_nanos = r.ReadInt64()
+		default:
+			r.Skip()
+		}
+	}
+	r.EndObject()
+	return TimeOfDay{nanos: NewImmutable(_nanos)}
+}
+func (_ StructMeta_TimeOfDay) FieldIsEmpty(t TimeOfDay, i int) bool {
+	switch i {
+	case 0:
+		return t.nanos.Get() == 0
+	}
+	return false
+}
+func (_ StructMeta_TimeOfDay) Empty() TimeOfDay {
+	panic("TimeOfDay has private fields and no `func (t TimeOfDay) Validate() Try[TimeOfDay]` method, so it cannot be decoded")
+	return TimeOfDay{}
+}
+func (_ StructMeta_TimeOfDay) KeyClash(naming func(string) string, omitFn func(int) bool) string {
 	_ = naming
 	_ = omitFn
 	return ""

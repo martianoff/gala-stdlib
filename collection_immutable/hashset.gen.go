@@ -987,87 +987,51 @@ func HashSet_ToArray[T comparable](s HashSet[T]) Array[T] {
 
 // String returns a string representation of the set.
 func (s HashSet[T]) String() string {
+//line collection_immutable/hashset.gala:610
+	return fmt.Sprintf("HashSet(%s)", s.MkString(", "))
+}
+
 //line collection_immutable/hashset.gala:611
-	if s.size.Get() == 0 {
-//line collection_immutable/hashset.gala:612
-		return "HashSet()"
-	}
+
+// MkString joins elements into a string with separator.
+func (s HashSet[T]) MkString(sep string) string {
 //line collection_immutable/hashset.gala:614
-	var result = "HashSet("
+	var parts = go_interop.SliceWithCapacity[string](s.size.Get())
 //line collection_immutable/hashset.gala:615
-	var first = true
-//line collection_immutable/hashset.gala:616
 	s.ForEach(func(elem T) {
+//line collection_immutable/hashset.gala:616
+		parts = go_interop.SliceAppend(EvalOperand(parts), fmt.Sprintf("%v", Printed(elem)))
 //line collection_immutable/hashset.gala:617
-		if !first {
-//line collection_immutable/hashset.gala:618
-			result = result + ", "
-		}
-//line collection_immutable/hashset.gala:620
-		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_immutable/hashset.gala:621
-		first = false
-//line collection_immutable/hashset.gala:622
 	})
-//line collection_immutable/hashset.gala:623
-	return result + ")"
+//line collection_immutable/hashset.gala:618
+	return go_interop.JoinStrings(parts, sep)
+}
+
+//line collection_immutable/hashset.gala:622
+
+// Sorted returns an array of elements sorted in natural order.
+func HashSet_Sorted[T comparable](s HashSet[T]) Array[T] {
+//line collection_immutable/hashset.gala:624
+	return HashSet_ToArray[T](s).Sorted()
 }
 
 //line collection_immutable/hashset.gala:625
 
-// MkString joins elements into a string with separator.
-func (s HashSet[T]) MkString(sep string) string {
-//line collection_immutable/hashset.gala:628
-	if s.size.Get() == 0 {
-//line collection_immutable/hashset.gala:629
-		return ""
-	}
-//line collection_immutable/hashset.gala:631
-	var result = ""
-//line collection_immutable/hashset.gala:632
-	var first = true
-//line collection_immutable/hashset.gala:633
-	s.ForEach(func(elem T) {
-//line collection_immutable/hashset.gala:634
-		if !first {
-//line collection_immutable/hashset.gala:635
-			result = result + sep
-		}
-//line collection_immutable/hashset.gala:637
-		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_immutable/hashset.gala:638
-		first = false
-//line collection_immutable/hashset.gala:639
-	})
-//line collection_immutable/hashset.gala:640
-	return result
-}
-
-//line collection_immutable/hashset.gala:644
-
-// Sorted returns an array of elements sorted in natural order.
-func HashSet_Sorted[T comparable](s HashSet[T]) Array[T] {
-//line collection_immutable/hashset.gala:646
-	return HashSet_ToArray[T](s).Sorted()
-}
-
-//line collection_immutable/hashset.gala:647
-
 // SortWith returns an array of elements sorted using the given comparison function.
 func HashSet_SortWith[T comparable](s HashSet[T], less func(T, T) bool) Array[T] {
-//line collection_immutable/hashset.gala:649
+//line collection_immutable/hashset.gala:627
 	return HashSet_ToArray[T](s).SortWith(less)
 }
 
-//line collection_immutable/hashset.gala:650
+//line collection_immutable/hashset.gala:628
 
 // SortBy returns an array of elements sorted by a key extracted from each element.
 func HashSet_SortBy[K comparable, T comparable](s HashSet[T], f func(T) K) Array[T] {
-//line collection_immutable/hashset.gala:652
+//line collection_immutable/hashset.gala:630
 	return Array_SortBy(HashSet_ToArray[T](s), f)
 }
 
-//line collection_immutable/hashset.gala:653
+//line collection_immutable/hashset.gala:631
 
 // HashSetEmpty extractor for pattern matching on empty sets.
 type HashSetEmpty struct {
@@ -1080,20 +1044,20 @@ func (s HashSetEmpty) Equal(other HashSetEmpty) bool {
 	return true
 }
 
-//line collection_immutable/hashset.gala:656
+//line collection_immutable/hashset.gala:634
 func (hse HashSetEmpty) Unapply(s any) Option[bool] {
-//line collection_immutable/hashset.gala:656
+//line collection_immutable/hashset.gala:634
 	{
-//line collection_immutable/hashset.gala:656
+//line collection_immutable/hashset.gala:634
 		_subj := s
 		{
 			_tmp_5, _tmp_4 := AsInstance[HashSetInstance](_subj)
 			_tmp_set := any(_tmp_5)
 			if _tmp_4 && _tmp_5.IsHashSet() {
 				set := _tmp_set
-//line collection_immutable/hashset.gala:657
+//line collection_immutable/hashset.gala:635
 				{
-//line collection_immutable/hashset.gala:657
+//line collection_immutable/hashset.gala:635
 					_subj := set
 					{
 						_tmp_e, _tmp_6 := As[emptiable](_subj)
@@ -1103,25 +1067,25 @@ func (hse HashSetEmpty) Unapply(s any) Option[bool] {
 							_tmp_7 = e.IsEmpty()
 						}
 						if _tmp_7 {
-//line collection_immutable/hashset.gala:658
+//line collection_immutable/hashset.gala:636
 							return Some[bool]{}.Apply(true)
 						} else {
-//line collection_immutable/hashset.gala:659
+//line collection_immutable/hashset.gala:637
 							return None[bool]{}.Apply()
 						}
 					}
-//line collection_immutable/hashset.gala:660
+//line collection_immutable/hashset.gala:638
 				}
 			} else {
-//line collection_immutable/hashset.gala:661
+//line collection_immutable/hashset.gala:639
 				return None[bool]{}.Apply()
 			}
 		}
-//line collection_immutable/hashset.gala:662
+//line collection_immutable/hashset.gala:640
 	}
 }
 
-//line collection_immutable/hashset.gala:663
+//line collection_immutable/hashset.gala:641
 
 // HashSetNonEmpty extractor for pattern matching on non-empty sets.
 type HashSetNonEmpty struct {
@@ -1134,20 +1098,20 @@ func (s HashSetNonEmpty) Equal(other HashSetNonEmpty) bool {
 	return true
 }
 
-//line collection_immutable/hashset.gala:666
+//line collection_immutable/hashset.gala:644
 func (hsne HashSetNonEmpty) Unapply(s any) Option[any] {
-//line collection_immutable/hashset.gala:666
+//line collection_immutable/hashset.gala:644
 	{
-//line collection_immutable/hashset.gala:666
+//line collection_immutable/hashset.gala:644
 		_subj := s
 		{
 			_tmp_9, _tmp_8 := AsInstance[HashSetInstance](_subj)
 			_tmp_set := any(_tmp_9)
 			if _tmp_8 && _tmp_9.IsHashSet() {
 				set := _tmp_set
-//line collection_immutable/hashset.gala:667
+//line collection_immutable/hashset.gala:645
 				{
-//line collection_immutable/hashset.gala:667
+//line collection_immutable/hashset.gala:645
 					_subj := set
 					{
 						_tmp_e, _tmp_10 := As[emptiable](_subj)
@@ -1157,20 +1121,20 @@ func (hsne HashSetNonEmpty) Unapply(s any) Option[any] {
 							_tmp_11 = !e.IsEmpty()
 						}
 						if _tmp_11 {
-//line collection_immutable/hashset.gala:668
+//line collection_immutable/hashset.gala:646
 							return Some[any]{}.Apply(set)
 						} else {
-//line collection_immutable/hashset.gala:669
+//line collection_immutable/hashset.gala:647
 							return None[any]{}.Apply()
 						}
 					}
-//line collection_immutable/hashset.gala:670
+//line collection_immutable/hashset.gala:648
 				}
 			} else {
-//line collection_immutable/hashset.gala:671
+//line collection_immutable/hashset.gala:649
 				return None[any]{}.Apply()
 			}
 		}
-//line collection_immutable/hashset.gala:672
+//line collection_immutable/hashset.gala:650
 	}
 }

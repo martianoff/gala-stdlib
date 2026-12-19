@@ -1151,94 +1151,58 @@ func (s *HashSet[T]) String() string {
 	if s == nil {
 		panic("HashSet.String: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:601
-	if s.Size() == 0 {
-//line collection_mutable/hashset.gala:602
-		return "HashSet()"
-	}
-//line collection_mutable/hashset.gala:604
-	var result = "HashSet("
-//line collection_mutable/hashset.gala:605
-	var first = true
-//line collection_mutable/hashset.gala:606
-	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:607
-		if !first {
-//line collection_mutable/hashset.gala:608
-			result = result + ", "
-		}
-//line collection_mutable/hashset.gala:610
-		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_mutable/hashset.gala:611
-		first = false
-//line collection_mutable/hashset.gala:612
-	})
-//line collection_mutable/hashset.gala:613
-	return result + ")"
+//line collection_mutable/hashset.gala:600
+	return fmt.Sprintf("HashSet(%s)", s.MkString(", "))
 }
 
-//line collection_mutable/hashset.gala:615
+//line collection_mutable/hashset.gala:601
 
 // MkString joins elements into a string with separator.
 func (s *HashSet[T]) MkString(sep string) string {
 	if s == nil {
 		panic("HashSet.MkString: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:618
-	if s.Size() == 0 {
-//line collection_mutable/hashset.gala:619
-		return ""
-	}
-//line collection_mutable/hashset.gala:621
-	var result = ""
-//line collection_mutable/hashset.gala:622
-	var first = true
-//line collection_mutable/hashset.gala:623
+//line collection_mutable/hashset.gala:604
+	var parts = go_interop.SliceWithCapacity[string](s.Size())
+//line collection_mutable/hashset.gala:605
 	s.ForEach(func(elem T) {
-//line collection_mutable/hashset.gala:624
-		if !first {
-//line collection_mutable/hashset.gala:625
-			result = result + sep
-		}
-//line collection_mutable/hashset.gala:627
-		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_mutable/hashset.gala:628
-		first = false
-//line collection_mutable/hashset.gala:629
+//line collection_mutable/hashset.gala:606
+		parts = go_interop.SliceAppend(EvalOperand(parts), fmt.Sprintf("%v", Printed(elem)))
+//line collection_mutable/hashset.gala:607
 	})
-//line collection_mutable/hashset.gala:630
-	return result
+//line collection_mutable/hashset.gala:608
+	return go_interop.JoinStrings(parts, sep)
 }
 
-//line collection_mutable/hashset.gala:634
+//line collection_mutable/hashset.gala:612
 
 // Sorted returns a mutable Array of elements sorted in natural order.
 func HashSet_Sorted[T comparable](s *HashSet[T]) *Array[T] {
 	if s == nil {
 		panic("HashSet.Sorted: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:636
+//line collection_mutable/hashset.gala:614
 	return HashSet_ToArray[T](s).Sorted()
 }
 
-//line collection_mutable/hashset.gala:637
+//line collection_mutable/hashset.gala:615
 
 // SortWith returns a mutable Array of elements sorted using the given comparison function.
 func HashSet_SortWith[T comparable](s *HashSet[T], less func(T, T) bool) *Array[T] {
 	if s == nil {
 		panic("HashSet.SortWith: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:639
+//line collection_mutable/hashset.gala:617
 	return HashSet_ToArray[T](s).SortWith(less)
 }
 
-//line collection_mutable/hashset.gala:640
+//line collection_mutable/hashset.gala:618
 
 // SortBy returns a mutable Array of elements sorted by a key extracted from each element.
 func HashSet_SortBy[K comparable, T comparable](s *HashSet[T], f func(T) K) *Array[T] {
 	if s == nil {
 		panic("HashSet.SortBy: receiver s is a Ptr[collection_mutable.HashSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/hashset.gala:642
+//line collection_mutable/hashset.gala:620
 	return Array_SortBy(HashSet_ToArray[T](s), f)
 }

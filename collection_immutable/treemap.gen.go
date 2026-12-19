@@ -2031,133 +2031,97 @@ func TreeMap_ToHashMap[K comparable, V any](m TreeMap[K, V]) HashMap[K, V] {
 
 // String returns a string representation of the map in sorted key order.
 func (m TreeMap[K, V]) String() string {
+//line collection_immutable/treemap.gala:911
+	return fmt.Sprintf("TreeMap(%s)", m.MkString(", "))
+}
+
 //line collection_immutable/treemap.gala:912
-	if m.size.Get() == 0 {
-//line collection_immutable/treemap.gala:913
-		return "TreeMap()"
-	}
+
+// MkString joins entries into a string with separator.
+func (m TreeMap[K, V]) MkString(sep string) string {
 //line collection_immutable/treemap.gala:915
-	var result = "TreeMap("
+	var parts = go_interop.SliceWithCapacity[string](m.size.Get())
 //line collection_immutable/treemap.gala:916
-	var first = true
-//line collection_immutable/treemap.gala:917
 	m.ForEachKV(func(k K, v V) {
+//line collection_immutable/treemap.gala:917
+		parts = go_interop.SliceAppend(EvalOperand(parts), fmt.Sprintf("%v -> %v", Printed(k), Printed(v)))
 //line collection_immutable/treemap.gala:918
-		if !first {
-//line collection_immutable/treemap.gala:919
-			result = result + ", "
-		}
-//line collection_immutable/treemap.gala:921
-		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
-//line collection_immutable/treemap.gala:922
-		first = false
-//line collection_immutable/treemap.gala:923
 	})
-//line collection_immutable/treemap.gala:924
-	return result + ")"
+//line collection_immutable/treemap.gala:919
+	return go_interop.JoinStrings(parts, sep)
+}
+
+//line collection_immutable/treemap.gala:923
+
+// Head returns the entry with the minimum key. Panics if empty.
+func (m TreeMap[K, V]) Head() Tuple[K, V] {
+//line collection_immutable/treemap.gala:925
+	return TreeMap_MinEntry[K, V](m)
 }
 
 //line collection_immutable/treemap.gala:926
 
-// MkString joins entries into a string with separator.
-func (m TreeMap[K, V]) MkString(sep string) string {
-//line collection_immutable/treemap.gala:929
-	if m.size.Get() == 0 {
-//line collection_immutable/treemap.gala:930
-		return ""
-	}
-//line collection_immutable/treemap.gala:932
-	var result = ""
-//line collection_immutable/treemap.gala:933
-	var first = true
-//line collection_immutable/treemap.gala:934
-	m.ForEachKV(func(k K, v V) {
-//line collection_immutable/treemap.gala:935
-		if !first {
-//line collection_immutable/treemap.gala:936
-			result = result + sep
-		}
-//line collection_immutable/treemap.gala:938
-		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
-//line collection_immutable/treemap.gala:939
-		first = false
-//line collection_immutable/treemap.gala:940
-	})
-//line collection_immutable/treemap.gala:941
-	return result
-}
-
-//line collection_immutable/treemap.gala:945
-
-// Head returns the entry with the minimum key. Panics if empty.
-func (m TreeMap[K, V]) Head() Tuple[K, V] {
-//line collection_immutable/treemap.gala:947
-	return TreeMap_MinEntry[K, V](m)
-}
-
-//line collection_immutable/treemap.gala:948
-
 // HeadOption returns the entry with the minimum key wrapped in Option.
 func (m TreeMap[K, V]) HeadOption() Option[Tuple[K, V]] {
-//line collection_immutable/treemap.gala:950
+//line collection_immutable/treemap.gala:928
 	return TreeMap_MinEntryOption[K, V](m)
 }
 
-//line collection_immutable/treemap.gala:951
+//line collection_immutable/treemap.gala:929
 
 // Last returns the entry with the maximum key. Panics if empty.
 func (m TreeMap[K, V]) Last() Tuple[K, V] {
-//line collection_immutable/treemap.gala:953
+//line collection_immutable/treemap.gala:931
 	return TreeMap_MaxEntry[K, V](m)
 }
 
-//line collection_immutable/treemap.gala:954
+//line collection_immutable/treemap.gala:932
 
 // LastOption returns the entry with the maximum key wrapped in Option.
 func (m TreeMap[K, V]) LastOption() Option[Tuple[K, V]] {
-//line collection_immutable/treemap.gala:956
+//line collection_immutable/treemap.gala:934
 	return TreeMap_MaxEntryOption[K, V](m)
 }
 
-//line collection_immutable/treemap.gala:957
+//line collection_immutable/treemap.gala:935
 
 // Partition partitions the map into two maps based on predicate.
 func (m TreeMap[K, V]) Partition(p func(K, V) bool) Tuple[TreeMap[K, V], TreeMap[K, V]] {
-//line collection_immutable/treemap.gala:960
+//line collection_immutable/treemap.gala:938
 	var initial = Tuple[TreeMap[K, V], TreeMap[K, V]]{V1: NewImmutable(EmptyTreeMap[K, V]()), V2: NewImmutable(EmptyTreeMap[K, V]())}
-//line collection_immutable/treemap.gala:961
+//line collection_immutable/treemap.gala:939
 	return TreeMap_FoldLeftKV[Tuple[TreeMap[K, V], TreeMap[K, V]], K, V](m, initial, func(acc Tuple[TreeMap[K, V], TreeMap[K, V]], k K, v V) Tuple[TreeMap[K, V], TreeMap[K, V]] {
-//line collection_immutable/treemap.gala:962
+//line collection_immutable/treemap.gala:940
 		if p(k, v) {
-//line collection_immutable/treemap.gala:963
+//line collection_immutable/treemap.gala:941
 			return Tuple[TreeMap[K, V], TreeMap[K, V]]{V1: NewImmutable(acc.V1.Get().Put(k, v)), V2: NewImmutable(acc.V2.Get())}
 		}
-//line collection_immutable/treemap.gala:965
+//line collection_immutable/treemap.gala:943
 		return Tuple[TreeMap[K, V], TreeMap[K, V]]{V1: NewImmutable(acc.V1.Get()), V2: NewImmutable(acc.V2.Get().Put(k, v))}
 	})
 }
 
-//line collection_immutable/treemap.gala:970
+//line collection_immutable/treemap.gala:948
 
 // Sorted returns an array of key-value tuples in natural sorted key order (already sorted).
 func TreeMap_Sorted[K comparable, V any](m TreeMap[K, V]) Array[Tuple[K, V]] {
-//line collection_immutable/treemap.gala:972
+//line collection_immutable/treemap.gala:950
 	return TreeMap_ToArray[K, V](m)
 }
 
-//line collection_immutable/treemap.gala:973
+//line collection_immutable/treemap.gala:951
 
 // SortWith returns an array of key-value tuples sorted using the given comparison function.
 func TreeMap_SortWith[K comparable, V any](m TreeMap[K, V], less func(Tuple[K, V], Tuple[K, V]) bool) Array[Tuple[K, V]] {
-//line collection_immutable/treemap.gala:975
+//line collection_immutable/treemap.gala:953
 	return TreeMap_ToArray[K, V](m).SortWith(less)
 }
 
-//line collection_immutable/treemap.gala:976
+//line collection_immutable/treemap.gala:954
 
 // SortBy returns an array of key-value tuples sorted by a key extracted from each entry.
 func TreeMap_SortBy[S comparable, K comparable, V any](m TreeMap[K, V], f func(Tuple[K, V]) S) Array[Tuple[K, V]] {
-//line collection_immutable/treemap.gala:978
+//line collection_immutable/treemap.gala:956
 	return Array_SortBy(TreeMap_ToArray[K, V](m), f)
 }
 func _unapply_Some_ee831ca6[_T0 any](v Option[_T0]) Option[_T0] {

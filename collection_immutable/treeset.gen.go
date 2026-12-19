@@ -1981,87 +1981,51 @@ func TreeSet_ToHashSet[T comparable](s TreeSet[T]) HashSet[T] {
 
 // String returns a string representation of the set in sorted order.
 func (s TreeSet[T]) String() string {
+//line collection_immutable/treeset.gala:854
+	return fmt.Sprintf("TreeSet(%s)", s.MkString(", "))
+}
+
 //line collection_immutable/treeset.gala:855
-	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:856
-		return "TreeSet()"
-	}
+
+// MkString joins elements into a string with separator.
+func (s TreeSet[T]) MkString(sep string) string {
 //line collection_immutable/treeset.gala:858
-	var result = "TreeSet("
+	var parts = go_interop.SliceWithCapacity[string](s.size.Get())
 //line collection_immutable/treeset.gala:859
-	var first = true
-//line collection_immutable/treeset.gala:860
 	s.ForEach(func(elem T) {
+//line collection_immutable/treeset.gala:860
+		parts = go_interop.SliceAppend(EvalOperand(parts), fmt.Sprintf("%v", Printed(elem)))
 //line collection_immutable/treeset.gala:861
-		if !first {
-//line collection_immutable/treeset.gala:862
-			result = result + ", "
-		}
-//line collection_immutable/treeset.gala:864
-		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_immutable/treeset.gala:865
-		first = false
-//line collection_immutable/treeset.gala:866
 	})
-//line collection_immutable/treeset.gala:867
-	return result + ")"
+//line collection_immutable/treeset.gala:862
+	return go_interop.JoinStrings(parts, sep)
+}
+
+//line collection_immutable/treeset.gala:866
+
+// Sorted returns an array of elements in natural sorted order (already sorted).
+func TreeSet_Sorted[T comparable](s TreeSet[T]) Array[T] {
+//line collection_immutable/treeset.gala:868
+	return TreeSet_ToArray[T](s)
 }
 
 //line collection_immutable/treeset.gala:869
 
-// MkString joins elements into a string with separator.
-func (s TreeSet[T]) MkString(sep string) string {
-//line collection_immutable/treeset.gala:872
-	if s.size.Get() == 0 {
-//line collection_immutable/treeset.gala:873
-		return ""
-	}
-//line collection_immutable/treeset.gala:875
-	var result = ""
-//line collection_immutable/treeset.gala:876
-	var first = true
-//line collection_immutable/treeset.gala:877
-	s.ForEach(func(elem T) {
-//line collection_immutable/treeset.gala:878
-		if !first {
-//line collection_immutable/treeset.gala:879
-			result = result + sep
-		}
-//line collection_immutable/treeset.gala:881
-		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_immutable/treeset.gala:882
-		first = false
-//line collection_immutable/treeset.gala:883
-	})
-//line collection_immutable/treeset.gala:884
-	return result
-}
-
-//line collection_immutable/treeset.gala:888
-
-// Sorted returns an array of elements in natural sorted order (already sorted).
-func TreeSet_Sorted[T comparable](s TreeSet[T]) Array[T] {
-//line collection_immutable/treeset.gala:890
-	return TreeSet_ToArray[T](s)
-}
-
-//line collection_immutable/treeset.gala:891
-
 // SortWith returns an array of elements sorted using the given comparison function.
 func TreeSet_SortWith[T comparable](s TreeSet[T], less func(T, T) bool) Array[T] {
-//line collection_immutable/treeset.gala:893
+//line collection_immutable/treeset.gala:871
 	return TreeSet_ToArray[T](s).SortWith(less)
 }
 
-//line collection_immutable/treeset.gala:894
+//line collection_immutable/treeset.gala:872
 
 // SortBy returns an array of elements sorted by a key extracted from each element.
 func TreeSet_SortBy[K comparable, T comparable](s TreeSet[T], f func(T) K) Array[T] {
-//line collection_immutable/treeset.gala:896
+//line collection_immutable/treeset.gala:874
 	return Array_SortBy(TreeSet_ToArray[T](s), f)
 }
 
-//line collection_immutable/treeset.gala:897
+//line collection_immutable/treeset.gala:875
 
 // TreeSetEmpty extractor for pattern matching on empty sets.
 type TreeSetEmpty struct {
@@ -2074,20 +2038,20 @@ func (s TreeSetEmpty) Equal(other TreeSetEmpty) bool {
 	return true
 }
 
-//line collection_immutable/treeset.gala:900
+//line collection_immutable/treeset.gala:878
 func (tse TreeSetEmpty) Unapply(s any) Option[bool] {
-//line collection_immutable/treeset.gala:900
+//line collection_immutable/treeset.gala:878
 	{
-//line collection_immutable/treeset.gala:900
+//line collection_immutable/treeset.gala:878
 		_subj := s
 		{
 			_tmp_92, _tmp_91 := AsInstance[TreeSetInstance](_subj)
 			_tmp_set := any(_tmp_92)
 			if _tmp_91 && _tmp_92.IsTreeSet() {
 				set := _tmp_set
-//line collection_immutable/treeset.gala:901
+//line collection_immutable/treeset.gala:879
 				{
-//line collection_immutable/treeset.gala:901
+//line collection_immutable/treeset.gala:879
 					_subj := set
 					{
 						_tmp_e, _tmp_93 := As[emptiable](_subj)
@@ -2097,25 +2061,25 @@ func (tse TreeSetEmpty) Unapply(s any) Option[bool] {
 							_tmp_94 = e.IsEmpty()
 						}
 						if _tmp_94 {
-//line collection_immutable/treeset.gala:902
+//line collection_immutable/treeset.gala:880
 							return Some[bool]{}.Apply(true)
 						} else {
-//line collection_immutable/treeset.gala:903
+//line collection_immutable/treeset.gala:881
 							return None[bool]{}.Apply()
 						}
 					}
-//line collection_immutable/treeset.gala:904
+//line collection_immutable/treeset.gala:882
 				}
 			} else {
-//line collection_immutable/treeset.gala:905
+//line collection_immutable/treeset.gala:883
 				return None[bool]{}.Apply()
 			}
 		}
-//line collection_immutable/treeset.gala:906
+//line collection_immutable/treeset.gala:884
 	}
 }
 
-//line collection_immutable/treeset.gala:907
+//line collection_immutable/treeset.gala:885
 
 // TreeSetNonEmpty extractor for pattern matching on non-empty sets.
 type TreeSetNonEmpty struct {
@@ -2128,20 +2092,20 @@ func (s TreeSetNonEmpty) Equal(other TreeSetNonEmpty) bool {
 	return true
 }
 
-//line collection_immutable/treeset.gala:910
+//line collection_immutable/treeset.gala:888
 func (tsne TreeSetNonEmpty) Unapply(s any) Option[any] {
-//line collection_immutable/treeset.gala:910
+//line collection_immutable/treeset.gala:888
 	{
-//line collection_immutable/treeset.gala:910
+//line collection_immutable/treeset.gala:888
 		_subj := s
 		{
 			_tmp_96, _tmp_95 := AsInstance[TreeSetInstance](_subj)
 			_tmp_set := any(_tmp_96)
 			if _tmp_95 && _tmp_96.IsTreeSet() {
 				set := _tmp_set
-//line collection_immutable/treeset.gala:911
+//line collection_immutable/treeset.gala:889
 				{
-//line collection_immutable/treeset.gala:911
+//line collection_immutable/treeset.gala:889
 					_subj := set
 					{
 						_tmp_e, _tmp_97 := As[emptiable](_subj)
@@ -2151,21 +2115,21 @@ func (tsne TreeSetNonEmpty) Unapply(s any) Option[any] {
 							_tmp_98 = !e.IsEmpty()
 						}
 						if _tmp_98 {
-//line collection_immutable/treeset.gala:912
+//line collection_immutable/treeset.gala:890
 							return Some[any]{}.Apply(set)
 						} else {
-//line collection_immutable/treeset.gala:913
+//line collection_immutable/treeset.gala:891
 							return None[any]{}.Apply()
 						}
 					}
-//line collection_immutable/treeset.gala:914
+//line collection_immutable/treeset.gala:892
 				}
 			} else {
-//line collection_immutable/treeset.gala:915
+//line collection_immutable/treeset.gala:893
 				return None[any]{}.Apply()
 			}
 		}
-//line collection_immutable/treeset.gala:916
+//line collection_immutable/treeset.gala:894
 	}
 }
 func _unapply_Some_f7181c44[_T0 any](v Option[_T0]) Option[_T0] {

@@ -1950,180 +1950,153 @@ func Array_ToList[T any](a Array[T]) List[T] {
 
 // String returns a string representation of the array.
 func (a Array[T]) String() string {
-//line collection_immutable/array.gala:1122
-	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:1123
-		return "Array()"
-	}
-//line collection_immutable/array.gala:1125
-	var result = "Array("
-//line collection_immutable/array.gala:1126
-	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:1127
-		if i > 0 {
-//line collection_immutable/array.gala:1128
-			result = result + ", "
-		}
-//line collection_immutable/array.gala:1130
-		result = result + fmt.Sprintf("%v", Printed(a.Get(i)))
-	}
-//line collection_immutable/array.gala:1132
-	return result + ")"
+//line collection_immutable/array.gala:1121
+	return fmt.Sprintf("Array(%s)", a.MkString(", "))
 }
 
-//line collection_immutable/array.gala:1134
+//line collection_immutable/array.gala:1122
 
 // MkString joins elements into a string with separator.
 func (a Array[T]) MkString(sep string) string {
-//line collection_immutable/array.gala:1137
-	if a.length.Get() == 0 {
-//line collection_immutable/array.gala:1138
-		return ""
-	}
-//line collection_immutable/array.gala:1140
-	var result = ""
-//line collection_immutable/array.gala:1141
+//line collection_immutable/array.gala:1125
+	var parts = go_interop.SliceWithCapacity[string](a.length.Get())
+//line collection_immutable/array.gala:1126
 	for i := 0; i < a.length.Get(); i++ {
-//line collection_immutable/array.gala:1142
-		if i > 0 {
-//line collection_immutable/array.gala:1143
-			result = result + sep
-		}
-//line collection_immutable/array.gala:1145
-		result = result + fmt.Sprintf("%v", Printed(a.Get(i)))
+//line collection_immutable/array.gala:1127
+		parts = go_interop.SliceAppend(parts, fmt.Sprintf("%v", Printed(a.Get(i))))
 	}
-//line collection_immutable/array.gala:1147
-	return result
+//line collection_immutable/array.gala:1129
+	return go_interop.JoinStrings(parts, sep)
 }
 
-//line collection_immutable/array.gala:1151
+//line collection_immutable/array.gala:1133
 
 // lessToCompare orders x and y by less as a three-way comparison. If less reports
 // true both ways (a non-strict comparator such as <=), x and y count as equal, so
 // the sort keeps them in their original order.
 func lessToCompare[T any](less func(T, T) bool, x T, y T) int {
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 	{
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 		if less(x, y) {
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 			return (func() int {
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 				if less(y, x) {
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 					return 0
 				} else {
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 					return -1
 				}
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 			}())
 		} else {
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 			{
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 				if less(y, x) {
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 					return 1
 				} else {
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 					return 0
 				}
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 			}
 		}
-//line collection_immutable/array.gala:1156
+//line collection_immutable/array.gala:1138
 	}
 }
 
-//line collection_immutable/array.gala:1157
+//line collection_immutable/array.gala:1139
 
 // Sorted returns a new array with elements sorted in natural order.
 // Elements must be primitive types or implement std.Ordered[T].
 // The sort is stable: equal elements keep their original relative order.
 func (a Array[T]) Sorted() Array[T] {
-//line collection_immutable/array.gala:1162
+//line collection_immutable/array.gala:1144
 	if a.length.Get() <= 1 {
-//line collection_immutable/array.gala:1163
+//line collection_immutable/array.gala:1145
 		return a
 	}
-//line collection_immutable/array.gala:1165
+//line collection_immutable/array.gala:1147
 	var elements = a.ToGoSlice()
-//line collection_immutable/array.gala:1166
+//line collection_immutable/array.gala:1148
 	go_interop.SliceSortStable(elements, func(i int, j int) int {
-//line collection_immutable/array.gala:1166
+//line collection_immutable/array.gala:1148
 		return CompareValues(elements[i], elements[j])
-//line collection_immutable/array.gala:1166
+//line collection_immutable/array.gala:1148
 	})
-//line collection_immutable/array.gala:1167
+//line collection_immutable/array.gala:1149
 	return arrayFromOwnedSlice(elements)
 }
 
-//line collection_immutable/array.gala:1169
+//line collection_immutable/array.gala:1151
 
 // SortWith returns a new array sorted using the given comparison function.
 // The function should return true if x should come before y; it should be a strict
 // ordering (use <, not <=).
 // The sort is stable: elements that compare equal keep their original relative order.
 func (a Array[T]) SortWith(less func(T, T) bool) Array[T] {
-//line collection_immutable/array.gala:1175
+//line collection_immutable/array.gala:1157
 	if a.length.Get() <= 1 {
-//line collection_immutable/array.gala:1176
+//line collection_immutable/array.gala:1158
 		return a
 	}
-//line collection_immutable/array.gala:1178
+//line collection_immutable/array.gala:1160
 	var elements = a.ToGoSlice()
-//line collection_immutable/array.gala:1179
+//line collection_immutable/array.gala:1161
 	go_interop.SliceSortStable(elements, func(i int, j int) int {
-//line collection_immutable/array.gala:1179
+//line collection_immutable/array.gala:1161
 		return lessToCompare(less, elements[i], elements[j])
-//line collection_immutable/array.gala:1179
+//line collection_immutable/array.gala:1161
 	})
-//line collection_immutable/array.gala:1180
+//line collection_immutable/array.gala:1162
 	return arrayFromOwnedSlice(elements)
 }
 
-//line collection_immutable/array.gala:1182
+//line collection_immutable/array.gala:1164
 
 // SortBy returns a new array sorted by a key extracted from each element.
 // Keys must be primitive types or implement std.Ordered.
 // The sort is stable: elements with equal keys keep their original relative order.
 // f runs once per element: keys are computed up front, not on every comparison.
 func Array_SortBy[K comparable, T any](a Array[T], f func(T) K) Array[T] {
-//line collection_immutable/array.gala:1188
+//line collection_immutable/array.gala:1170
 	if a.length.Get() <= 1 {
-//line collection_immutable/array.gala:1189
+//line collection_immutable/array.gala:1171
 		return a
 	}
-//line collection_immutable/array.gala:1191
+//line collection_immutable/array.gala:1173
 	var elements = a.ToGoSlice()
-//line collection_immutable/array.gala:1192
+//line collection_immutable/array.gala:1174
 	var keys = go_interop.SliceWithSize[K](a.length.Get())
-//line collection_immutable/array.gala:1193
+//line collection_immutable/array.gala:1175
 	for i := 0; EvalOperand(i) < a.length.Get(); i++ {
-//line collection_immutable/array.gala:1194
+//line collection_immutable/array.gala:1176
 		NewImmutable(keys).Get()[i] = f(elements[i])
 	}
-//line collection_immutable/array.gala:1196
+//line collection_immutable/array.gala:1178
 	go_interop.SliceSortStable(elements, func(i int, j int) int {
-//line collection_immutable/array.gala:1196
+//line collection_immutable/array.gala:1178
 		return CompareValues(keys[i], keys[j])
-//line collection_immutable/array.gala:1196
+//line collection_immutable/array.gala:1178
 	})
-//line collection_immutable/array.gala:1197
+//line collection_immutable/array.gala:1179
 	return arrayFromOwnedSlice(elements)
 }
 
-//line collection_immutable/array.gala:1199
+//line collection_immutable/array.gala:1181
 
 // SeqDrop implements the Seq interface for sequence pattern matching.
 // Returns the array with the first n elements removed.
 func (a Array[T]) SeqDrop(n int) any {
-//line collection_immutable/array.gala:1202
+//line collection_immutable/array.gala:1184
 	return a.Drop(n)
 }
 
-//line collection_immutable/array.gala:1203
+//line collection_immutable/array.gala:1185
 
 // emptiable is a collection that tells whether it is empty, whatever its
 // element type: what an extractor of `any` reads of an `Array[_]`, whose
@@ -2132,7 +2105,7 @@ type emptiable interface {
 	IsEmpty() bool
 }
 
-//line collection_immutable/array.gala:1210
+//line collection_immutable/array.gala:1192
 
 // ArrayEmpty extractor for pattern matching
 type ArrayEmpty struct {
@@ -2145,20 +2118,20 @@ func (s ArrayEmpty) Equal(other ArrayEmpty) bool {
 	return true
 }
 
-//line collection_immutable/array.gala:1213
+//line collection_immutable/array.gala:1195
 func (ae ArrayEmpty) Unapply(a any) Option[bool] {
-//line collection_immutable/array.gala:1213
+//line collection_immutable/array.gala:1195
 	{
-//line collection_immutable/array.gala:1213
+//line collection_immutable/array.gala:1195
 		_subj := a
 		{
 			_tmp_13, _tmp_12 := AsInstance[ArrayInstance](_subj)
 			_tmp_arr := any(_tmp_13)
 			if _tmp_12 && _tmp_13.IsArray() {
 				arr := _tmp_arr
-//line collection_immutable/array.gala:1214
+//line collection_immutable/array.gala:1196
 				{
-//line collection_immutable/array.gala:1214
+//line collection_immutable/array.gala:1196
 					_subj := arr
 					{
 						_tmp_e, _tmp_14 := As[emptiable](_subj)
@@ -2168,25 +2141,25 @@ func (ae ArrayEmpty) Unapply(a any) Option[bool] {
 							_tmp_15 = e.IsEmpty()
 						}
 						if _tmp_15 {
-//line collection_immutable/array.gala:1215
+//line collection_immutable/array.gala:1197
 							return Some[bool]{}.Apply(true)
 						} else {
-//line collection_immutable/array.gala:1216
+//line collection_immutable/array.gala:1198
 							return None[bool]{}.Apply()
 						}
 					}
-//line collection_immutable/array.gala:1217
+//line collection_immutable/array.gala:1199
 				}
 			} else {
-//line collection_immutable/array.gala:1218
+//line collection_immutable/array.gala:1200
 				return None[bool]{}.Apply()
 			}
 		}
-//line collection_immutable/array.gala:1219
+//line collection_immutable/array.gala:1201
 	}
 }
 
-//line collection_immutable/array.gala:1220
+//line collection_immutable/array.gala:1202
 
 // ArrayNonEmpty extractor for pattern matching
 type ArrayNonEmpty struct {
@@ -2199,20 +2172,20 @@ func (s ArrayNonEmpty) Equal(other ArrayNonEmpty) bool {
 	return true
 }
 
-//line collection_immutable/array.gala:1223
+//line collection_immutable/array.gala:1205
 func (ane ArrayNonEmpty) Unapply(a any) Option[any] {
-//line collection_immutable/array.gala:1223
+//line collection_immutable/array.gala:1205
 	{
-//line collection_immutable/array.gala:1223
+//line collection_immutable/array.gala:1205
 		_subj := a
 		{
 			_tmp_17, _tmp_16 := AsInstance[ArrayInstance](_subj)
 			_tmp_arr := any(_tmp_17)
 			if _tmp_16 && _tmp_17.IsArray() {
 				arr := _tmp_arr
-//line collection_immutable/array.gala:1224
+//line collection_immutable/array.gala:1206
 				{
-//line collection_immutable/array.gala:1224
+//line collection_immutable/array.gala:1206
 					_subj := arr
 					{
 						_tmp_e, _tmp_18 := As[emptiable](_subj)
@@ -2222,21 +2195,21 @@ func (ane ArrayNonEmpty) Unapply(a any) Option[any] {
 							_tmp_19 = !e.IsEmpty()
 						}
 						if _tmp_19 {
-//line collection_immutable/array.gala:1225
+//line collection_immutable/array.gala:1207
 							return Some[any]{}.Apply(arr)
 						} else {
-//line collection_immutable/array.gala:1226
+//line collection_immutable/array.gala:1208
 							return None[any]{}.Apply()
 						}
 					}
-//line collection_immutable/array.gala:1227
+//line collection_immutable/array.gala:1209
 				}
 			} else {
-//line collection_immutable/array.gala:1228
+//line collection_immutable/array.gala:1210
 				return None[any]{}.Apply()
 			}
 		}
-//line collection_immutable/array.gala:1229
+//line collection_immutable/array.gala:1211
 	}
 }
 func _unapply_Left_2e41107b[_T0 any, _T1 any](v Either[_T0, _T1]) Option[_T0] {

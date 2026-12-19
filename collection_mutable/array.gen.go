@@ -1235,114 +1235,87 @@ func (a *Array[T]) String() string {
 	if a == nil {
 		panic("Array.String: receiver a is a Ptr[collection_mutable.Array[T]], but the caller passed nil")
 	}
-//line collection_mutable/array.gala:651
-	if len(a.elements) == 0 {
-//line collection_mutable/array.gala:652
-		return "Array()"
-	}
-//line collection_mutable/array.gala:654
-	var result = "Array("
-//line collection_mutable/array.gala:655
-	for i := 0; i < len(a.elements); i++ {
-//line collection_mutable/array.gala:656
-		if i > 0 {
-//line collection_mutable/array.gala:657
-			result = result + ", "
-		}
-//line collection_mutable/array.gala:659
-		result = result + fmt.Sprintf("%v", Printed(a.elements[i]))
-	}
-//line collection_mutable/array.gala:661
-	return result + ")"
+//line collection_mutable/array.gala:650
+	return fmt.Sprintf("Array(%s)", a.MkString(", "))
 }
 
-//line collection_mutable/array.gala:663
+//line collection_mutable/array.gala:651
 
 // MkString joins elements into a string with separator.
 func (a *Array[T]) MkString(sep string) string {
 	if a == nil {
 		panic("Array.MkString: receiver a is a Ptr[collection_mutable.Array[T]], but the caller passed nil")
 	}
-//line collection_mutable/array.gala:666
-	if len(a.elements) == 0 {
-//line collection_mutable/array.gala:667
-		return ""
-	}
-//line collection_mutable/array.gala:669
-	var result = ""
-//line collection_mutable/array.gala:670
+//line collection_mutable/array.gala:654
+	var parts = go_interop.SliceWithCapacity[string](len(a.elements))
+//line collection_mutable/array.gala:655
 	for i := 0; i < len(a.elements); i++ {
-//line collection_mutable/array.gala:671
-		if i > 0 {
-//line collection_mutable/array.gala:672
-			result = result + sep
-		}
-//line collection_mutable/array.gala:674
-		result = result + fmt.Sprintf("%v", Printed(a.elements[i]))
+//line collection_mutable/array.gala:656
+		parts = go_interop.SliceAppend(parts, fmt.Sprintf("%v", Printed(a.elements[i])))
 	}
-//line collection_mutable/array.gala:676
-	return result
+//line collection_mutable/array.gala:658
+	return go_interop.JoinStrings(parts, sep)
 }
 
-//line collection_mutable/array.gala:678
+//line collection_mutable/array.gala:660
 
 // ToList converts the array to a mutable List.
 func Array_ToList[T any](a *Array[T]) *List[T] {
 	if a == nil {
 		panic("Array.ToList: receiver a is a Ptr[collection_mutable.Array[T]], but the caller passed nil")
 	}
-//line collection_mutable/array.gala:681
+//line collection_mutable/array.gala:663
 	var result = EmptyList[T]()
-//line collection_mutable/array.gala:682
+//line collection_mutable/array.gala:664
 	for i := 0; i < len(a.elements); i++ {
-//line collection_mutable/array.gala:683
+//line collection_mutable/array.gala:665
 		result.Append(a.elements[i])
 	}
-//line collection_mutable/array.gala:685
+//line collection_mutable/array.gala:667
 	return result
 }
 
-//line collection_mutable/array.gala:689
+//line collection_mutable/array.gala:671
 
 // lessToCompare orders x and y by less as a three-way comparison. If less reports
 // true both ways (a non-strict comparator such as <=), x and y count as equal, so
 // the sort keeps them in their original order.
 func lessToCompare[T any](less func(T, T) bool, x T, y T) int {
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 	{
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 		if less(x, y) {
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 			return (func() int {
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 				if less(y, x) {
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 					return 0
 				} else {
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 					return -1
 				}
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 			}())
 		} else {
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 			{
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 				if less(y, x) {
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 					return 1
 				} else {
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 					return 0
 				}
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 			}
 		}
-//line collection_mutable/array.gala:694
+//line collection_mutable/array.gala:676
 	}
 }
 
-//line collection_mutable/array.gala:695
+//line collection_mutable/array.gala:677
 
 // Sorted returns a new Array with elements sorted in natural order.
 // Elements must be primitive types or implement std.Ordered[T].
@@ -1351,16 +1324,16 @@ func (a *Array[T]) Sorted() *Array[T] {
 	if a == nil {
 		panic("Array.Sorted: receiver a is a Ptr[collection_mutable.Array[T]], but the caller passed nil")
 	}
-//line collection_mutable/array.gala:700
+//line collection_mutable/array.gala:682
 	var elements = a.elements
-//line collection_mutable/array.gala:701
+//line collection_mutable/array.gala:683
 	return &Array[T]{elements: go_interop.SliceSortedStable(elements, func(i int, j int) int {
-//line collection_mutable/array.gala:701
+//line collection_mutable/array.gala:683
 		return CompareValues(elements[i], elements[j])
 	})}
 }
 
-//line collection_mutable/array.gala:703
+//line collection_mutable/array.gala:685
 
 // SortWith returns a new Array sorted using the given comparison function.
 // The function should return true if x should come before y; it should be a strict
@@ -1370,16 +1343,16 @@ func (a *Array[T]) SortWith(less func(T, T) bool) *Array[T] {
 	if a == nil {
 		panic("Array.SortWith: receiver a is a Ptr[collection_mutable.Array[T]], but the caller passed nil")
 	}
-//line collection_mutable/array.gala:709
+//line collection_mutable/array.gala:691
 	var elements = a.elements
-//line collection_mutable/array.gala:710
+//line collection_mutable/array.gala:692
 	return &Array[T]{elements: go_interop.SliceSortedStable(elements, func(i int, j int) int {
-//line collection_mutable/array.gala:710
+//line collection_mutable/array.gala:692
 		return lessToCompare(less, elements[i], elements[j])
 	})}
 }
 
-//line collection_mutable/array.gala:712
+//line collection_mutable/array.gala:694
 
 // SortBy returns a new Array sorted by a key extracted from each element.
 // Keys must be primitive types or implement std.Ordered.
@@ -1389,29 +1362,29 @@ func Array_SortBy[K comparable, T any](a *Array[T], f func(T) K) *Array[T] {
 	if a == nil {
 		panic("Array.SortBy: receiver a is a Ptr[collection_mutable.Array[T]], but the caller passed nil")
 	}
-//line collection_mutable/array.gala:718
+//line collection_mutable/array.gala:700
 	var elements = a.elements
-//line collection_mutable/array.gala:719
+//line collection_mutable/array.gala:701
 	var keys = go_interop.SliceWithSize[K](len(elements))
-//line collection_mutable/array.gala:720
+//line collection_mutable/array.gala:702
 	for i := 0; i < len(elements); i++ {
-//line collection_mutable/array.gala:721
+//line collection_mutable/array.gala:703
 		NewImmutable(keys).Get()[i] = f(elements[i])
 	}
-//line collection_mutable/array.gala:723
+//line collection_mutable/array.gala:705
 	return &Array[T]{elements: go_interop.SliceSortedStable(elements, func(i int, j int) int {
-//line collection_mutable/array.gala:723
+//line collection_mutable/array.gala:705
 		return CompareValues(keys[i], keys[j])
 	})}
 }
 
-//line collection_mutable/array.gala:725
+//line collection_mutable/array.gala:707
 
 // SeqDrop implements the Seq interface for sequence pattern matching.
 func (a *Array[T]) SeqDrop(n int) any {
 	if a == nil {
 		panic("Array.SeqDrop: receiver a is a Ptr[collection_mutable.Array[T]], but the caller passed nil")
 	}
-//line collection_mutable/array.gala:727
+//line collection_mutable/array.gala:709
 	return a.Drop(n)
 }

@@ -2427,163 +2427,127 @@ func (m *TreeMap[K, V]) String() string {
 	if m == nil {
 		panic("TreeMap.String: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1050
-	if m.size == 0 {
-//line collection_mutable/treemap.gala:1051
-		return "TreeMap()"
-	}
-//line collection_mutable/treemap.gala:1053
-	var result = "TreeMap("
-//line collection_mutable/treemap.gala:1054
-	var first = true
-//line collection_mutable/treemap.gala:1055
-	m.ForEachKV(func(k K, v V) {
-//line collection_mutable/treemap.gala:1056
-		if !first {
-//line collection_mutable/treemap.gala:1057
-			result = result + ", "
-		}
-//line collection_mutable/treemap.gala:1059
-		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
-//line collection_mutable/treemap.gala:1060
-		first = false
-//line collection_mutable/treemap.gala:1061
-	})
-//line collection_mutable/treemap.gala:1062
-	return result + ")"
+//line collection_mutable/treemap.gala:1049
+	return fmt.Sprintf("TreeMap(%s)", m.MkString(", "))
 }
 
-//line collection_mutable/treemap.gala:1064
+//line collection_mutable/treemap.gala:1050
 
 // MkString joins entries into a string with separator.
 func (m *TreeMap[K, V]) MkString(sep string) string {
 	if m == nil {
 		panic("TreeMap.MkString: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1067
-	if m.size == 0 {
-//line collection_mutable/treemap.gala:1068
-		return ""
-	}
-//line collection_mutable/treemap.gala:1070
-	var result = ""
-//line collection_mutable/treemap.gala:1071
-	var first = true
-//line collection_mutable/treemap.gala:1072
+//line collection_mutable/treemap.gala:1053
+	var parts = go_interop.SliceWithCapacity[string](m.size)
+//line collection_mutable/treemap.gala:1054
 	m.ForEachKV(func(k K, v V) {
-//line collection_mutable/treemap.gala:1073
-		if !first {
-//line collection_mutable/treemap.gala:1074
-			result = result + sep
-		}
-//line collection_mutable/treemap.gala:1076
-		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
-//line collection_mutable/treemap.gala:1077
-		first = false
-//line collection_mutable/treemap.gala:1078
+//line collection_mutable/treemap.gala:1055
+		parts = go_interop.SliceAppend(EvalOperand(parts), fmt.Sprintf("%v -> %v", Printed(k), Printed(v)))
+//line collection_mutable/treemap.gala:1056
 	})
-//line collection_mutable/treemap.gala:1079
-	return result
+//line collection_mutable/treemap.gala:1057
+	return go_interop.JoinStrings(parts, sep)
 }
 
-//line collection_mutable/treemap.gala:1083
+//line collection_mutable/treemap.gala:1061
 
 // Head returns the entry with the minimum key. Panics if empty.
 func (m *TreeMap[K, V]) Head() Tuple[K, V] {
 	if m == nil {
 		panic("TreeMap.Head: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1085
+//line collection_mutable/treemap.gala:1063
 	return TreeMap_MinEntry[K, V](m)
 }
 
-//line collection_mutable/treemap.gala:1086
+//line collection_mutable/treemap.gala:1064
 
 // HeadOption returns the entry with the minimum key wrapped in Option.
 func (m *TreeMap[K, V]) HeadOption() Option[Tuple[K, V]] {
 	if m == nil {
 		panic("TreeMap.HeadOption: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1088
+//line collection_mutable/treemap.gala:1066
 	return TreeMap_MinEntryOption[K, V](m)
 }
 
-//line collection_mutable/treemap.gala:1089
+//line collection_mutable/treemap.gala:1067
 
 // Last returns the entry with the maximum key. Panics if empty.
 func (m *TreeMap[K, V]) Last() Tuple[K, V] {
 	if m == nil {
 		panic("TreeMap.Last: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1091
+//line collection_mutable/treemap.gala:1069
 	return TreeMap_MaxEntry[K, V](m)
 }
 
-//line collection_mutable/treemap.gala:1092
+//line collection_mutable/treemap.gala:1070
 
 // LastOption returns the entry with the maximum key wrapped in Option.
 func (m *TreeMap[K, V]) LastOption() Option[Tuple[K, V]] {
 	if m == nil {
 		panic("TreeMap.LastOption: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1094
+//line collection_mutable/treemap.gala:1072
 	return TreeMap_MaxEntryOption[K, V](m)
 }
 
-//line collection_mutable/treemap.gala:1095
+//line collection_mutable/treemap.gala:1073
 
 // Partition partitions the map into two new maps based on predicate.
 func (m *TreeMap[K, V]) Partition(p func(K, V) bool) Tuple[*TreeMap[K, V], *TreeMap[K, V]] {
 	if m == nil {
 		panic("TreeMap.Partition: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1098
+//line collection_mutable/treemap.gala:1076
 	var initial = Tuple[*TreeMap[K, V], *TreeMap[K, V]]{V1: NewImmutable(EmptyTreeMap[K, V]()), V2: NewImmutable(EmptyTreeMap[K, V]())}
-//line collection_mutable/treemap.gala:1099
+//line collection_mutable/treemap.gala:1077
 	return TreeMap_FoldLeftKV[Tuple[*TreeMap[K, V], *TreeMap[K, V]], K, V](m, initial, func(acc Tuple[*TreeMap[K, V], *TreeMap[K, V]], k K, v V) Tuple[*TreeMap[K, V], *TreeMap[K, V]] {
-//line collection_mutable/treemap.gala:1100
+//line collection_mutable/treemap.gala:1078
 		if p(k, v) {
-//line collection_mutable/treemap.gala:1101
+//line collection_mutable/treemap.gala:1079
 			acc.V1.Get().Put(k, v)
 		} else {
-//line collection_mutable/treemap.gala:1103
+//line collection_mutable/treemap.gala:1081
 			acc.V2.Get().Put(k, v)
 		}
-//line collection_mutable/treemap.gala:1105
+//line collection_mutable/treemap.gala:1083
 		return acc
 	})
 }
 
-//line collection_mutable/treemap.gala:1110
+//line collection_mutable/treemap.gala:1088
 
 // Sorted returns a mutable Array of key-value tuples in natural sorted key order (already sorted).
 func TreeMap_Sorted[K comparable, V any](m *TreeMap[K, V]) *Array[Tuple[K, V]] {
 	if m == nil {
 		panic("TreeMap.Sorted: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1112
+//line collection_mutable/treemap.gala:1090
 	return TreeMap_ToArray[K, V](m)
 }
 
-//line collection_mutable/treemap.gala:1113
+//line collection_mutable/treemap.gala:1091
 
 // SortWith returns a mutable Array of key-value tuples sorted using the given comparison function.
 func TreeMap_SortWith[K comparable, V any](m *TreeMap[K, V], less func(Tuple[K, V], Tuple[K, V]) bool) *Array[Tuple[K, V]] {
 	if m == nil {
 		panic("TreeMap.SortWith: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1115
+//line collection_mutable/treemap.gala:1093
 	return TreeMap_ToArray[K, V](m).SortWith(less)
 }
 
-//line collection_mutable/treemap.gala:1116
+//line collection_mutable/treemap.gala:1094
 
 // SortBy returns a mutable Array of key-value tuples sorted by a key extracted from each entry.
 func TreeMap_SortBy[S comparable, K comparable, V any](m *TreeMap[K, V], f func(Tuple[K, V]) S) *Array[Tuple[K, V]] {
 	if m == nil {
 		panic("TreeMap.SortBy: receiver m is a Ptr[collection_mutable.TreeMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/treemap.gala:1118
+//line collection_mutable/treemap.gala:1096
 	return Array_SortBy(TreeMap_ToArray[K, V](m), f)
 }
 func _unapply_Some_ee831ca6[_T0 any](v Option[_T0]) Option[_T0] {

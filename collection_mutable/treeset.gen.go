@@ -2316,94 +2316,58 @@ func (s *TreeSet[T]) String() string {
 	if s == nil {
 		panic("TreeSet.String: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:981
-	if s.size == 0 {
-//line collection_mutable/treeset.gala:982
-		return "TreeSet()"
-	}
-//line collection_mutable/treeset.gala:984
-	var result = "TreeSet("
-//line collection_mutable/treeset.gala:985
-	var first = true
-//line collection_mutable/treeset.gala:986
-	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:987
-		if !first {
-//line collection_mutable/treeset.gala:988
-			result = result + ", "
-		}
-//line collection_mutable/treeset.gala:990
-		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_mutable/treeset.gala:991
-		first = false
-//line collection_mutable/treeset.gala:992
-	})
-//line collection_mutable/treeset.gala:993
-	return result + ")"
+//line collection_mutable/treeset.gala:980
+	return fmt.Sprintf("TreeSet(%s)", s.MkString(", "))
 }
 
-//line collection_mutable/treeset.gala:995
+//line collection_mutable/treeset.gala:981
 
 // MkString joins elements into a string with separator.
 func (s *TreeSet[T]) MkString(sep string) string {
 	if s == nil {
 		panic("TreeSet.MkString: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:998
-	if s.size == 0 {
-//line collection_mutable/treeset.gala:999
-		return ""
-	}
-//line collection_mutable/treeset.gala:1001
-	var result = ""
-//line collection_mutable/treeset.gala:1002
-	var first = true
-//line collection_mutable/treeset.gala:1003
+//line collection_mutable/treeset.gala:984
+	var parts = go_interop.SliceWithCapacity[string](s.size)
+//line collection_mutable/treeset.gala:985
 	s.ForEach(func(elem T) {
-//line collection_mutable/treeset.gala:1004
-		if !first {
-//line collection_mutable/treeset.gala:1005
-			result = result + sep
-		}
-//line collection_mutable/treeset.gala:1007
-		result = EvalOperand(result) + fmt.Sprintf("%v", Printed(elem))
-//line collection_mutable/treeset.gala:1008
-		first = false
-//line collection_mutable/treeset.gala:1009
+//line collection_mutable/treeset.gala:986
+		parts = go_interop.SliceAppend(EvalOperand(parts), fmt.Sprintf("%v", Printed(elem)))
+//line collection_mutable/treeset.gala:987
 	})
-//line collection_mutable/treeset.gala:1010
-	return result
+//line collection_mutable/treeset.gala:988
+	return go_interop.JoinStrings(parts, sep)
 }
 
-//line collection_mutable/treeset.gala:1014
+//line collection_mutable/treeset.gala:992
 
 // Sorted returns a mutable Array of elements in natural sorted order (already sorted).
 func TreeSet_Sorted[T comparable](s *TreeSet[T]) *Array[T] {
 	if s == nil {
 		panic("TreeSet.Sorted: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:1016
+//line collection_mutable/treeset.gala:994
 	return TreeSet_ToArray[T](s)
 }
 
-//line collection_mutable/treeset.gala:1017
+//line collection_mutable/treeset.gala:995
 
 // SortWith returns a mutable Array of elements sorted using the given comparison function.
 func TreeSet_SortWith[T comparable](s *TreeSet[T], less func(T, T) bool) *Array[T] {
 	if s == nil {
 		panic("TreeSet.SortWith: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:1019
+//line collection_mutable/treeset.gala:997
 	return TreeSet_ToArray[T](s).SortWith(less)
 }
 
-//line collection_mutable/treeset.gala:1020
+//line collection_mutable/treeset.gala:998
 
 // SortBy returns a mutable Array of elements sorted by a key extracted from each element.
 func TreeSet_SortBy[K comparable, T comparable](s *TreeSet[T], f func(T) K) *Array[T] {
 	if s == nil {
 		panic("TreeSet.SortBy: receiver s is a Ptr[collection_mutable.TreeSet[T]], but the caller passed nil")
 	}
-//line collection_mutable/treeset.gala:1022
+//line collection_mutable/treeset.gala:1000
 	return Array_SortBy(TreeSet_ToArray[T](s), f)
 }

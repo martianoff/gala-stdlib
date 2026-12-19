@@ -1319,199 +1319,167 @@ func (l List[T]) ToGoSlice() []T {
 
 // String returns a string representation of the list.
 func (l List[T]) String() string {
-//line collection_immutable/list.gala:708
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:709
-		return "List()"
-	}
-//line collection_immutable/list.gala:711
-	var result = "List("
-//line collection_immutable/list.gala:712
-	var current = l
-//line collection_immutable/list.gala:713
-	var first = true
-//line collection_immutable/list.gala:714
-	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:715
-		if !first {
-//line collection_immutable/list.gala:716
-			result = result + ", "
-		}
-//line collection_immutable/list.gala:718
-		result = result + fmt.Sprintf("%v", Printed(current.head.Get()))
-//line collection_immutable/list.gala:719
-		current = *current.tail.Get()
-//line collection_immutable/list.gala:720
-		first = false
-	}
-//line collection_immutable/list.gala:722
-	return result + ")"
+//line collection_immutable/list.gala:707
+	return fmt.Sprintf("List(%s)", l.MkString(", "))
 }
 
-//line collection_immutable/list.gala:724
+//line collection_immutable/list.gala:708
 
 // MkString joins elements into a string with separator.
 func (l List[T]) MkString(sep string) string {
-//line collection_immutable/list.gala:727
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:728
-		return ""
-	}
-//line collection_immutable/list.gala:730
-	var result = ""
-//line collection_immutable/list.gala:731
+//line collection_immutable/list.gala:711
+	var parts = go_interop.SliceWithCapacity[string](l.length.Get())
+//line collection_immutable/list.gala:712
 	var current = l
-//line collection_immutable/list.gala:732
-	var first = true
-//line collection_immutable/list.gala:733
+//line collection_immutable/list.gala:713
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:734
-		if !first {
-//line collection_immutable/list.gala:735
-			result = result + sep
-		}
-//line collection_immutable/list.gala:737
-		result = result + fmt.Sprintf("%v", Printed(current.head.Get()))
-//line collection_immutable/list.gala:738
+//line collection_immutable/list.gala:714
+		parts = go_interop.SliceAppend(parts, fmt.Sprintf("%v", Printed(current.head.Get())))
+//line collection_immutable/list.gala:715
 		current = *current.tail.Get()
-//line collection_immutable/list.gala:739
-		first = false
 	}
-//line collection_immutable/list.gala:741
-	return result
+//line collection_immutable/list.gala:717
+	return go_interop.JoinStrings(parts, sep)
 }
 
-//line collection_immutable/list.gala:743
+//line collection_immutable/list.gala:719
 
 // ToArray converts the list to an Array.
 func List_ToArray[T any](l List[T]) Array[T] {
-//line collection_immutable/list.gala:746
+//line collection_immutable/list.gala:722
 	var builder = newArrayBuilder[T]()
-//line collection_immutable/list.gala:747
+//line collection_immutable/list.gala:723
 	var current = l
-//line collection_immutable/list.gala:748
+//line collection_immutable/list.gala:724
 	for current.length.Get() > 0 {
-//line collection_immutable/list.gala:749
+//line collection_immutable/list.gala:725
 		EvalOperand(builder).Add(current.head.Get())
-//line collection_immutable/list.gala:750
+//line collection_immutable/list.gala:726
 		current = *current.tail.Get()
 	}
-//line collection_immutable/list.gala:752
+//line collection_immutable/list.gala:728
 	return arrayBuilder_Result[T](builder)
 }
 
-//line collection_immutable/list.gala:756
+//line collection_immutable/list.gala:732
 
 // Sorted returns a new list with elements sorted in natural order.
 func (l List[T]) Sorted() List[T] {
-//line collection_immutable/list.gala:758
+//line collection_immutable/list.gala:734
 	return Array_ToList[T](List_ToArray[T](l).Sorted())
 }
 
-//line collection_immutable/list.gala:759
+//line collection_immutable/list.gala:735
 
 // SortWith returns a new list sorted using the given comparison function.
 func (l List[T]) SortWith(less func(T, T) bool) List[T] {
-//line collection_immutable/list.gala:761
+//line collection_immutable/list.gala:737
 	return Array_ToList[T](List_ToArray[T](l).SortWith(less))
 }
 
-//line collection_immutable/list.gala:762
+//line collection_immutable/list.gala:738
 
 // SortBy returns a new list sorted by a key extracted from each element.
 func List_SortBy[K comparable, T any](l List[T], f func(T) K) List[T] {
-//line collection_immutable/list.gala:764
+//line collection_immutable/list.gala:740
 	return Array_ToList[T](Array_SortBy(List_ToArray[T](l), f))
 }
 
-//line collection_immutable/list.gala:765
+//line collection_immutable/list.gala:741
 
 // SeqDrop implements the Seq interface for sequence pattern matching.
 // Returns the list with the first n elements removed.
 func (l List[T]) SeqDrop(n int) any {
-//line collection_immutable/list.gala:768
+//line collection_immutable/list.gala:744
 	return l.Drop(n)
 }
 
-//line collection_immutable/list.gala:769
+//line collection_immutable/list.gala:745
 
 // takeWhileRec is TakeWhile for a list of at most shortListLength elements.
 func takeWhileRec[T any](l List[T], p func(T) bool) List[T] {
-//line collection_immutable/list.gala:772
+//line collection_immutable/list.gala:748
 	{
-//line collection_immutable/list.gala:772
+//line collection_immutable/list.gala:748
 		if l.length.Get() == 0 || !p(l.head.Get()) {
-//line collection_immutable/list.gala:772
+//line collection_immutable/list.gala:748
 			return emptyList[T]()
 		} else {
-//line collection_immutable/list.gala:773
+//line collection_immutable/list.gala:749
 			return consList(l.head.Get(), takeWhileRec(*l.tail.Get(), p))
 		}
-//line collection_immutable/list.gala:773
+//line collection_immutable/list.gala:749
 	}
 }
 
-//line collection_immutable/list.gala:774
+//line collection_immutable/list.gala:750
 
 // filterRec is Filter for a list of at most shortListLength elements.
 func filterRec[T any](l List[T], p func(T) bool) List[T] {
-//line collection_immutable/list.gala:777
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:778
-		return l
-	}
-//line collection_immutable/list.gala:780
-	var tail = *l.tail.Get()
-//line collection_immutable/list.gala:781
-	{
-//line collection_immutable/list.gala:781
+	for {
+//line collection_immutable/list.gala:753
+		if l.length.Get() == 0 {
+//line collection_immutable/list.gala:754
+			return l
+		}
+//line collection_immutable/list.gala:756
+		var tail = *l.tail.Get()
+//line collection_immutable/list.gala:757
 		if p(l.head.Get()) {
-//line collection_immutable/list.gala:781
+//line collection_immutable/list.gala:757
 			return consList(l.head.Get(), filterRec(tail, p))
 		} else {
-//line collection_immutable/list.gala:781
-			return filterRec(tail, p)
+//line collection_immutable/list.gala:757
+			var _tmp_11 List[T] = tail
+			var _tmp_12 func(T) bool = p
+			l, p = _tmp_11, _tmp_12
+			continue
 		}
-//line collection_immutable/list.gala:781
 	}
 }
 
-//line collection_immutable/list.gala:783
+//line collection_immutable/list.gala:759
 
 // collectRec is Collect for a list of at most shortListLength elements.
 func collectRec[T any, U any](l List[T], pf func(T) Option[U]) List[U] {
-//line collection_immutable/list.gala:786
-	if l.length.Get() == 0 {
-//line collection_immutable/list.gala:787
-		return emptyList[U]()
-	}
-//line collection_immutable/list.gala:789
-	var tail = *l.tail.Get()
-//line collection_immutable/list.gala:790
-	{
-//line collection_immutable/list.gala:790
-		_subj := pf(l.head.Get())
+	for {
+//line collection_immutable/list.gala:762
+		if l.length.Get() == 0 {
+//line collection_immutable/list.gala:763
+			return emptyList[U]()
+		}
+//line collection_immutable/list.gala:765
+		var tail = *l.tail.Get()
+//line collection_immutable/list.gala:766
 		{
-			_tmp_11 := _unapply_Some_0c4cbba6(_subj)
-			_tmp_12 := _tmp_11.IsDefined()
-			_tmp_13 := _tmp_11.Value.Get()
-			_ = _tmp_13
-			_tmp_v := _tmp_13
-			if _tmp_12 {
-				v := _tmp_v
-//line collection_immutable/list.gala:791
-				return consList(v, collectRec(tail, pf))
-			} else {
-				_tmp_14 := _unapply_None_0c4cbba6(_subj)
+//line collection_immutable/list.gala:766
+			_subj := pf(l.head.Get())
+			{
+				_tmp_13 := _unapply_Some_0c4cbba6(_subj)
+				_tmp_14 := _tmp_13.IsDefined()
+				_tmp_15 := _tmp_13.Value.Get()
+				_ = _tmp_15
+				_tmp_v := _tmp_15
 				if _tmp_14 {
-//line collection_immutable/list.gala:792
-					return collectRec(tail, pf)
+					v := _tmp_v
+//line collection_immutable/list.gala:767
+					return consList(v, collectRec(tail, pf))
 				} else {
-					panic("unreachable")
+					_tmp_16 := _unapply_None_0c4cbba6(_subj)
+					if _tmp_16 {
+//line collection_immutable/list.gala:768
+						{
+							var _tmp_17 List[T] = tail
+							var _tmp_18 func(T) Option[U] = pf
+							l, pf = _tmp_17, _tmp_18
+							continue
+						}
+					} else {
+						panic("unreachable")
+					}
 				}
 			}
 		}
-//line collection_immutable/list.gala:793
 	}
 }
 func _unapply_Some_0c4cbba6[_T0 any](v Option[_T0]) Option[_T0] {

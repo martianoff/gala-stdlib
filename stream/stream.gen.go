@@ -5,11 +5,12 @@ package stream
 import "fmt"
 import (
 	. "go.gala.fyi/stdlib/collection_immutable"
+	"go.gala.fyi/stdlib/go_interop"
 	"go.gala.fyi/stdlib/lazy"
 	. "go.gala.fyi/stdlib/std"
 )
 
-//line stream/stream.gala:8
+//line stream/stream.gala:9
 
 // Stream is a lazy, potentially infinite sequence.
 // Elements are computed on demand using thunks (functions).
@@ -47,7 +48,7 @@ func (_ Stream[T]) IsStream() bool {
 	return true
 }
 
-//line stream/stream.gala:29
+//line stream/stream.gala:30
 
 // concatState is where the elements of a stream made by Concat come from: its
 // head from front, then the rest of front, then the segments still to come,
@@ -80,170 +81,170 @@ func (_ concatState[T]) IsconcatState() bool {
 	return true
 }
 
-//line stream/stream.gala:38
+//line stream/stream.gala:39
 
 // empty returns an empty stream.
 func empty[T any]() Stream[T] {
-//line stream/stream.gala:41
-	return Stream[T]{headThunk: NewImmutable(func() Option[T] {
 //line stream/stream.gala:42
+	return Stream[T]{headThunk: NewImmutable(func() Option[T] {
+//line stream/stream.gala:43
 		return None[T]{}.Apply()
 	}), tailThunk: NewImmutable(func() Stream[T] {
-//line stream/stream.gala:43
+//line stream/stream.gala:44
 		return empty[T]()
 	}), evaluated: NewImmutable(true), cachedHead: NewImmutable(None[T]{}.Apply())}
 }
 
-//line stream/stream.gala:48
+//line stream/stream.gala:49
 
 // cons creates a stream with head and lazy tail.
 func cons[T any](head T, tail func() Stream[T]) Stream[T] {
-//line stream/stream.gala:51
-	return Stream[T]{headThunk: NewImmutable(func() Option[T] {
 //line stream/stream.gala:52
+	return Stream[T]{headThunk: NewImmutable(func() Option[T] {
+//line stream/stream.gala:53
 		return Some[T]{}.Apply(head)
 	}), tailThunk: NewImmutable(tail), evaluated: NewImmutable(false), cachedHead: NewImmutable(Some[T]{}.Apply(head))}
 }
 
-//line stream/stream.gala:58
+//line stream/stream.gala:59
 
 // lazyStream creates a fully lazy stream where even the head is not computed until accessed.
 func lazyStream[T any](headThunk func() Option[T], tailThunk func() Stream[T]) Stream[T] {
-//line stream/stream.gala:61
+//line stream/stream.gala:62
 	return Stream[T]{headThunk: NewImmutable(headThunk), tailThunk: NewImmutable(tailThunk), evaluated: NewImmutable(false), cachedHead: NewImmutable(None[T]{}.Apply())}
 }
 
-//line stream/stream.gala:68
+//line stream/stream.gala:69
 
 // Empty returns an empty Stream.
 func Empty[T any]() Stream[T] {
-//line stream/stream.gala:70
+//line stream/stream.gala:71
 	return empty[T]()
 }
 
-//line stream/stream.gala:71
+//line stream/stream.gala:72
 
 // Of creates a Stream from variadic arguments.
 func Of[T any](elements ...T) Stream[T] {
-//line stream/stream.gala:74
-	if len(elements) == 0 {
 //line stream/stream.gala:75
+	if len(elements) == 0 {
+//line stream/stream.gala:76
 		return empty[T]()
 	}
-//line stream/stream.gala:77
+//line stream/stream.gala:78
 	return fromSliceIndex[T](elements, 0)
 }
 
-//line stream/stream.gala:79
+//line stream/stream.gala:80
 
 // fromSliceIndex creates a stream starting at index i.
 func fromSliceIndex[T any](elements []T, i int) Stream[T] {
-//line stream/stream.gala:82
-	if i >= len(elements) {
 //line stream/stream.gala:83
+	if i >= len(elements) {
+//line stream/stream.gala:84
 		return empty[T]()
 	}
-//line stream/stream.gala:85
-	var head = elements[i]
 //line stream/stream.gala:86
+	var head = elements[i]
+//line stream/stream.gala:87
 	var nextIndex = i + 1
-//line stream/stream.gala:87
+//line stream/stream.gala:88
 	return cons[T](head, func() Stream[T] {
-//line stream/stream.gala:87
+//line stream/stream.gala:88
 		return fromSliceIndex[T](elements, nextIndex)
 	})
 }
 
-//line stream/stream.gala:89
+//line stream/stream.gala:90
 
 // NewCons creates a stream with a head element and a lazy tail.
 // Note: Named NewCons to avoid conflict with collection_immutable.Cons dot import
 // and the StreamCons pattern matching extractor type.
 func NewCons[T any](head T, tail func() Stream[T]) Stream[T] {
-//line stream/stream.gala:93
+//line stream/stream.gala:94
 	return cons[T](head, tail)
 }
 
-//line stream/stream.gala:94
+//line stream/stream.gala:95
 
 // FromArray creates a Stream from an Array.
 func FromArray[T any](arr Array[T]) Stream[T] {
-//line stream/stream.gala:97
-	if arr.IsEmpty() {
 //line stream/stream.gala:98
+	if arr.IsEmpty() {
+//line stream/stream.gala:99
 		return empty[T]()
 	}
-//line stream/stream.gala:100
+//line stream/stream.gala:101
 	return fromArrayIndex[T](arr, 0)
 }
 
-//line stream/stream.gala:103
-func fromArrayIndex[T any](arr Array[T], i int) Stream[T] {
 //line stream/stream.gala:104
-	if i >= arr.Length() {
+func fromArrayIndex[T any](arr Array[T], i int) Stream[T] {
 //line stream/stream.gala:105
+	if i >= arr.Length() {
+//line stream/stream.gala:106
 		return empty[T]()
 	}
-//line stream/stream.gala:107
-	var head = arr.Get(i)
 //line stream/stream.gala:108
+	var head = arr.Get(i)
+//line stream/stream.gala:109
 	var nextIndex = i + 1
-//line stream/stream.gala:109
+//line stream/stream.gala:110
 	return cons[T](head, func() Stream[T] {
-//line stream/stream.gala:109
+//line stream/stream.gala:110
 		return fromArrayIndex[T](arr, nextIndex)
 	})
 }
 
-//line stream/stream.gala:111
+//line stream/stream.gala:112
 
 // FromList creates a Stream from a List.
 func FromList[T any](list List[T]) Stream[T] {
-//line stream/stream.gala:114
-	if list.IsEmpty() {
 //line stream/stream.gala:115
+	if list.IsEmpty() {
+//line stream/stream.gala:116
 		return empty[T]()
 	}
-//line stream/stream.gala:117
+//line stream/stream.gala:118
 	return cons[T](list.Head(), func() Stream[T] {
-//line stream/stream.gala:117
+//line stream/stream.gala:118
 		return FromList[T](list.Tail())
 	})
 }
 
-//line stream/stream.gala:119
+//line stream/stream.gala:120
 
 // Continually creates an infinite stream by repeatedly evaluating a function.
 func Continually[T any](elem func() T) Stream[T] {
-//line stream/stream.gala:121
+//line stream/stream.gala:122
 	return cons[T](elem(), func() Stream[T] {
-//line stream/stream.gala:121
+//line stream/stream.gala:122
 		return Continually[T](elem)
-//line stream/stream.gala:121
+//line stream/stream.gala:122
 	})
 }
 
-//line stream/stream.gala:122
+//line stream/stream.gala:123
 
 // Iterate creates an infinite stream by iterating a function from a seed.
 // Stream: seed, f(seed), f(f(seed)), ...
 func Iterate[T any](seed T, f func(T) T) Stream[T] {
-//line stream/stream.gala:125
+//line stream/stream.gala:126
 	return cons[T](seed, func() Stream[T] {
-//line stream/stream.gala:125
+//line stream/stream.gala:126
 		return Iterate[T](f(seed), f)
-//line stream/stream.gala:125
+//line stream/stream.gala:126
 	})
 }
 
-//line stream/stream.gala:126
+//line stream/stream.gala:127
 
 // Unfold creates a stream by repeatedly applying a function.
 // The function returns None to terminate or Some((value, nextState)) to continue.
 func Unfold[T any, S any](seed S, f func(S) Option[Tuple[T, S]]) Stream[T] {
-//line stream/stream.gala:130
+//line stream/stream.gala:131
 	{
-//line stream/stream.gala:130
+//line stream/stream.gala:131
 		_subj := f(seed)
 		{
 			_tmp_1 := _unapply_Some_3286674a(_subj)
@@ -253,93 +254,93 @@ func Unfold[T any, S any](seed S, f func(S) Option[Tuple[T, S]]) Stream[T] {
 			_tmp_pair := _tmp_3
 			if _tmp_2 {
 				pair := _tmp_pair
-//line stream/stream.gala:131
+//line stream/stream.gala:132
 				return cons[T](pair.V1.Get(), func() Stream[T] {
-//line stream/stream.gala:131
+//line stream/stream.gala:132
 					return Unfold[T, S](pair.V2.Get(), f)
 				})
 			} else {
-//line stream/stream.gala:132
+//line stream/stream.gala:133
 				return empty[T]()
 			}
 		}
-//line stream/stream.gala:133
+//line stream/stream.gala:134
 	}
 }
 
-//line stream/stream.gala:135
+//line stream/stream.gala:136
 
 // Range creates a finite stream of integers from start (inclusive) to end (exclusive).
 func Range(start int, end int) Stream[int] {
-//line stream/stream.gala:138
-	if start >= end {
 //line stream/stream.gala:139
+	if start >= end {
+//line stream/stream.gala:140
 		return empty[int]()
 	}
-//line stream/stream.gala:141
+//line stream/stream.gala:142
 	return cons[int](start, func() Stream[int] {
-//line stream/stream.gala:141
+//line stream/stream.gala:142
 		return Range(start+1, end)
 	})
 }
 
-//line stream/stream.gala:143
+//line stream/stream.gala:144
 
 // RangeStep creates a stream from start to end with given step.
 func RangeStep(start int, end int, step int) Stream[int] {
-//line stream/stream.gala:146
-	if step > 0 && start >= end {
 //line stream/stream.gala:147
+	if step > 0 && start >= end {
+//line stream/stream.gala:148
 		return empty[int]()
 	}
-//line stream/stream.gala:149
-	if step < 0 && start <= end {
 //line stream/stream.gala:150
+	if step < 0 && start <= end {
+//line stream/stream.gala:151
 		return empty[int]()
 	}
-//line stream/stream.gala:152
-	if step == 0 {
 //line stream/stream.gala:153
+	if step == 0 {
+//line stream/stream.gala:154
 		return empty[int]()
 	}
-//line stream/stream.gala:155
+//line stream/stream.gala:156
 	return cons[int](start, func() Stream[int] {
-//line stream/stream.gala:155
+//line stream/stream.gala:156
 		return RangeStep(start+step, end, step)
 	})
 }
 
-//line stream/stream.gala:157
+//line stream/stream.gala:158
 
 // From creates an infinite stream of integers starting from n.
 func From(n int) Stream[int] {
-//line stream/stream.gala:159
+//line stream/stream.gala:160
 	return cons[int](n, func() Stream[int] {
-//line stream/stream.gala:159
+//line stream/stream.gala:160
 		return From(n + 1)
-//line stream/stream.gala:159
+//line stream/stream.gala:160
 	})
 }
 
-//line stream/stream.gala:160
+//line stream/stream.gala:161
 
 // Repeat creates an infinite stream that repeats the given element.
 func Repeat[T any](elem T) Stream[T] {
-//line stream/stream.gala:162
+//line stream/stream.gala:163
 	return cons[T](elem, func() Stream[T] {
-//line stream/stream.gala:162
+//line stream/stream.gala:163
 		return Repeat[T](elem)
-//line stream/stream.gala:162
+//line stream/stream.gala:163
 	})
 }
 
-//line stream/stream.gala:163
+//line stream/stream.gala:164
 
 // Head returns the first element of the stream wrapped in Option.
 func (s Stream[T]) Head() Option[T] {
-//line stream/stream.gala:166
+//line stream/stream.gala:167
 	{
-//line stream/stream.gala:166
+//line stream/stream.gala:167
 		_subj := s.cachedHead.Get()
 		{
 			_tmp_4 := _unapply_Some_3286674a(_subj)
@@ -349,61 +350,61 @@ func (s Stream[T]) Head() Option[T] {
 			_tmp_h := _tmp_6
 			if _tmp_5 {
 				h := _tmp_h
-//line stream/stream.gala:167
+//line stream/stream.gala:168
 				return Some[T]{}.Apply(h)
 			} else {
 				_tmp_7 := _unapply_None_3286674a(_subj)
 				if _tmp_7 {
-//line stream/stream.gala:168
+//line stream/stream.gala:169
 					return s.headThunk.Get()()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:169
+//line stream/stream.gala:170
 	}
 }
 
-//line stream/stream.gala:171
+//line stream/stream.gala:172
 
 // HeadOrElse returns the first element or a default value.
 func (s Stream[T]) HeadOrElse(defaultVal T) T {
-//line stream/stream.gala:173
+//line stream/stream.gala:174
 	return s.Head().GetOrElse(defaultVal)
 }
 
-//line stream/stream.gala:174
+//line stream/stream.gala:175
 
 // Tail returns the tail of the stream.
 func (s Stream[T]) Tail() Stream[T] {
-//line stream/stream.gala:176
+//line stream/stream.gala:177
 	return s.tailThunk.Get()()
 }
 
-//line stream/stream.gala:177
+//line stream/stream.gala:178
 
 // IsEmpty returns true if the stream is empty.
 func (s Stream[T]) IsEmpty() bool {
-//line stream/stream.gala:179
+//line stream/stream.gala:180
 	return s.Head().IsEmpty()
 }
 
-//line stream/stream.gala:180
+//line stream/stream.gala:181
 
 // NonEmpty returns true if the stream is not empty.
 func (s Stream[T]) NonEmpty() bool {
-//line stream/stream.gala:182
+//line stream/stream.gala:183
 	return s.Head().IsDefined()
 }
 
-//line stream/stream.gala:183
+//line stream/stream.gala:184
 
 // Map transforms each element using a function (lazy).
 func Stream_Map[U any, T any](s Stream[T], f func(T) U) Stream[U] {
-//line stream/stream.gala:186
+//line stream/stream.gala:187
 	{
-//line stream/stream.gala:186
+//line stream/stream.gala:187
 		_subj := s.Head()
 		{
 			_tmp_8 := _unapply_Some_3286674a(_subj)
@@ -413,66 +414,66 @@ func Stream_Map[U any, T any](s Stream[T], f func(T) U) Stream[U] {
 			_tmp_h := _tmp_10
 			if _tmp_9 {
 				h := _tmp_h
-//line stream/stream.gala:187
+//line stream/stream.gala:188
 				return cons[U](f(h), func() Stream[U] {
-//line stream/stream.gala:187
+//line stream/stream.gala:188
 					return Stream_Map[U, T](s.Tail(), f)
 				})
 			} else {
 				_tmp_11 := _unapply_None_3286674a(_subj)
 				if _tmp_11 {
-//line stream/stream.gala:188
+//line stream/stream.gala:189
 					return empty[U]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:189
+//line stream/stream.gala:190
 	}
 }
 
-//line stream/stream.gala:191
+//line stream/stream.gala:192
 
 // FlatMap applies a function returning a stream to each element and flattens (lazy).
 // f runs once per element of s, when the result is traversed that far.
 func Stream_FlatMap[U any, T any](s Stream[T], f func(T) Stream[U]) Stream[U] {
-//line stream/stream.gala:194
+//line stream/stream.gala:195
 	return Suspend(func() Stream[U] {
-//line stream/stream.gala:194
+//line stream/stream.gala:195
 		return flatMapFrom(empty[U](), s, f)
-//line stream/stream.gala:194
+//line stream/stream.gala:195
 	})
 }
 
-//line stream/stream.gala:195
+//line stream/stream.gala:196
 
 // flatMapFrom yields the rest of inner, then the flattened f(x) for each x of s.
 // A run of empty f(x) results is skipped in a loop rather than by recursion, so
 // it does not grow the stack.
 func flatMapFrom[T any, U any](inner Stream[U], s Stream[T], f func(T) Stream[U]) Stream[U] {
-//line stream/stream.gala:200
-	var current = inner
 //line stream/stream.gala:201
-	var rest = s
+	var current = inner
 //line stream/stream.gala:202
-	var head = current.Head()
+	var rest = s
 //line stream/stream.gala:203
-	for head.IsEmpty() && rest.NonEmpty() {
+	var head = current.Head()
 //line stream/stream.gala:204
-		current = f(rest.Head().Get())
+	for head.IsEmpty() && rest.NonEmpty() {
 //line stream/stream.gala:205
-		rest = rest.Tail()
+		current = f(rest.Head().Get())
 //line stream/stream.gala:206
+		rest = rest.Tail()
+//line stream/stream.gala:207
 		head = current.Head()
 	}
-//line stream/stream.gala:208
-	var next = current
 //line stream/stream.gala:209
+	var next = current
+//line stream/stream.gala:210
 	var remaining = rest
-//line stream/stream.gala:210
+//line stream/stream.gala:211
 	{
-//line stream/stream.gala:210
+//line stream/stream.gala:211
 		_subj := head
 		{
 			_tmp_12 := _unapply_Some_3286674a(_subj)
@@ -482,43 +483,43 @@ func flatMapFrom[T any, U any](inner Stream[U], s Stream[T], f func(T) Stream[U]
 			_tmp_u := _tmp_14
 			if _tmp_13 {
 				u := _tmp_u
-//line stream/stream.gala:211
+//line stream/stream.gala:212
 				return cons[U](u, func() Stream[U] {
-//line stream/stream.gala:211
+//line stream/stream.gala:212
 					return flatMapFrom(next.Tail(), remaining, f)
 				})
 			} else {
 				_tmp_15 := _unapply_None_3286674a(_subj)
 				if _tmp_15 {
-//line stream/stream.gala:212
+//line stream/stream.gala:213
 					return empty[U]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:213
+//line stream/stream.gala:214
 	}
 }
 
-//line stream/stream.gala:215
+//line stream/stream.gala:216
 
 // Suspend creates a stream that is entirely lazy - even existence of elements is deferred.
 // thunk runs at most once, the first time the stream's head or tail is needed.
 func Suspend[T any](thunk func() Stream[T]) Stream[T] {
-//line stream/stream.gala:219
-	var forced = lazy.New(thunk)
 //line stream/stream.gala:220
-	return lazyStream[T](func() Option[T] {
+	var forced = lazy.New(thunk)
 //line stream/stream.gala:221
+	return lazyStream[T](func() Option[T] {
+//line stream/stream.gala:222
 		return forced.Get().Head()
 	}, func() Stream[T] {
-//line stream/stream.gala:222
+//line stream/stream.gala:223
 		return forced.Get().Tail()
 	})
 }
 
-//line stream/stream.gala:225
+//line stream/stream.gala:226
 
 // skipWhile drops the leading elements of s for which p gives skipOn, in a
 // loop rather than by recursion, so a long run of them does not grow the stack.
@@ -526,54 +527,54 @@ func Suspend[T any](thunk func() Stream[T]) Stream[T] {
 // caller does not force that head again. skipOn saves FilterNot and Filter a
 // negating closure.
 func skipWhile[T any](s Stream[T], p func(T) bool, skipOn bool) Tuple[Stream[T], Option[T]] {
-//line stream/stream.gala:232
-	var current = s
 //line stream/stream.gala:233
-	var head = current.Head()
+	var current = s
 //line stream/stream.gala:234
-	for head.IsDefined() && p(head.Get()) == skipOn {
+	var head = current.Head()
 //line stream/stream.gala:235
-		current = current.Tail()
+	for head.IsDefined() && p(head.Get()) == skipOn {
 //line stream/stream.gala:236
+		current = current.Tail()
+//line stream/stream.gala:237
 		head = current.Head()
 	}
-//line stream/stream.gala:238
+//line stream/stream.gala:239
 	return Tuple[Stream[T], Option[T]]{V1: NewImmutable(current), V2: NewImmutable(head)}
 }
 
-//line stream/stream.gala:240
+//line stream/stream.gala:241
 
 // Filter keeps only elements satisfying the predicate (lazy past the first
 // match). The call itself finds the first match, skipping non-matching elements
 // in a loop, so a long run of them does not grow the stack.
 func (s Stream[T]) Filter(p func(T) bool) Stream[T] {
-//line stream/stream.gala:244
+//line stream/stream.gala:245
 	return filterBy(s, p, true)
 }
 
-//line stream/stream.gala:245
+//line stream/stream.gala:246
 
 // FilterNot keeps only elements not satisfying the predicate (lazy past the
 // first match, as Filter).
 func (s Stream[T]) FilterNot(p func(T) bool) Stream[T] {
-//line stream/stream.gala:248
+//line stream/stream.gala:249
 	return filterBy(s, p, false)
 }
 
-//line stream/stream.gala:249
+//line stream/stream.gala:250
 
 // filterBy keeps the elements for which p gives keep: Filter and FilterNot
 // without a negating closure.
 func filterBy[T any](s Stream[T], p func(T) bool, keep bool) Stream[T] {
-//line stream/stream.gala:253
+//line stream/stream.gala:254
 	var (
 		__tuple_16 = skipWhile(s, p, !keep)
 		rest       = __tuple_16.V1.Get()
 		head       = __tuple_16.V2.Get()
 	)
-//line stream/stream.gala:254
+//line stream/stream.gala:255
 	{
-//line stream/stream.gala:254
+//line stream/stream.gala:255
 		_subj := head
 		{
 			_tmp_17 := _unapply_Some_3286674a(_subj)
@@ -583,39 +584,39 @@ func filterBy[T any](s Stream[T], p func(T) bool, keep bool) Stream[T] {
 			_tmp_h := _tmp_19
 			if _tmp_18 {
 				h := _tmp_h
-//line stream/stream.gala:255
+//line stream/stream.gala:256
 				return cons(h, func() Stream[T] {
-//line stream/stream.gala:255
+//line stream/stream.gala:256
 					return filterBy(rest.Tail(), p, keep)
 				})
 			} else {
 				_tmp_20 := _unapply_None_3286674a(_subj)
 				if _tmp_20 {
-//line stream/stream.gala:256
+//line stream/stream.gala:257
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:257
+//line stream/stream.gala:258
 	}
 }
 
-//line stream/stream.gala:259
+//line stream/stream.gala:260
 
 // Take returns a stream of the first n elements (lazy). It forces nothing past
 // the n-th element, so s.Filter(p).Take(n) ends after n matches even when s is
 // infinite.
 func (s Stream[T]) Take(n int) Stream[T] {
-//line stream/stream.gala:264
-	if n <= 0 {
 //line stream/stream.gala:265
+	if n <= 0 {
+//line stream/stream.gala:266
 		return empty[T]()
 	}
-//line stream/stream.gala:267
+//line stream/stream.gala:268
 	{
-//line stream/stream.gala:267
+//line stream/stream.gala:268
 		_subj := s.Head()
 		{
 			_tmp_21 := _unapply_Some_3286674a(_subj)
@@ -625,42 +626,42 @@ func (s Stream[T]) Take(n int) Stream[T] {
 			_tmp_h := _tmp_23
 			if _tmp_22 {
 				h := _tmp_h
-//line stream/stream.gala:268
+//line stream/stream.gala:269
 				return cons(h, func() Stream[T] {
-//line stream/stream.gala:268
+//line stream/stream.gala:269
 					{
-//line stream/stream.gala:268
+//line stream/stream.gala:269
 						if n == 1 {
-//line stream/stream.gala:268
+//line stream/stream.gala:269
 							return empty[T]()
 						} else {
-//line stream/stream.gala:268
+//line stream/stream.gala:269
 							return s.Tail().Take(n - 1)
 						}
-//line stream/stream.gala:268
+//line stream/stream.gala:269
 					}
 				})
 			} else {
 				_tmp_24 := _unapply_None_3286674a(_subj)
 				if _tmp_24 {
-//line stream/stream.gala:269
+//line stream/stream.gala:270
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:270
+//line stream/stream.gala:271
 	}
 }
 
-//line stream/stream.gala:272
+//line stream/stream.gala:273
 
 // TakeWhile returns elements while predicate holds (lazy).
 func (s Stream[T]) TakeWhile(p func(T) bool) Stream[T] {
-//line stream/stream.gala:275
+//line stream/stream.gala:276
 	{
-//line stream/stream.gala:275
+//line stream/stream.gala:276
 		_subj := s.Head()
 		{
 			_tmp_25 := _unapply_Some_3286674a(_subj)
@@ -670,96 +671,96 @@ func (s Stream[T]) TakeWhile(p func(T) bool) Stream[T] {
 			_tmp_h := _tmp_27
 			if _tmp_26 {
 				h := _tmp_h
-//line stream/stream.gala:276
+//line stream/stream.gala:277
 				{
-//line stream/stream.gala:276
+//line stream/stream.gala:277
 					if p(h) {
-//line stream/stream.gala:276
+//line stream/stream.gala:277
 						return cons[T](h, func() Stream[T] {
-//line stream/stream.gala:276
+//line stream/stream.gala:277
 							return s.Tail().TakeWhile(p)
 						})
 					} else {
-//line stream/stream.gala:276
+//line stream/stream.gala:277
 						return empty[T]()
 					}
-//line stream/stream.gala:276
+//line stream/stream.gala:277
 				}
 			} else {
 				_tmp_28 := _unapply_None_3286674a(_subj)
 				if _tmp_28 {
-//line stream/stream.gala:277
+//line stream/stream.gala:278
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:278
+//line stream/stream.gala:279
 	}
 }
 
-//line stream/stream.gala:280
+//line stream/stream.gala:281
 
 // Drop skips the first n elements. The call itself forces them, in a loop.
 func (s Stream[T]) Drop(n int) Stream[T] {
-//line stream/stream.gala:283
-	var current = s
 //line stream/stream.gala:284
-	var remaining = n
+	var current = s
 //line stream/stream.gala:285
-	for remaining > 0 && current.NonEmpty() {
+	var remaining = n
 //line stream/stream.gala:286
-		current = current.Tail()
+	for remaining > 0 && current.NonEmpty() {
 //line stream/stream.gala:287
+		current = current.Tail()
+//line stream/stream.gala:288
 		remaining = remaining - 1
 	}
-//line stream/stream.gala:289
+//line stream/stream.gala:290
 	{
-//line stream/stream.gala:289
+//line stream/stream.gala:290
 		if remaining > 0 {
-//line stream/stream.gala:289
+//line stream/stream.gala:290
 			return empty[T]()
 		} else {
-//line stream/stream.gala:289
+//line stream/stream.gala:290
 			return current
 		}
-//line stream/stream.gala:289
+//line stream/stream.gala:290
 	}
 }
 
-//line stream/stream.gala:291
+//line stream/stream.gala:292
 
 // DropWhile skips elements while predicate holds. The call itself forces them,
 // in a loop.
 func (s Stream[T]) DropWhile(p func(T) bool) Stream[T] {
-//line stream/stream.gala:295
+//line stream/stream.gala:296
 	var (
 		__tuple_29 = skipWhile(s, p, true)
 		rest       = __tuple_29.V1.Get()
 		head       = __tuple_29.V2.Get()
 	)
-//line stream/stream.gala:296
+//line stream/stream.gala:297
 	{
-//line stream/stream.gala:296
+//line stream/stream.gala:297
 		if head.IsDefined() {
-//line stream/stream.gala:296
+//line stream/stream.gala:297
 			return rest
 		} else {
-//line stream/stream.gala:296
+//line stream/stream.gala:297
 			return empty[T]()
 		}
-//line stream/stream.gala:296
+//line stream/stream.gala:297
 	}
 }
 
-//line stream/stream.gala:298
+//line stream/stream.gala:299
 
 // Zip combines two streams into a stream of tuples (lazy).
 func Stream_Zip[U any, T any](s Stream[T], other Stream[U]) Stream[Tuple[T, U]] {
-//line stream/stream.gala:301
+//line stream/stream.gala:302
 	{
-//line stream/stream.gala:301
+//line stream/stream.gala:302
 		_subj := s.Head()
 		{
 			_tmp_30 := _unapply_Some_3286674a(_subj)
@@ -769,9 +770,9 @@ func Stream_Zip[U any, T any](s Stream[T], other Stream[U]) Stream[Tuple[T, U]] 
 			_tmp_a := _tmp_32
 			if _tmp_31 {
 				a := _tmp_a
-//line stream/stream.gala:302
+//line stream/stream.gala:303
 				{
-//line stream/stream.gala:302
+//line stream/stream.gala:303
 					_subj := other.Head()
 					{
 						_tmp_33 := _unapply_Some_3286674a(_subj)
@@ -781,50 +782,50 @@ func Stream_Zip[U any, T any](s Stream[T], other Stream[U]) Stream[Tuple[T, U]] 
 						_tmp_b := _tmp_35
 						if _tmp_34 {
 							b := _tmp_b
-//line stream/stream.gala:303
+//line stream/stream.gala:304
 							return cons[Tuple[T, U]](Tuple[T, U]{V1: NewImmutable(a), V2: NewImmutable(b)}, func() Stream[Tuple[T, U]] {
-//line stream/stream.gala:303
+//line stream/stream.gala:304
 								return Stream_Zip[U, T](s.Tail(), other.Tail())
 							})
 						} else {
 							_tmp_36 := _unapply_None_3286674a(_subj)
 							if _tmp_36 {
-//line stream/stream.gala:304
+//line stream/stream.gala:305
 								return empty[Tuple[T, U]]()
 							} else {
 								panic("unreachable")
 							}
 						}
 					}
-//line stream/stream.gala:305
+//line stream/stream.gala:306
 				}
 			} else {
 				_tmp_37 := _unapply_None_3286674a(_subj)
 				if _tmp_37 {
-//line stream/stream.gala:306
+//line stream/stream.gala:307
 					return empty[Tuple[T, U]]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:307
+//line stream/stream.gala:308
 	}
 }
 
-//line stream/stream.gala:309
+//line stream/stream.gala:310
 
 // ZipWithIndex pairs each element with its index (lazy).
 func Stream_ZipWithIndex[T any](s Stream[T]) Stream[Tuple[T, int]] {
-//line stream/stream.gala:311
+//line stream/stream.gala:312
 	return zipWithIndexFrom[T](s, 0)
 }
 
-//line stream/stream.gala:313
+//line stream/stream.gala:314
 func zipWithIndexFrom[T any](s Stream[T], idx int) Stream[Tuple[T, int]] {
-//line stream/stream.gala:314
+//line stream/stream.gala:315
 	{
-//line stream/stream.gala:314
+//line stream/stream.gala:315
 		_subj := s.Head()
 		{
 			_tmp_38 := _unapply_Some_3286674a(_subj)
@@ -834,26 +835,26 @@ func zipWithIndexFrom[T any](s Stream[T], idx int) Stream[Tuple[T, int]] {
 			_tmp_h := _tmp_40
 			if _tmp_39 {
 				h := _tmp_h
-//line stream/stream.gala:315
+//line stream/stream.gala:316
 				return cons[Tuple[T, int]](Tuple[T, int]{V1: NewImmutable(h), V2: NewImmutable(idx)}, func() Stream[Tuple[T, int]] {
-//line stream/stream.gala:315
+//line stream/stream.gala:316
 					return zipWithIndexFrom[T](s.Tail(), idx+1)
 				})
 			} else {
 				_tmp_41 := _unapply_None_3286674a(_subj)
 				if _tmp_41 {
-//line stream/stream.gala:316
+//line stream/stream.gala:317
 					return empty[Tuple[T, int]]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:317
+//line stream/stream.gala:318
 	}
 }
 
-//line stream/stream.gala:319
+//line stream/stream.gala:320
 
 // Concat appends another stream (lazy).
 // A stream built by many Concat or Append calls (on each other's results, with
@@ -861,23 +862,23 @@ func zipWithIndexFrom[T any](s Stream[T], idx int) Stream[Tuple[T, int]] {
 // flat queue rather than nested one Concat inside another. Other operations
 // between the calls, such as Map or Take, still wrap the stream once each.
 func (s Stream[T]) Concat(other Stream[T]) Stream[T] {
-//line stream/stream.gala:326
+//line stream/stream.gala:327
 	{
-//line stream/stream.gala:326
+//line stream/stream.gala:327
 		if s.concat.IsDefined() {
-//line stream/stream.gala:328
-			var st = *s.concat.Get()
 //line stream/stream.gala:329
+			var st = *s.concat.Get()
+//line stream/stream.gala:330
 			return concatCell(s.cachedHead.Get().Get(), st.front.Get(), st.queue.Get(), st.back.Get().Prepend(other))
 		} else {
-//line stream/stream.gala:330
+//line stream/stream.gala:331
 			return concatFrom(s, EmptyList[Stream[T]](), ListOf(other))
 		}
-//line stream/stream.gala:330
+//line stream/stream.gala:331
 	}
 }
 
-//line stream/stream.gala:331
+//line stream/stream.gala:332
 
 // concatFrom is front followed by the segments of queue, then those of back in
 // reverse. It skips exhausted segments in a loop, forcing the head of each
@@ -885,47 +886,47 @@ func (s Stream[T]) Concat(other Stream[T]) Stream[T] {
 // that was itself made by Concat has its segments taken into the queue rather
 // than read through, so streams concatenated in any shape stay flat.
 func concatFrom[T any](front Stream[T], queue List[Stream[T]], back List[Stream[T]]) Stream[T] {
-//line stream/stream.gala:338
-	var current = front
 //line stream/stream.gala:339
-	var ahead = queue
+	var current = front
 //line stream/stream.gala:340
-	var behind = back
+	var ahead = queue
 //line stream/stream.gala:341
-	var head = current.Head()
+	var behind = back
 //line stream/stream.gala:342
-	for head.IsEmpty() && (ahead.NonEmpty() || behind.NonEmpty()) {
+	var head = current.Head()
 //line stream/stream.gala:343
-		if ahead.IsEmpty() {
+	for head.IsEmpty() && (ahead.NonEmpty() || behind.NonEmpty()) {
 //line stream/stream.gala:344
-			ahead = behind.Reverse()
+		if ahead.IsEmpty() {
 //line stream/stream.gala:345
+			ahead = behind.Reverse()
+//line stream/stream.gala:346
 			behind = EmptyList[Stream[T]]()
 		}
-//line stream/stream.gala:347
-		current = ahead.Head()
 //line stream/stream.gala:348
-		ahead = ahead.Tail()
+		current = ahead.Head()
 //line stream/stream.gala:349
-		if ahead.IsEmpty() && behind.IsEmpty() {
+		ahead = ahead.Tail()
 //line stream/stream.gala:350
+		if ahead.IsEmpty() && behind.IsEmpty() {
+//line stream/stream.gala:351
 			return current
 		}
-//line stream/stream.gala:352
+//line stream/stream.gala:353
 		head = current.Head()
 	}
-//line stream/stream.gala:357
-	for head.IsDefined() && current.concat.IsDefined() {
 //line stream/stream.gala:358
-		var st = *current.concat.Get()
+	for head.IsDefined() && current.concat.IsDefined() {
 //line stream/stream.gala:359
-		current = st.front.Get()
+		var st = *current.concat.Get()
 //line stream/stream.gala:360
+		current = st.front.Get()
+//line stream/stream.gala:361
 		ahead = st.queue.Get().AppendAll(st.back.Get().Reverse()).AppendAll(ahead)
 	}
-//line stream/stream.gala:362
+//line stream/stream.gala:363
 	{
-//line stream/stream.gala:362
+//line stream/stream.gala:363
 		_subj := head
 		{
 			_tmp_42 := _unapply_Some_3286674a(_subj)
@@ -935,65 +936,65 @@ func concatFrom[T any](front Stream[T], queue List[Stream[T]], back List[Stream[
 			_tmp_h := _tmp_44
 			if _tmp_43 {
 				h := _tmp_h
-//line stream/stream.gala:363
+//line stream/stream.gala:364
 				return concatCell(h, current, ahead, behind)
 			} else {
 				_tmp_45 := _unapply_None_3286674a(_subj)
 				if _tmp_45 {
-//line stream/stream.gala:364
+//line stream/stream.gala:365
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:365
+//line stream/stream.gala:366
 	}
 }
 
-//line stream/stream.gala:367
+//line stream/stream.gala:368
 
 // concatCell is a stream with head h (front's head), the rest of front after
 // it, and then the segments of queue, then those of back in reverse. It is cons
 // plus the concat field.
 func concatCell[T any](h T, front Stream[T], queue List[Stream[T]], back List[Stream[T]]) Stream[T] {
-//line stream/stream.gala:373
-	var state = concatState[T]{front: NewImmutable(front), queue: NewImmutable(queue), back: NewImmutable(back)}
 //line stream/stream.gala:374
+	var state = concatState[T]{front: NewImmutable(front), queue: NewImmutable(queue), back: NewImmutable(back)}
+//line stream/stream.gala:375
 	return Stream[T]{headThunk: NewImmutable(front.headThunk.Get()), tailThunk: NewImmutable(func() Stream[T] {
-//line stream/stream.gala:378
+//line stream/stream.gala:379
 		return concatFrom(state.front.Get().Tail(), state.queue.Get(), state.back.Get())
 	}), evaluated: NewImmutable(false), cachedHead: NewImmutable(Some[T]{}.Apply(h)), concat: SomePtr(&state)}
 }
 
-//line stream/stream.gala:384
+//line stream/stream.gala:385
 
 // Append adds an element at the end (lazy). On a stream made by Concat or
 // Append it is O(1): it adds a segment to that stream's queue.
 func (s Stream[T]) Append(elem T) Stream[T] {
-//line stream/stream.gala:387
+//line stream/stream.gala:388
 	return s.Concat(Of[T](elem))
 }
 
-//line stream/stream.gala:388
+//line stream/stream.gala:389
 
 // Prepend adds an element at the beginning (lazy, O(1)).
 func (s Stream[T]) Prepend(elem T) Stream[T] {
-//line stream/stream.gala:390
+//line stream/stream.gala:391
 	return cons[T](elem, func() Stream[T] {
-//line stream/stream.gala:390
+//line stream/stream.gala:391
 		return s
-//line stream/stream.gala:390
+//line stream/stream.gala:391
 	})
 }
 
-//line stream/stream.gala:391
+//line stream/stream.gala:392
 
 // Intersperse inserts a separator between elements (lazy).
 func (s Stream[T]) Intersperse(sep T) Stream[T] {
-//line stream/stream.gala:394
+//line stream/stream.gala:395
 	{
-//line stream/stream.gala:394
+//line stream/stream.gala:395
 		_subj := s.Head()
 		{
 			_tmp_46 := _unapply_Some_3286674a(_subj)
@@ -1003,93 +1004,93 @@ func (s Stream[T]) Intersperse(sep T) Stream[T] {
 			_tmp_h := _tmp_48
 			if _tmp_47 {
 				h := _tmp_h
-//line stream/stream.gala:396
-				var tail = s.Tail()
 //line stream/stream.gala:397
+				var tail = s.Tail()
+//line stream/stream.gala:398
 				if tail.IsEmpty() {
-//line stream/stream.gala:398
+//line stream/stream.gala:399
 					return cons[T](h, func() Stream[T] {
-//line stream/stream.gala:398
+//line stream/stream.gala:399
 						return empty[T]()
 					})
 				}
-//line stream/stream.gala:400
+//line stream/stream.gala:401
 				return cons[T](h, func() Stream[T] {
-//line stream/stream.gala:400
+//line stream/stream.gala:401
 					return cons[T](sep, func() Stream[T] {
-//line stream/stream.gala:400
+//line stream/stream.gala:401
 						return tail.Intersperse(sep)
 					})
 				})
 			} else {
 				_tmp_49 := _unapply_None_3286674a(_subj)
 				if _tmp_49 {
-//line stream/stream.gala:402
+//line stream/stream.gala:403
 					return empty[T]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:403
+//line stream/stream.gala:404
 	}
 }
 
-//line stream/stream.gala:405
+//line stream/stream.gala:406
 
 // Distinct removes duplicates (lazy past each kept element; uses O(n) memory for
 // seen elements). Each step skips a run of seen elements in a loop.
 func (s Stream[T]) Distinct() Stream[T] {
-//line stream/stream.gala:408
+//line stream/stream.gala:409
 	return distinctHelper[T](s, EmptyHashSet[any]())
 }
 
-//line stream/stream.gala:409
+//line stream/stream.gala:410
 
 // distinctHelper yields the elements of s not in seen, skipping a run of seen
 // ones in a loop rather than by recursion.
 func distinctHelper[T any](s Stream[T], seen HashSet[any]) Stream[T] {
-//line stream/stream.gala:413
-	var current = s
 //line stream/stream.gala:414
-	var head = current.Head()
+	var current = s
 //line stream/stream.gala:415
+	var head = current.Head()
+//line stream/stream.gala:416
 	for head.IsDefined() {
-//line stream/stream.gala:417
-		var key any = head.Get()
 //line stream/stream.gala:418
-		if !seen.Contains(key) {
+		var key any = head.Get()
 //line stream/stream.gala:419
+		if !seen.Contains(key) {
+//line stream/stream.gala:420
 			var rest = current
-//line stream/stream.gala:420
+//line stream/stream.gala:421
 			return cons(head.Get(), func() Stream[T] {
-//line stream/stream.gala:420
+//line stream/stream.gala:421
 				return distinctHelper(rest.Tail(), seen.Add(key))
 			})
 		}
-//line stream/stream.gala:422
-		current = current.Tail()
 //line stream/stream.gala:423
+		current = current.Tail()
+//line stream/stream.gala:424
 		head = current.Head()
 	}
-//line stream/stream.gala:425
+//line stream/stream.gala:426
 	return empty[T]()
 }
 
-//line stream/stream.gala:427
+//line stream/stream.gala:428
 
 // ToArray forces evaluation and collects elements into an Array.
 // WARNING: Will not terminate for infinite streams!
 func Stream_ToArray[T any](s Stream[T]) Array[T] {
-//line stream/stream.gala:431
-	var result = EmptyArray[T]()
 //line stream/stream.gala:432
-	var current = s
+	var result = EmptyArray[T]()
 //line stream/stream.gala:433
+	var current = s
+//line stream/stream.gala:434
 	for current.NonEmpty() {
-//line stream/stream.gala:434
+//line stream/stream.gala:435
 		func() {
-//line stream/stream.gala:434
+//line stream/stream.gala:435
 			_subj := current
 			{
 				_tmp_50 := _unapply_StreamCons_3286674a(_subj)
@@ -1101,44 +1102,44 @@ func Stream_ToArray[T any](s Stream[T]) Array[T] {
 				if _tmp_51 {
 					h := _tmp_h
 					tail := _tmp_tail
-//line stream/stream.gala:436
-					result = result.Append(h)
 //line stream/stream.gala:437
+					result = result.Append(h)
+//line stream/stream.gala:438
 					current = tail
 				}
 			}
 		}()
 	}
-//line stream/stream.gala:442
+//line stream/stream.gala:443
 	return result
 }
 
-//line stream/stream.gala:444
+//line stream/stream.gala:445
 
 // ToList forces evaluation and collects elements into a List.
 // WARNING: Will not terminate for infinite streams!
 // O(n): it prepends each element, then reverses the list once.
 func Stream_ToList[T any](s Stream[T]) List[T] {
-//line stream/stream.gala:448
+//line stream/stream.gala:449
 	return Stream_Fold(s, EmptyList[T](), func(acc List[T], x T) List[T] {
-//line stream/stream.gala:448
+//line stream/stream.gala:449
 		return acc.Prepend(x)
-//line stream/stream.gala:448
+//line stream/stream.gala:449
 	}).Reverse()
 }
 
-//line stream/stream.gala:449
+//line stream/stream.gala:450
 
 // ForEach applies a function to each element for side effects.
 // WARNING: Will not terminate for infinite streams!
 func (s Stream[T]) ForEach(f func(T)) {
-//line stream/stream.gala:453
-	var current = s
 //line stream/stream.gala:454
+	var current = s
+//line stream/stream.gala:455
 	for current.NonEmpty() {
-//line stream/stream.gala:455
+//line stream/stream.gala:456
 		func() {
-//line stream/stream.gala:455
+//line stream/stream.gala:456
 			_subj := current
 			{
 				_tmp_53 := _unapply_StreamCons_3286674a(_subj)
@@ -1150,9 +1151,9 @@ func (s Stream[T]) ForEach(f func(T)) {
 				if _tmp_54 {
 					h := _tmp_h
 					tail := _tmp_tail
-//line stream/stream.gala:457
-					f(h)
 //line stream/stream.gala:458
+					f(h)
+//line stream/stream.gala:459
 					current = tail
 				}
 			}
@@ -1160,20 +1161,20 @@ func (s Stream[T]) ForEach(f func(T)) {
 	}
 }
 
-//line stream/stream.gala:464
+//line stream/stream.gala:465
 
 // Fold reduces the stream from left using initial value and binary function.
 // WARNING: Will not terminate for infinite streams!
 func Stream_Fold[U any, T any](s Stream[T], zero U, f func(U, T) U) U {
-//line stream/stream.gala:468
-	var acc = zero
 //line stream/stream.gala:469
-	var current = s
+	var acc = zero
 //line stream/stream.gala:470
+	var current = s
+//line stream/stream.gala:471
 	for current.NonEmpty() {
-//line stream/stream.gala:471
+//line stream/stream.gala:472
 		func() {
-//line stream/stream.gala:471
+//line stream/stream.gala:472
 			_subj := current
 			{
 				_tmp_56 := _unapply_StreamCons_3286674a(_subj)
@@ -1185,27 +1186,27 @@ func Stream_Fold[U any, T any](s Stream[T], zero U, f func(U, T) U) U {
 				if _tmp_57 {
 					h := _tmp_h
 					tail := _tmp_tail
-//line stream/stream.gala:473
-					acc = f(acc, h)
 //line stream/stream.gala:474
+					acc = f(acc, h)
+//line stream/stream.gala:475
 					current = tail
 				}
 			}
 		}()
 	}
-//line stream/stream.gala:479
+//line stream/stream.gala:480
 	return acc
 }
 
-//line stream/stream.gala:481
+//line stream/stream.gala:482
 
 // Reduce reduces the stream using a binary function, starting with first element.
 // Returns None for empty stream.
 // WARNING: Will not terminate for infinite streams!
 func (s Stream[T]) Reduce(f func(T, T) T) Option[T] {
-//line stream/stream.gala:486
+//line stream/stream.gala:487
 	{
-//line stream/stream.gala:486
+//line stream/stream.gala:487
 		_subj := s.Head()
 		{
 			_tmp_59 := _unapply_Some_3286674a(_subj)
@@ -1215,33 +1216,33 @@ func (s Stream[T]) Reduce(f func(T, T) T) Option[T] {
 			_tmp_h := _tmp_61
 			if _tmp_60 {
 				h := _tmp_h
-//line stream/stream.gala:487
+//line stream/stream.gala:488
 				return Some[T]{}.Apply(Stream_Fold[T, T](s.Tail(), h, f))
 			} else {
 				_tmp_62 := _unapply_None_3286674a(_subj)
 				if _tmp_62 {
-//line stream/stream.gala:488
+//line stream/stream.gala:489
 					return None[T]{}.Apply()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:489
+//line stream/stream.gala:490
 	}
 }
 
-//line stream/stream.gala:491
+//line stream/stream.gala:492
 
 // Find returns the first element satisfying the predicate.
 func (s Stream[T]) Find(p func(T) bool) Option[T] {
-//line stream/stream.gala:494
-	var current = s
 //line stream/stream.gala:495
+	var current = s
+//line stream/stream.gala:496
 	for current.NonEmpty() {
-//line stream/stream.gala:496
+//line stream/stream.gala:497
 		{
-//line stream/stream.gala:496
+//line stream/stream.gala:497
 			_subj := current
 			{
 				_tmp_63 := _unapply_StreamCons_3286674a(_subj)
@@ -1253,41 +1254,41 @@ func (s Stream[T]) Find(p func(T) bool) Option[T] {
 				if _tmp_64 {
 					h := _tmp_h
 					tail := _tmp_tail
-//line stream/stream.gala:498
-					if p(h) {
 //line stream/stream.gala:499
+					if p(h) {
+//line stream/stream.gala:500
 						return Some[T]{}.Apply(h)
 					}
-//line stream/stream.gala:501
+//line stream/stream.gala:502
 					current = tail
 				}
 			}
 		}
 	}
-//line stream/stream.gala:506
+//line stream/stream.gala:507
 	return None[T]{}.Apply()
 }
 
-//line stream/stream.gala:508
+//line stream/stream.gala:509
 
 // Exists returns true if any element satisfies the predicate.
 func (s Stream[T]) Exists(p func(T) bool) bool {
-//line stream/stream.gala:510
+//line stream/stream.gala:511
 	return s.Find(p).IsDefined()
 }
 
-//line stream/stream.gala:511
+//line stream/stream.gala:512
 
 // ForAll returns true if all elements satisfy the predicate.
 // WARNING: Will not terminate for infinite streams if all elements match!
 func (s Stream[T]) ForAll(p func(T) bool) bool {
-//line stream/stream.gala:515
-	var current = s
 //line stream/stream.gala:516
+	var current = s
+//line stream/stream.gala:517
 	for current.NonEmpty() {
-//line stream/stream.gala:517
+//line stream/stream.gala:518
 		{
-//line stream/stream.gala:517
+//line stream/stream.gala:518
 			_subj := current
 			{
 				_tmp_66 := _unapply_StreamCons_3286674a(_subj)
@@ -1299,66 +1300,64 @@ func (s Stream[T]) ForAll(p func(T) bool) bool {
 				if _tmp_67 {
 					h := _tmp_h
 					tail := _tmp_tail
-//line stream/stream.gala:519
-					if !p(h) {
 //line stream/stream.gala:520
+					if !p(h) {
+//line stream/stream.gala:521
 						return false
 					}
-//line stream/stream.gala:522
+//line stream/stream.gala:523
 					current = tail
 				}
 			}
 		}
 	}
-//line stream/stream.gala:527
+//line stream/stream.gala:528
 	return true
 }
 
-//line stream/stream.gala:529
+//line stream/stream.gala:530
 
 // Count returns the number of elements.
 // WARNING: Will not terminate for infinite streams!
 func (s Stream[T]) Count() int {
-//line stream/stream.gala:533
-	var count = 0
 //line stream/stream.gala:534
-	var current = s
+	var count = 0
 //line stream/stream.gala:535
-	for current.NonEmpty() {
+	var current = s
 //line stream/stream.gala:536
-		count = count + 1
+	for current.NonEmpty() {
 //line stream/stream.gala:537
+		count = count + 1
+//line stream/stream.gala:538
 		current = current.Tail()
 	}
-//line stream/stream.gala:539
+//line stream/stream.gala:540
 	return count
 }
 
-//line stream/stream.gala:541
+//line stream/stream.gala:542
 
 // Length is an alias for Count.
 func (s Stream[T]) Length() int {
-//line stream/stream.gala:543
+//line stream/stream.gala:544
 	return s.Count()
 }
 
-//line stream/stream.gala:544
+//line stream/stream.gala:545
 
 // Size is an alias for Count.
 func (s Stream[T]) Size() int {
-//line stream/stream.gala:546
+//line stream/stream.gala:547
 	return s.Count()
 }
 
-//line stream/stream.gala:547
+//line stream/stream.gala:548
 
 // MkString joins elements into a string with separator.
 // WARNING: Will not terminate for infinite streams!
 func (s Stream[T]) MkString(sep string) string {
-//line stream/stream.gala:551
-	var result = ""
 //line stream/stream.gala:552
-	var first = true
+	var parts = go_interop.SliceEmpty[string]()
 //line stream/stream.gala:553
 	var current = s
 //line stream/stream.gala:554
@@ -1378,124 +1377,117 @@ func (s Stream[T]) MkString(sep string) string {
 					h := _tmp_h
 					tail := _tmp_tail
 //line stream/stream.gala:557
-					if !first {
+					parts = go_interop.SliceAppend(EvalOperand(parts), fmt.Sprintf("%v", Printed(h)))
 //line stream/stream.gala:558
-						result = result + sep
-					}
-//line stream/stream.gala:560
-					result = EvalOperand(result) + fmt.Sprintf("%v", Printed(h))
-//line stream/stream.gala:561
-					first = false
-//line stream/stream.gala:562
 					current = tail
 				}
 			}
 		}()
 	}
-//line stream/stream.gala:567
-	return result
+//line stream/stream.gala:563
+	return go_interop.JoinStrings(parts, sep)
 }
 
-//line stream/stream.gala:569
+//line stream/stream.gala:565
 
 // String returns a string representation.
 // Only shows first few elements to avoid infinite output.
 func (s Stream[T]) String() string {
-//line stream/stream.gala:573
+//line stream/stream.gala:569
 	var preview = Stream_ToArray[T](s.Take(10))
-//line stream/stream.gala:574
+//line stream/stream.gala:570
 	var suffix = func() string {
-//line stream/stream.gala:574
+//line stream/stream.gala:570
 		if s.Drop(10).NonEmpty() {
-//line stream/stream.gala:574
+//line stream/stream.gala:570
 			return ", ..."
 		} else {
-//line stream/stream.gala:574
+//line stream/stream.gala:570
 			return ""
 		}
-//line stream/stream.gala:574
+//line stream/stream.gala:570
 	}()
-//line stream/stream.gala:575
+//line stream/stream.gala:571
 	return fmt.Sprintf("Stream(%s%s)", preview.MkString(", "), suffix)
 }
 
-//line stream/stream.gala:577
+//line stream/stream.gala:573
 
 // Get returns the element at index n.
 func (s Stream[T]) Get(n int) Option[T] {
-//line stream/stream.gala:580
+//line stream/stream.gala:576
 	if n < 0 {
-//line stream/stream.gala:581
+//line stream/stream.gala:577
 		return None[T]{}.Apply()
 	}
-//line stream/stream.gala:583
+//line stream/stream.gala:579
 	return s.Drop(n).Head()
 }
 
-//line stream/stream.gala:585
+//line stream/stream.gala:581
 
 // Slice returns elements from start (inclusive) to end (exclusive). A negative
 // start counts as 0, as in Array.Slice and List.Slice, so the result never
 // reaches past end, and an empty range is empty without walking the stream.
 func (s Stream[T]) Slice(start int, end int) Stream[T] {
-//line stream/stream.gala:590
+//line stream/stream.gala:586
 	var from = func() int {
-//line stream/stream.gala:590
+//line stream/stream.gala:586
 		if start < 0 {
-//line stream/stream.gala:590
+//line stream/stream.gala:586
 			return 0
 		} else {
-//line stream/stream.gala:590
+//line stream/stream.gala:586
 			return start
 		}
-//line stream/stream.gala:590
+//line stream/stream.gala:586
 	}()
-//line stream/stream.gala:591
+//line stream/stream.gala:587
 	{
-//line stream/stream.gala:591
+//line stream/stream.gala:587
 		if from >= end {
-//line stream/stream.gala:591
+//line stream/stream.gala:587
 			return empty[T]()
 		} else {
-//line stream/stream.gala:591
+//line stream/stream.gala:587
 			return s.Drop(from).Take(end - from)
 		}
-//line stream/stream.gala:591
+//line stream/stream.gala:587
 	}
 }
 
-//line stream/stream.gala:593
+//line stream/stream.gala:589
 
 // Collect applies a partial function and keeps defined results (lazy past the
 // first defined result). The call itself finds the first one, skipping
 // elements pf is None for in a loop, so a long run of them does not grow the
 // stack.
 func Stream_Collect[U any, T any](s Stream[T], pf func(T) Option[U]) Stream[U] {
-//line stream/stream.gala:599
+//line stream/stream.gala:595
 	var current = s
-//line stream/stream.gala:600
+//line stream/stream.gala:596
 	var head = current.Head()
-//line stream/stream.gala:601
+//line stream/stream.gala:597
 	var collected = None[U]{}.Apply()
-//line stream/stream.gala:602
+//line stream/stream.gala:598
 	for head.IsDefined() {
-//line stream/stream.gala:603
+//line stream/stream.gala:599
 		collected = pf(head.Get())
-//line stream/stream.gala:604
+//line stream/stream.gala:600
 		if collected.IsDefined() {
-//line stream/stream.gala:605
+//line stream/stream.gala:601
 			break
 		}
-//line stream/stream.gala:607
+//line stream/stream.gala:603
 		current = current.Tail()
-//line stream/stream.gala:608
+//line stream/stream.gala:604
 		head = current.Head()
 	}
-//line stream/stream.gala:610
+//line stream/stream.gala:606
 	var rest = current
-//line stream/stream.gala:611
+//line stream/stream.gala:607
 	{
-//line stream/stream.gala:611
+//line stream/stream.gala:607
 		_subj := collected
 		{
 			_tmp_72 := _unapply_Some_3286674a(_subj)
@@ -1505,41 +1497,41 @@ func Stream_Collect[U any, T any](s Stream[T], pf func(T) Option[U]) Stream[U] {
 			_tmp_v := _tmp_74
 			if _tmp_73 {
 				v := _tmp_v
-//line stream/stream.gala:612
+//line stream/stream.gala:608
 				return cons(v, func() Stream[U] {
-//line stream/stream.gala:612
+//line stream/stream.gala:608
 					return Stream_Collect(rest.Tail(), pf)
 				})
 			} else {
 				_tmp_75 := _unapply_None_3286674a(_subj)
 				if _tmp_75 {
-//line stream/stream.gala:613
+//line stream/stream.gala:609
 					return empty[U]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:614
+//line stream/stream.gala:610
 	}
 }
 
-//line stream/stream.gala:616
+//line stream/stream.gala:612
 
 // Scan produces a stream of cumulative results (lazy).
 func Stream_Scan[U any, T any](s Stream[T], zero U, f func(U, T) U) Stream[U] {
-//line stream/stream.gala:619
+//line stream/stream.gala:615
 	return cons[U](zero, func() Stream[U] {
-//line stream/stream.gala:619
+//line stream/stream.gala:615
 		return scanHelper[T, U](s, zero, f)
 	})
 }
 
-//line stream/stream.gala:622
+//line stream/stream.gala:618
 func scanHelper[T any, U any](s Stream[T], acc U, f func(U, T) U) Stream[U] {
-//line stream/stream.gala:623
+//line stream/stream.gala:619
 	{
-//line stream/stream.gala:623
+//line stream/stream.gala:619
 		_subj := s.Head()
 		{
 			_tmp_76 := _unapply_Some_3286674a(_subj)
@@ -1549,64 +1541,64 @@ func scanHelper[T any, U any](s Stream[T], acc U, f func(U, T) U) Stream[U] {
 			_tmp_h := _tmp_78
 			if _tmp_77 {
 				h := _tmp_h
-//line stream/stream.gala:625
+//line stream/stream.gala:621
 				var newAcc = f(acc, h)
-//line stream/stream.gala:626
+//line stream/stream.gala:622
 				return cons[U](newAcc, func() Stream[U] {
-//line stream/stream.gala:626
+//line stream/stream.gala:622
 					return scanHelper[T, U](s.Tail(), newAcc, f)
 				})
 			} else {
 				_tmp_79 := _unapply_None_3286674a(_subj)
 				if _tmp_79 {
-//line stream/stream.gala:628
+//line stream/stream.gala:624
 					return empty[U]()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:629
+//line stream/stream.gala:625
 	}
 }
 
-//line stream/stream.gala:631
+//line stream/stream.gala:627
 
 // SplitAt splits the stream at position n.
 // Returns (first n elements, rest).
 func (s Stream[T]) SplitAt(n int) Tuple[Stream[T], Stream[T]] {
-//line stream/stream.gala:634
+//line stream/stream.gala:630
 	return Tuple[Stream[T], Stream[T]]{V1: NewImmutable(s.Take(n)), V2: NewImmutable(s.Drop(n))}
 }
 
-//line stream/stream.gala:635
+//line stream/stream.gala:631
 
 // Span splits at first element not satisfying predicate.
 func (s Stream[T]) Span(p func(T) bool) Tuple[Stream[T], Stream[T]] {
-//line stream/stream.gala:637
+//line stream/stream.gala:633
 	return Tuple[Stream[T], Stream[T]]{V1: NewImmutable(s.TakeWhile(p)), V2: NewImmutable(s.DropWhile(p))}
 }
 
-//line stream/stream.gala:638
+//line stream/stream.gala:634
 
 // Partition splits into elements satisfying and not satisfying predicate.
 func (s Stream[T]) Partition(p func(T) bool) Tuple[Stream[T], Stream[T]] {
-//line stream/stream.gala:640
+//line stream/stream.gala:636
 	return Tuple[Stream[T], Stream[T]]{V1: NewImmutable(s.Filter(p)), V2: NewImmutable(s.FilterNot(p))}
 }
 
-//line stream/stream.gala:641
+//line stream/stream.gala:637
 
 // Contains checks if element is in the stream.
 // WARNING: May not terminate for infinite streams if element is not found!
 func (s Stream[T]) Contains(elem T) bool {
-//line stream/stream.gala:645
+//line stream/stream.gala:641
 	var current = s
-//line stream/stream.gala:646
+//line stream/stream.gala:642
 	for current.NonEmpty() {
-//line stream/stream.gala:647
+//line stream/stream.gala:643
 		{
-//line stream/stream.gala:647
+//line stream/stream.gala:643
 			_subj := current
 			{
 				_tmp_80 := _unapply_StreamCons_3286674a(_subj)
@@ -1618,35 +1610,35 @@ func (s Stream[T]) Contains(elem T) bool {
 				if _tmp_81 {
 					h := _tmp_h
 					tail := _tmp_tail
-//line stream/stream.gala:649
+//line stream/stream.gala:645
 					if Equal(h, elem) {
-//line stream/stream.gala:650
+//line stream/stream.gala:646
 						return true
 					}
-//line stream/stream.gala:652
+//line stream/stream.gala:648
 					current = tail
 				}
 			}
 		}
 	}
-//line stream/stream.gala:657
+//line stream/stream.gala:653
 	return false
 }
 
-//line stream/stream.gala:659
+//line stream/stream.gala:655
 
 // IndexOf returns the index of the first occurrence of elem, or -1 if not found.
 // WARNING: May not terminate for infinite streams if element is not found!
 func (s Stream[T]) IndexOf(elem T) int {
-//line stream/stream.gala:663
+//line stream/stream.gala:659
 	var idx = 0
-//line stream/stream.gala:664
+//line stream/stream.gala:660
 	var current = s
-//line stream/stream.gala:665
+//line stream/stream.gala:661
 	for current.NonEmpty() {
-//line stream/stream.gala:666
+//line stream/stream.gala:662
 		{
-//line stream/stream.gala:666
+//line stream/stream.gala:662
 			_subj := current
 			{
 				_tmp_83 := _unapply_StreamCons_3286674a(_subj)
@@ -1658,37 +1650,37 @@ func (s Stream[T]) IndexOf(elem T) int {
 				if _tmp_84 {
 					h := _tmp_h
 					tail := _tmp_tail
-//line stream/stream.gala:668
+//line stream/stream.gala:664
 					if Equal(h, elem) {
-//line stream/stream.gala:669
+//line stream/stream.gala:665
 						return idx
 					}
-//line stream/stream.gala:671
+//line stream/stream.gala:667
 					idx = idx + 1
-//line stream/stream.gala:672
+//line stream/stream.gala:668
 					current = tail
 				}
 			}
 		}
 	}
-//line stream/stream.gala:677
+//line stream/stream.gala:673
 	return -1
 }
 
-//line stream/stream.gala:679
+//line stream/stream.gala:675
 
 // IndexWhere returns the index of the first element satisfying predicate.
 // WARNING: May not terminate for infinite streams if no element matches!
 func (s Stream[T]) IndexWhere(p func(T) bool) int {
-//line stream/stream.gala:683
+//line stream/stream.gala:679
 	var idx = 0
-//line stream/stream.gala:684
+//line stream/stream.gala:680
 	var current = s
-//line stream/stream.gala:685
+//line stream/stream.gala:681
 	for current.NonEmpty() {
-//line stream/stream.gala:686
+//line stream/stream.gala:682
 		{
-//line stream/stream.gala:686
+//line stream/stream.gala:682
 			_subj := current
 			{
 				_tmp_86 := _unapply_StreamCons_3286674a(_subj)
@@ -1700,24 +1692,24 @@ func (s Stream[T]) IndexWhere(p func(T) bool) int {
 				if _tmp_87 {
 					h := _tmp_h
 					tail := _tmp_tail
-//line stream/stream.gala:688
+//line stream/stream.gala:684
 					if p(h) {
-//line stream/stream.gala:689
+//line stream/stream.gala:685
 						return idx
 					}
-//line stream/stream.gala:691
+//line stream/stream.gala:687
 					idx = idx + 1
-//line stream/stream.gala:692
+//line stream/stream.gala:688
 					current = tail
 				}
 			}
 		}
 	}
-//line stream/stream.gala:697
+//line stream/stream.gala:693
 	return -1
 }
 
-//line stream/stream.gala:701
+//line stream/stream.gala:697
 
 // StreamCons extracts head and tail from a non-empty stream.
 type StreamCons[T any] struct {
@@ -1738,11 +1730,11 @@ func (_ StreamCons[T]) IsStreamCons() bool {
 	return true
 }
 
-//line stream/stream.gala:705
+//line stream/stream.gala:701
 func (c StreamCons[T]) Unapply(s Stream[T]) Option[Tuple[T, Stream[T]]] {
-//line stream/stream.gala:706
+//line stream/stream.gala:702
 	{
-//line stream/stream.gala:706
+//line stream/stream.gala:702
 		_subj := s.Head()
 		{
 			_tmp_89 := _unapply_Some_3286674a(_subj)
@@ -1752,23 +1744,23 @@ func (c StreamCons[T]) Unapply(s Stream[T]) Option[Tuple[T, Stream[T]]] {
 			_tmp_h := _tmp_91
 			if _tmp_90 {
 				h := _tmp_h
-//line stream/stream.gala:707
+//line stream/stream.gala:703
 				return Some[Tuple[T, Stream[T]]]{}.Apply(Tuple[T, Stream[T]]{V1: NewImmutable(h), V2: NewImmutable(s.Tail())})
 			} else {
 				_tmp_92 := _unapply_None_3286674a(_subj)
 				if _tmp_92 {
-//line stream/stream.gala:708
+//line stream/stream.gala:704
 					return None[Tuple[T, Stream[T]]]{}.Apply()
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:709
+//line stream/stream.gala:705
 	}
 }
 
-//line stream/stream.gala:711
+//line stream/stream.gala:707
 
 // StreamNil matches empty streams.
 type StreamNil[T any] struct {
@@ -1789,11 +1781,11 @@ func (_ StreamNil[T]) IsStreamNil() bool {
 	return true
 }
 
-//line stream/stream.gala:715
+//line stream/stream.gala:711
 func (n StreamNil[T]) Unapply(s Stream[T]) Option[bool] {
-//line stream/stream.gala:716
+//line stream/stream.gala:712
 	{
-//line stream/stream.gala:716
+//line stream/stream.gala:712
 		_subj := s.Head()
 		{
 			_tmp_93 := _unapply_Some_3286674a(_subj)
@@ -1801,19 +1793,19 @@ func (n StreamNil[T]) Unapply(s Stream[T]) Option[bool] {
 			_tmp_95 := _tmp_93.Value.Get()
 			_ = _tmp_95
 			if _tmp_94 {
-//line stream/stream.gala:717
+//line stream/stream.gala:713
 				return None[bool]{}.Apply()
 			} else {
 				_tmp_96 := _unapply_None_3286674a(_subj)
 				if _tmp_96 {
-//line stream/stream.gala:718
+//line stream/stream.gala:714
 					return Some[bool]{}.Apply(true)
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line stream/stream.gala:719
+//line stream/stream.gala:715
 	}
 }
 func _unapply_Some_3286674a[_T0 any](v Option[_T0]) Option[_T0] {

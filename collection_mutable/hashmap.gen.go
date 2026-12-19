@@ -961,114 +961,78 @@ func (m *HashMap[K, V]) String() string {
 	if m == nil {
 		panic("HashMap.String: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:520
-	if m.Size() == 0 {
-//line collection_mutable/hashmap.gala:521
-		return "HashMap()"
-	}
-//line collection_mutable/hashmap.gala:523
-	var result = "HashMap("
-//line collection_mutable/hashmap.gala:524
-	var first = true
-//line collection_mutable/hashmap.gala:525
-	m.ForEachKV(func(k K, v V) {
-//line collection_mutable/hashmap.gala:526
-		if !first {
-//line collection_mutable/hashmap.gala:527
-			result = result + ", "
-		}
-//line collection_mutable/hashmap.gala:529
-		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
-//line collection_mutable/hashmap.gala:530
-		first = false
-//line collection_mutable/hashmap.gala:531
-	})
-//line collection_mutable/hashmap.gala:532
-	return result + ")"
+//line collection_mutable/hashmap.gala:519
+	return fmt.Sprintf("HashMap(%s)", m.MkString(", "))
 }
 
-//line collection_mutable/hashmap.gala:534
+//line collection_mutable/hashmap.gala:520
 
 // MkString joins entries into a string with separator.
 func (m *HashMap[K, V]) MkString(sep string) string {
 	if m == nil {
 		panic("HashMap.MkString: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:537
-	if m.Size() == 0 {
-//line collection_mutable/hashmap.gala:538
-		return ""
-	}
-//line collection_mutable/hashmap.gala:540
-	var result = ""
-//line collection_mutable/hashmap.gala:541
-	var first = true
-//line collection_mutable/hashmap.gala:542
+//line collection_mutable/hashmap.gala:523
+	var parts = go_interop.SliceWithCapacity[string](m.Size())
+//line collection_mutable/hashmap.gala:524
 	m.ForEachKV(func(k K, v V) {
-//line collection_mutable/hashmap.gala:543
-		if !first {
-//line collection_mutable/hashmap.gala:544
-			result = result + sep
-		}
-//line collection_mutable/hashmap.gala:546
-		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
-//line collection_mutable/hashmap.gala:547
-		first = false
-//line collection_mutable/hashmap.gala:548
+//line collection_mutable/hashmap.gala:525
+		parts = go_interop.SliceAppend(EvalOperand(parts), fmt.Sprintf("%v -> %v", Printed(k), Printed(v)))
+//line collection_mutable/hashmap.gala:526
 	})
-//line collection_mutable/hashmap.gala:549
-	return result
+//line collection_mutable/hashmap.gala:527
+	return go_interop.JoinStrings(parts, sep)
 }
 
-//line collection_mutable/hashmap.gala:551
+//line collection_mutable/hashmap.gala:529
 
 // KeySet returns a mutable HashSet of all keys.
 func HashMap_KeySet[K comparable, V any](m *HashMap[K, V]) *HashSet[K] {
 	if m == nil {
 		panic("HashMap.KeySet: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:553
+//line collection_mutable/hashmap.gala:531
 	return HashMap_Keys[K, V](m)
 }
 
-//line collection_mutable/hashmap.gala:556
+//line collection_mutable/hashmap.gala:534
 
 // Sorted returns a mutable Array of key-value tuples sorted by key in natural order.
 func HashMap_Sorted[K comparable, V any](m *HashMap[K, V]) *Array[Tuple[K, V]] {
 	if m == nil {
 		panic("HashMap.Sorted: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:558
+//line collection_mutable/hashmap.gala:536
 	return Array_SortBy(HashMap_ToArray[K, V](m), func(entry Tuple[K, V]) K {
-//line collection_mutable/hashmap.gala:558
+//line collection_mutable/hashmap.gala:536
 		return entry.V1.Get()
-//line collection_mutable/hashmap.gala:558
+//line collection_mutable/hashmap.gala:536
 	})
 }
 
-//line collection_mutable/hashmap.gala:559
+//line collection_mutable/hashmap.gala:537
 
 // SortWith returns a mutable Array of key-value tuples sorted using the given comparison function.
 func HashMap_SortWith[K comparable, V any](m *HashMap[K, V], less func(Tuple[K, V], Tuple[K, V]) bool) *Array[Tuple[K, V]] {
 	if m == nil {
 		panic("HashMap.SortWith: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:561
+//line collection_mutable/hashmap.gala:539
 	return HashMap_ToArray[K, V](m).SortWith(less)
 }
 
-//line collection_mutable/hashmap.gala:562
+//line collection_mutable/hashmap.gala:540
 
 // SortBy returns a mutable Array of key-value tuples sorted by a key extracted from each entry.
 func HashMap_SortBy[S comparable, K comparable, V any](m *HashMap[K, V], f func(Tuple[K, V]) S) *Array[Tuple[K, V]] {
 	if m == nil {
 		panic("HashMap.SortBy: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:564
+//line collection_mutable/hashmap.gala:542
 	return Array_SortBy(HashMap_ToArray[K, V](m), f)
 }
 
-//line collection_mutable/hashmap.gala:567
+//line collection_mutable/hashmap.gala:545
 
 // PutFrom adds all entries from another HashMap.
 func (m *HashMap[K, V]) PutFrom(other *HashMap[K, V]) {
@@ -1078,14 +1042,14 @@ func (m *HashMap[K, V]) PutFrom(other *HashMap[K, V]) {
 	if other == nil {
 		panic("HashMap.PutFrom: parameter other is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:570
+//line collection_mutable/hashmap.gala:548
 	other.ForEachKV(func(k K, v V) {
-//line collection_mutable/hashmap.gala:571
+//line collection_mutable/hashmap.gala:549
 		m.Put(k, v)
 	})
 }
 
-//line collection_mutable/hashmap.gala:574
+//line collection_mutable/hashmap.gala:552
 
 // Merge merges another map, using a function for duplicate keys.
 func (m *HashMap[K, V]) Merge(other *HashMap[K, V], f func(V, V) V) {
@@ -1095,11 +1059,11 @@ func (m *HashMap[K, V]) Merge(other *HashMap[K, V], f func(V, V) V) {
 	if other == nil {
 		panic("HashMap.Merge: parameter other is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:577
+//line collection_mutable/hashmap.gala:555
 	other.ForEachKV(func(k K, v V) {
-//line collection_mutable/hashmap.gala:578
+//line collection_mutable/hashmap.gala:556
 		func() {
-//line collection_mutable/hashmap.gala:578
+//line collection_mutable/hashmap.gala:556
 			_subj := m.Get(k)
 			{
 				_tmp_5 := _unapply_Some_7e6d5682(_subj)
@@ -1109,12 +1073,12 @@ func (m *HashMap[K, V]) Merge(other *HashMap[K, V], f func(V, V) V) {
 				_tmp_e := _tmp_7
 				if _tmp_6 {
 					e := _tmp_e
-//line collection_mutable/hashmap.gala:579
+//line collection_mutable/hashmap.gala:557
 					m.Put(k, f(e, v))
 				} else {
 					_tmp_8 := _unapply_None_7e6d5682(_subj)
 					if _tmp_8 {
-//line collection_mutable/hashmap.gala:580
+//line collection_mutable/hashmap.gala:558
 						m.Put(k, v)
 					} else {
 						panic("unreachable")
@@ -1125,7 +1089,7 @@ func (m *HashMap[K, V]) Merge(other *HashMap[K, V], f func(V, V) V) {
 	})
 }
 
-//line collection_mutable/hashmap.gala:584
+//line collection_mutable/hashmap.gala:562
 
 // PutAllEntries adds all entries from an Array of tuples.
 func HashMap_PutAllEntries[K comparable, V any](m *HashMap[K, V], entries *Array[Tuple[K, V]]) {
@@ -1135,42 +1099,42 @@ func HashMap_PutAllEntries[K comparable, V any](m *HashMap[K, V], entries *Array
 	if entries == nil {
 		panic("HashMap.PutAllEntries: parameter entries is a Ptr[collection_mutable.Array[Tuple[K, V]]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:587
+//line collection_mutable/hashmap.gala:565
 	entries.ForEach(func(entry Tuple[K, V]) {
-//line collection_mutable/hashmap.gala:588
+//line collection_mutable/hashmap.gala:566
 		m.Put(entry.V1.Get(), entry.V2.Get())
 	})
 }
 
-//line collection_mutable/hashmap.gala:593
+//line collection_mutable/hashmap.gala:571
 
 // Find returns the first entry satisfying the predicate.
 func (m *HashMap[K, V]) Find(p func(K, V) bool) Option[Tuple[K, V]] {
 	if m == nil {
 		panic("HashMap.Find: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:596
+//line collection_mutable/hashmap.gala:574
 	return HashMap_FoldLeftKV[Option[Tuple[K, V]], K, V](m, None[Tuple[K, V]]{}.Apply(), func(acc Option[Tuple[K, V]], k K, v V) Option[Tuple[K, V]] {
-//line collection_mutable/hashmap.gala:597
+//line collection_mutable/hashmap.gala:575
 		if acc.IsEmpty() && p(k, v) {
-//line collection_mutable/hashmap.gala:598
+//line collection_mutable/hashmap.gala:576
 			return Some[Tuple[K, V]]{}.Apply(Tuple[K, V]{V1: NewImmutable(k), V2: NewImmutable(v)})
 		}
-//line collection_mutable/hashmap.gala:600
+//line collection_mutable/hashmap.gala:578
 		return acc
 	})
 }
 
-//line collection_mutable/hashmap.gala:603
+//line collection_mutable/hashmap.gala:581
 
 // Head returns the first entry. Panics if empty.
 func (m *HashMap[K, V]) Head() Tuple[K, V] {
 	if m == nil {
 		panic("HashMap.Head: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:606
+//line collection_mutable/hashmap.gala:584
 	{
-//line collection_mutable/hashmap.gala:606
+//line collection_mutable/hashmap.gala:584
 		_subj := m.HeadOption()
 		{
 			_tmp_9 := _unapply_Some_7e6d5682(_subj)
@@ -1180,112 +1144,112 @@ func (m *HashMap[K, V]) Head() Tuple[K, V] {
 			_tmp_v := _tmp_11
 			if _tmp_10 {
 				v := _tmp_v
-//line collection_mutable/hashmap.gala:607
+//line collection_mutable/hashmap.gala:585
 				return v
 			} else {
 				_tmp_12 := _unapply_None_7e6d5682(_subj)
 				if _tmp_12 {
-//line collection_mutable/hashmap.gala:608
+//line collection_mutable/hashmap.gala:586
 					panic("HashMap: head of empty map")
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line collection_mutable/hashmap.gala:609
+//line collection_mutable/hashmap.gala:587
 	}
 }
 
-//line collection_mutable/hashmap.gala:611
+//line collection_mutable/hashmap.gala:589
 
 // HeadOption returns the first entry as Option.
 func (m *HashMap[K, V]) HeadOption() Option[Tuple[K, V]] {
 	if m == nil {
 		panic("HashMap.HeadOption: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:614
+//line collection_mutable/hashmap.gala:592
 	if m.IsEmpty() {
-//line collection_mutable/hashmap.gala:615
+//line collection_mutable/hashmap.gala:593
 		return None[Tuple[K, V]]{}.Apply()
 	}
-//line collection_mutable/hashmap.gala:617
+//line collection_mutable/hashmap.gala:595
 	return HashMap_FoldLeftKV[Option[Tuple[K, V]], K, V](m, None[Tuple[K, V]]{}.Apply(), func(acc Option[Tuple[K, V]], k K, v V) Option[Tuple[K, V]] {
-//line collection_mutable/hashmap.gala:618
+//line collection_mutable/hashmap.gala:596
 		if acc.IsEmpty() {
-//line collection_mutable/hashmap.gala:619
+//line collection_mutable/hashmap.gala:597
 			return Some[Tuple[K, V]]{}.Apply(Tuple[K, V]{V1: NewImmutable(k), V2: NewImmutable(v)})
 		}
-//line collection_mutable/hashmap.gala:621
+//line collection_mutable/hashmap.gala:599
 		return acc
 	})
 }
 
-//line collection_mutable/hashmap.gala:624
+//line collection_mutable/hashmap.gala:602
 
 // Partition partitions the map into two new maps based on predicate.
 func (m *HashMap[K, V]) Partition(p func(K, V) bool) Tuple[*HashMap[K, V], *HashMap[K, V]] {
 	if m == nil {
 		panic("HashMap.Partition: receiver m is a Ptr[collection_mutable.HashMap[K, V]], but the caller passed nil")
 	}
-//line collection_mutable/hashmap.gala:627
+//line collection_mutable/hashmap.gala:605
 	var initial = Tuple[*HashMap[K, V], *HashMap[K, V]]{V1: NewImmutable(EmptyHashMap[K, V]()), V2: NewImmutable(EmptyHashMap[K, V]())}
-//line collection_mutable/hashmap.gala:628
+//line collection_mutable/hashmap.gala:606
 	return HashMap_FoldLeftKV[Tuple[*HashMap[K, V], *HashMap[K, V]], K, V](m, initial, func(acc Tuple[*HashMap[K, V], *HashMap[K, V]], k K, v V) Tuple[*HashMap[K, V], *HashMap[K, V]] {
-//line collection_mutable/hashmap.gala:629
+//line collection_mutable/hashmap.gala:607
 		if p(k, v) {
-//line collection_mutable/hashmap.gala:630
+//line collection_mutable/hashmap.gala:608
 			acc.V1.Get().Put(k, v)
 		} else {
-//line collection_mutable/hashmap.gala:632
+//line collection_mutable/hashmap.gala:610
 			acc.V2.Get().Put(k, v)
 		}
-//line collection_mutable/hashmap.gala:634
+//line collection_mutable/hashmap.gala:612
 		return acc
 	})
 }
 
-//line collection_mutable/hashmap.gala:639
+//line collection_mutable/hashmap.gala:617
 
 // HashMapOf creates a HashMap from key-value tuples.
 func HashMapOf[K comparable, V any](entries ...Tuple[K, V]) *HashMap[K, V] {
-//line collection_mutable/hashmap.gala:642
+//line collection_mutable/hashmap.gala:620
 	var result = EmptyHashMap[K, V]()
-//line collection_mutable/hashmap.gala:643
+//line collection_mutable/hashmap.gala:621
 	for i := 0; i < len(entries); i++ {
-//line collection_mutable/hashmap.gala:644
+//line collection_mutable/hashmap.gala:622
 		result.Put(entries[i].V1.Get(), entries[i].V2.Get())
 	}
-//line collection_mutable/hashmap.gala:646
+//line collection_mutable/hashmap.gala:624
 	return result
 }
 
-//line collection_mutable/hashmap.gala:648
+//line collection_mutable/hashmap.gala:626
 
 // HashMapFromSlice creates a HashMap from a slice of tuples.
 func HashMapFromSlice[K comparable, V any](entries []Tuple[K, V]) *HashMap[K, V] {
-//line collection_mutable/hashmap.gala:651
+//line collection_mutable/hashmap.gala:629
 	var result = EmptyHashMap[K, V]()
-//line collection_mutable/hashmap.gala:652
+//line collection_mutable/hashmap.gala:630
 	for i := 0; i < len(entries); i++ {
-//line collection_mutable/hashmap.gala:653
+//line collection_mutable/hashmap.gala:631
 		result.Put(entries[i].V1.Get(), entries[i].V2.Get())
 	}
-//line collection_mutable/hashmap.gala:655
+//line collection_mutable/hashmap.gala:633
 	return result
 }
 
-//line collection_mutable/hashmap.gala:657
+//line collection_mutable/hashmap.gala:635
 
 // HashMapFromGoMap creates a HashMap from a Go map.
 func HashMapFromGoMap[K comparable, V any](m map[K]V) *HashMap[K, V] {
-//line collection_mutable/hashmap.gala:660
+//line collection_mutable/hashmap.gala:638
 	var result = EmptyHashMap[K, V]()
-//line collection_mutable/hashmap.gala:661
+//line collection_mutable/hashmap.gala:639
 	for k, v := range m {
-//line collection_mutable/hashmap.gala:662
+//line collection_mutable/hashmap.gala:640
 		result.Put(k, v)
 	}
-//line collection_mutable/hashmap.gala:664
+//line collection_mutable/hashmap.gala:642
 	return result
 }
 func _unapply_Some_7e6d5682[_T0 any](v Option[_T0]) Option[_T0] {

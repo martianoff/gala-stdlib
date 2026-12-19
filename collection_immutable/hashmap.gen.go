@@ -1038,121 +1038,85 @@ func HashMap_ToList[K comparable, V any](m HashMap[K, V]) List[Tuple[K, V]] {
 
 // String returns a string representation of the map.
 func (m HashMap[K, V]) String() string {
+//line collection_immutable/hashmap.gala:596
+	return fmt.Sprintf("HashMap(%s)", m.MkString(", "))
+}
+
 //line collection_immutable/hashmap.gala:597
-	if m.size.Get() == 0 {
-//line collection_immutable/hashmap.gala:598
-		return "HashMap()"
-	}
+
+// MkString joins entries into a string with separator.
+func (m HashMap[K, V]) MkString(sep string) string {
 //line collection_immutable/hashmap.gala:600
-	var result = "HashMap("
+	var parts = go_interop.SliceWithCapacity[string](m.size.Get())
 //line collection_immutable/hashmap.gala:601
-	var first = true
-//line collection_immutable/hashmap.gala:602
 	m.ForEachKV(func(k K, v V) {
+//line collection_immutable/hashmap.gala:602
+		parts = go_interop.SliceAppend(EvalOperand(parts), fmt.Sprintf("%v -> %v", Printed(k), Printed(v)))
 //line collection_immutable/hashmap.gala:603
-		if !first {
-//line collection_immutable/hashmap.gala:604
-			result = result + ", "
-		}
-//line collection_immutable/hashmap.gala:606
-		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
-//line collection_immutable/hashmap.gala:607
-		first = false
-//line collection_immutable/hashmap.gala:608
 	})
-//line collection_immutable/hashmap.gala:609
-	return result + ")"
+//line collection_immutable/hashmap.gala:604
+	return go_interop.JoinStrings(parts, sep)
+}
+
+//line collection_immutable/hashmap.gala:606
+
+// KeySet returns a HashSet of all keys.
+func HashMap_KeySet[K comparable, V any](m HashMap[K, V]) HashSet[K] {
+//line collection_immutable/hashmap.gala:608
+	return HashMap_Keys[K, V](m)
 }
 
 //line collection_immutable/hashmap.gala:611
 
-// MkString joins entries into a string with separator.
-func (m HashMap[K, V]) MkString(sep string) string {
-//line collection_immutable/hashmap.gala:614
-	if m.size.Get() == 0 {
-//line collection_immutable/hashmap.gala:615
-		return ""
-	}
-//line collection_immutable/hashmap.gala:617
-	var result = ""
-//line collection_immutable/hashmap.gala:618
-	var first = true
-//line collection_immutable/hashmap.gala:619
-	m.ForEachKV(func(k K, v V) {
-//line collection_immutable/hashmap.gala:620
-		if !first {
-//line collection_immutable/hashmap.gala:621
-			result = result + sep
-		}
-//line collection_immutable/hashmap.gala:623
-		result = EvalOperand(result) + fmt.Sprintf("%v -> %v", Printed(k), Printed(v))
-//line collection_immutable/hashmap.gala:624
-		first = false
-//line collection_immutable/hashmap.gala:625
-	})
-//line collection_immutable/hashmap.gala:626
-	return result
-}
-
-//line collection_immutable/hashmap.gala:628
-
-// KeySet returns a HashSet of all keys.
-func HashMap_KeySet[K comparable, V any](m HashMap[K, V]) HashSet[K] {
-//line collection_immutable/hashmap.gala:630
-	return HashMap_Keys[K, V](m)
-}
-
-//line collection_immutable/hashmap.gala:633
-
 // Sorted returns an array of key-value tuples sorted by key in natural order.
 func HashMap_Sorted[K comparable, V any](m HashMap[K, V]) Array[Tuple[K, V]] {
-//line collection_immutable/hashmap.gala:635
+//line collection_immutable/hashmap.gala:613
 	return Array_SortBy(HashMap_ToArray[K, V](m), func(e Tuple[K, V]) K {
-//line collection_immutable/hashmap.gala:635
+//line collection_immutable/hashmap.gala:613
 		return e.V1.Get()
-//line collection_immutable/hashmap.gala:635
+//line collection_immutable/hashmap.gala:613
 	})
 }
 
-//line collection_immutable/hashmap.gala:636
+//line collection_immutable/hashmap.gala:614
 
 // SortWith returns an array of key-value tuples sorted using the given comparison function.
 func HashMap_SortWith[K comparable, V any](m HashMap[K, V], less func(Tuple[K, V], Tuple[K, V]) bool) Array[Tuple[K, V]] {
-//line collection_immutable/hashmap.gala:638
+//line collection_immutable/hashmap.gala:616
 	return HashMap_ToArray[K, V](m).SortWith(less)
 }
 
-//line collection_immutable/hashmap.gala:639
+//line collection_immutable/hashmap.gala:617
 
 // SortBy returns an array of key-value tuples sorted by a key extracted from each entry.
 func HashMap_SortBy[S comparable, K comparable, V any](m HashMap[K, V], f func(Tuple[K, V]) S) Array[Tuple[K, V]] {
-//line collection_immutable/hashmap.gala:641
+//line collection_immutable/hashmap.gala:619
 	return Array_SortBy(HashMap_ToArray[K, V](m), f)
 }
 
-//line collection_immutable/hashmap.gala:644
+//line collection_immutable/hashmap.gala:622
 
 // Find returns the first entry satisfying the predicate.
 func (m HashMap[K, V]) Find(p func(K, V) bool) Option[Tuple[K, V]] {
-//line collection_immutable/hashmap.gala:647
+//line collection_immutable/hashmap.gala:625
 	return HashMap_FoldLeftKV[Option[Tuple[K, V]], K, V](m, None[Tuple[K, V]]{}.Apply(), func(acc Option[Tuple[K, V]], k K, v V) Option[Tuple[K, V]] {
-//line collection_immutable/hashmap.gala:648
+//line collection_immutable/hashmap.gala:626
 		if acc.IsEmpty() && p(k, v) {
-//line collection_immutable/hashmap.gala:649
+//line collection_immutable/hashmap.gala:627
 			return Some[Tuple[K, V]]{}.Apply(Tuple[K, V]{V1: NewImmutable(k), V2: NewImmutable(v)})
 		}
-//line collection_immutable/hashmap.gala:651
+//line collection_immutable/hashmap.gala:629
 		return acc
 	})
 }
 
-//line collection_immutable/hashmap.gala:654
+//line collection_immutable/hashmap.gala:632
 
 // Head returns the first entry. Panics if empty.
 func (m HashMap[K, V]) Head() Tuple[K, V] {
-//line collection_immutable/hashmap.gala:657
+//line collection_immutable/hashmap.gala:635
 	{
-//line collection_immutable/hashmap.gala:657
+//line collection_immutable/hashmap.gala:635
 		_subj := m.HeadOption()
 		{
 			_tmp_20 := _unapply_Some_7e6d5682(_subj)
@@ -1162,114 +1126,114 @@ func (m HashMap[K, V]) Head() Tuple[K, V] {
 			_tmp_v := _tmp_22
 			if _tmp_21 {
 				v := _tmp_v
-//line collection_immutable/hashmap.gala:658
+//line collection_immutable/hashmap.gala:636
 				return v
 			} else {
 				_tmp_23 := _unapply_None_7e6d5682(_subj)
 				if _tmp_23 {
-//line collection_immutable/hashmap.gala:659
+//line collection_immutable/hashmap.gala:637
 					panic("HashMap: head of empty map")
 				} else {
 					panic("unreachable")
 				}
 			}
 		}
-//line collection_immutable/hashmap.gala:660
+//line collection_immutable/hashmap.gala:638
 	}
 }
 
-//line collection_immutable/hashmap.gala:662
+//line collection_immutable/hashmap.gala:640
 
 // HeadOption returns the first entry as Option.
 func (m HashMap[K, V]) HeadOption() Option[Tuple[K, V]] {
-//line collection_immutable/hashmap.gala:665
+//line collection_immutable/hashmap.gala:643
 	if m.IsEmpty() {
-//line collection_immutable/hashmap.gala:666
+//line collection_immutable/hashmap.gala:644
 		return None[Tuple[K, V]]{}.Apply()
 	}
-//line collection_immutable/hashmap.gala:668
+//line collection_immutable/hashmap.gala:646
 	return HashMap_FoldLeftKV[Option[Tuple[K, V]], K, V](m, None[Tuple[K, V]]{}.Apply(), func(acc Option[Tuple[K, V]], k K, v V) Option[Tuple[K, V]] {
-//line collection_immutable/hashmap.gala:669
+//line collection_immutable/hashmap.gala:647
 		if acc.IsEmpty() {
-//line collection_immutable/hashmap.gala:670
+//line collection_immutable/hashmap.gala:648
 			return Some[Tuple[K, V]]{}.Apply(Tuple[K, V]{V1: NewImmutable(k), V2: NewImmutable(v)})
 		}
-//line collection_immutable/hashmap.gala:672
+//line collection_immutable/hashmap.gala:650
 		return acc
 	})
 }
 
-//line collection_immutable/hashmap.gala:675
+//line collection_immutable/hashmap.gala:653
 
 // ToArray returns an immutable Array of key-value tuples.
 func HashMap_ToArray[K comparable, V any](m HashMap[K, V]) Array[Tuple[K, V]] {
-//line collection_immutable/hashmap.gala:678
+//line collection_immutable/hashmap.gala:656
 	return HashMap_FoldLeftKV[Array[Tuple[K, V]], K, V](m, EmptyArray[Tuple[K, V]](), func(acc Array[Tuple[K, V]], k K, v V) Array[Tuple[K, V]] {
-//line collection_immutable/hashmap.gala:678
+//line collection_immutable/hashmap.gala:656
 		return acc.Append(Tuple[K, V]{V1: NewImmutable(k), V2: NewImmutable(v)})
 	})
 }
 
-//line collection_immutable/hashmap.gala:680
+//line collection_immutable/hashmap.gala:658
 
 // Partition partitions the map into two maps based on predicate.
 func (m HashMap[K, V]) Partition(p func(K, V) bool) Tuple[HashMap[K, V], HashMap[K, V]] {
-//line collection_immutable/hashmap.gala:683
+//line collection_immutable/hashmap.gala:661
 	var initial = Tuple[HashMap[K, V], HashMap[K, V]]{V1: NewImmutable(EmptyHashMap[K, V]()), V2: NewImmutable(EmptyHashMap[K, V]())}
-//line collection_immutable/hashmap.gala:684
+//line collection_immutable/hashmap.gala:662
 	return HashMap_FoldLeftKV[Tuple[HashMap[K, V], HashMap[K, V]], K, V](m, initial, func(acc Tuple[HashMap[K, V], HashMap[K, V]], k K, v V) Tuple[HashMap[K, V], HashMap[K, V]] {
-//line collection_immutable/hashmap.gala:685
+//line collection_immutable/hashmap.gala:663
 		if p(k, v) {
-//line collection_immutable/hashmap.gala:686
+//line collection_immutable/hashmap.gala:664
 			return Tuple[HashMap[K, V], HashMap[K, V]]{V1: NewImmutable(acc.V1.Get().Put(k, v)), V2: NewImmutable(acc.V2.Get())}
 		}
-//line collection_immutable/hashmap.gala:688
+//line collection_immutable/hashmap.gala:666
 		return Tuple[HashMap[K, V], HashMap[K, V]]{V1: NewImmutable(acc.V1.Get()), V2: NewImmutable(acc.V2.Get().Put(k, v))}
 	})
 }
 
-//line collection_immutable/hashmap.gala:693
+//line collection_immutable/hashmap.gala:671
 
 // HashMapOf creates a HashMap from key-value tuples.
 func HashMapOf[K comparable, V any](entries ...Tuple[K, V]) HashMap[K, V] {
-//line collection_immutable/hashmap.gala:696
+//line collection_immutable/hashmap.gala:674
 	var result = EmptyHashMap[K, V]()
-//line collection_immutable/hashmap.gala:697
+//line collection_immutable/hashmap.gala:675
 	for i := 0; i < len(entries); i++ {
-//line collection_immutable/hashmap.gala:698
+//line collection_immutable/hashmap.gala:676
 		result = result.Put(entries[i].V1.Get(), entries[i].V2.Get())
 	}
-//line collection_immutable/hashmap.gala:700
+//line collection_immutable/hashmap.gala:678
 	return result
 }
 
-//line collection_immutable/hashmap.gala:702
+//line collection_immutable/hashmap.gala:680
 
 // HashMapFromSlice creates a HashMap from a slice of tuples.
 func HashMapFromSlice[K comparable, V any](entries []Tuple[K, V]) HashMap[K, V] {
-//line collection_immutable/hashmap.gala:705
+//line collection_immutable/hashmap.gala:683
 	var result = EmptyHashMap[K, V]()
-//line collection_immutable/hashmap.gala:706
+//line collection_immutable/hashmap.gala:684
 	for i := 0; i < len(entries); i++ {
-//line collection_immutable/hashmap.gala:707
+//line collection_immutable/hashmap.gala:685
 		result = result.Put(entries[i].V1.Get(), entries[i].V2.Get())
 	}
-//line collection_immutable/hashmap.gala:709
+//line collection_immutable/hashmap.gala:687
 	return result
 }
 
-//line collection_immutable/hashmap.gala:711
+//line collection_immutable/hashmap.gala:689
 
 // HashMapFromGoMap creates a HashMap from a Go map.
 func HashMapFromGoMap[K comparable, V any](m map[K]V) HashMap[K, V] {
-//line collection_immutable/hashmap.gala:714
+//line collection_immutable/hashmap.gala:692
 	var result = EmptyHashMap[K, V]()
-//line collection_immutable/hashmap.gala:715
+//line collection_immutable/hashmap.gala:693
 	for k, v := range m {
-//line collection_immutable/hashmap.gala:716
+//line collection_immutable/hashmap.gala:694
 		result = result.Put(k, v)
 	}
-//line collection_immutable/hashmap.gala:718
+//line collection_immutable/hashmap.gala:696
 	return result
 }
 func _unapply_Some_7e6d5682[_T0 any](v Option[_T0]) Option[_T0] {
